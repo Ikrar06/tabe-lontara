@@ -1,4 +1,5 @@
 import type { Bukti, HasilCek, Kasus } from '@kontrak/tipe';
+import maskot from '@maskot/maskot.svg';
 import { putuskanBukti, ubahStatus } from '../api';
 import { Keterangan, LabelAI, LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
@@ -78,24 +79,31 @@ export function RincianBukti({ bukti, kasus, daring }: PropRincian) {
 
         <div className="pt-banding">
           <figure className="pt-banding__sisi">
-            <Foto alamat={kasus?.foto[0]} alt="Foto dari warga sebelum ditangani" bentuk="utama" />
-            <figcaption className="tl-teks-label-reguler pt-redup">
+            <div className="pt-banding__bingkai">
+              <Foto alamat={kasus?.foto[0]} alt="Foto dari warga sebelum ditangani" bentuk="utama" />
               <span className="tl-teks-label-kapital pt-banding__tanda">Sebelum</span>
-              Foto warga{kasus ? `, ${tanggalJamWita(kasus.waktu_dibuat)}` : ''}
+            </div>
+            <figcaption className="pt-redup">
+              <Keterangan ikon="jam">Foto warga{kasus ? `, ${tanggalJamWita(kasus.waktu_dibuat)}` : ''}</Keterangan>
             </figcaption>
           </figure>
           <figure className="pt-banding__sisi">
-            <Foto alamat={bukti.foto} alt="Foto dari petugas lapangan sesudah ditangani" bentuk="utama" />
-            <figcaption className="tl-teks-label-reguler pt-redup">
+            <div className="pt-banding__bingkai">
+              <Foto alamat={bukti.foto} alt="Foto dari petugas lapangan sesudah ditangani" bentuk="utama" />
               <span className="tl-teks-label-kapital pt-banding__tanda pt-banding__tanda--sesudah">Sesudah</span>
-              Foto petugas lapangan, {tanggalJamWita(bukti.waktu)}
+            </div>
+            <figcaption className="pt-redup">
+              <Keterangan ikon="jam">Foto petugas lapangan, {tanggalJamWita(bukti.waktu)}</Keterangan>
             </figcaption>
           </figure>
         </div>
 
         <section className="pt-saran" aria-label="Pemeriksaan Tabe'">
           <div className="pt-bagian__kepala pt-cek__kepala">
-            <h3 className="tl-teks-isi-sedang-tebal pt-rapat">Pemeriksaan Tabe'</h3>
+            <h3 className="tl-teks-isi-sedang-tebal pt-rapat pt-judul-maskot">
+              <img className="pt-maskot pt-maskot--kecil" src={maskot} alt="" />
+              Pemeriksaan Tabe'
+            </h3>
             <LabelAI />
           </div>
           <ul className="pt-cek">

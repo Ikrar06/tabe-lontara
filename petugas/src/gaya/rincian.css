@@ -49,7 +49,8 @@
 .pt-banding { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--tl-spasi-16); }
 .pt-banding__sisi { display: flex; flex-direction: column; gap: var(--tl-spasi-8); margin: 0; }
 .pt-banding__sisi figcaption { display: flex; align-items: center; gap: var(--tl-spasi-8); flex-wrap: wrap; }
-.pt-banding__tanda { padding: var(--tl-spasi-4) var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
+.pt-banding__bingkai { position: relative; }
+.pt-banding__tanda { position: absolute; top: var(--tl-spasi-12); left: var(--tl-spasi-12); padding: var(--tl-spasi-4) var(--tl-spasi-12); border-radius: var(--tl-radius-pil); background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
 .pt-banding__tanda--sesudah { background: var(--tl-status-selesai); }
 .pt-cek { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 .pt-cek__kepala { margin: 0; padding: var(--tl-spasi-12) var(--tl-spasi-16); border-bottom: 1px solid var(--tl-garis); }
