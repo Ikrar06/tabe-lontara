@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import type { ReactNode } from 'react';
 import { GalatMasuk } from './tipe';
 import type { KeadaanSesi, PenyediaSesi } from './tipe';
+import { padaDitolakHak, PESAN_DIUSIR } from './usir';
 
 interface NilaiSesi {
   keadaan: KeadaanSesi;
@@ -45,6 +46,24 @@ export function PenyediaKonteksSesi({ children }: { children: ReactNode }) {
       henti.fungsi?.();
     };
   }, []);
+
+  // Server atau Firestore menolak karena hak: keluarkan, lalu jelaskan di layar masuk.
+  useEffect(() => {
+    if (!penyedia) return undefined;
+    const tanda = { hidup: true };
+    const berhenti = padaDitolakHak(() => {
+      void penyedia
+        .keluar()
+        .catch(() => undefined)
+        .then(() => {
+          if (tanda.hidup) setKeadaan({ tahap: 'keluar', pesan: PESAN_DIUSIR });
+        });
+    });
+    return () => {
+      tanda.hidup = false;
+      berhenti();
+    };
+  }, [penyedia]);
 
   const masuk = useCallback(
     async (email: string, kataSandi: string) => {

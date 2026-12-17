@@ -7,11 +7,17 @@ import type { Query } from 'firebase/firestore';
 import { getDownloadURL, getStorage, ref } from 'firebase/storage';
 import { nilaiWaktu } from '../utilitas/waktu';
 import { ambilSambungan } from '../sesi/firebase';
+import { laporDitolakHak } from '../sesi/usir';
 import { sebagaiAduan, sebagaiBukti, sebagaiJejak, sebagaiKasus, sebagaiRingkasan, tanpaKosong } from './periksa';
 import type { Berhenti, PadaData, PadaGalat, SumberData } from './tipe';
 
-const BATAS_KASUS = 200;
-const BATAS_BUKTI = 100;
+import { BATAS_BUKTI, BATAS_KASUS } from './tipe';
+
+/** Aturan Firestore menolak: klaim petugas dicabut atau sesi tidak sah lagi. */
+function tangani(galat: unknown, padaGalat: PadaGalat): void {
+  if (typeof galat === 'object' && galat !== null && 'code' in galat && galat.code === 'permission-denied') laporDitolakHak();
+  padaGalat(galat);
+}
 
 /** Alamat yang sudah bisa dimuat langsung oleh `<img>`. */
 const SIAP_MUAT = /^(https:\/\/|data:image\/|blob:)/;
@@ -25,7 +31,7 @@ function pantau<T>(
   return onSnapshot(
     kueri,
     (potret) => padaData(tanpaKosong(potret.docs.map((dok) => ubah(dok.id, dok.data())))),
-    (galat) => padaGalat(galat),
+    (galat) => tangani(galat, padaGalat),
   );
 }
 
@@ -57,7 +63,7 @@ export function buatSumberFirestore(): SumberData {
       onSnapshot(
         query(collection(db, 'ringkasan_pagi'), orderBy('diperbarui', 'desc'), limit(1)),
         (potret) => padaData(potret.docs[0] ? sebagaiRingkasan(potret.docs[0].data()) : null),
-        (galat) => padaGalat(galat),
+        (galat) => tangani(galat, padaGalat),
       ),
 
     alamatFoto: (alamat) => (SIAP_MUAT.test(alamat) ? Promise.resolve(alamat) : getDownloadURL(ref(gudang, alamat))),

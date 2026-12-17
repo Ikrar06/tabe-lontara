@@ -7,6 +7,7 @@ import type { Bukti, Galat, HasilTeruskan, Kategori, Ringkasan, Status, Waktu } 
 import { ALAMAT_API } from './lingkungan';
 import { sebagaiRingkasan } from './data/periksa';
 import { ambilTokenPetugas } from './sesi/token';
+import { laporDitolakHak } from './sesi/usir';
 import { GalatApi, PESAN_SAMBUNGAN, PESAN_UMUM } from './utilitas/galat';
 
 /** Jawaban alamat 8 dan 10. Bentuknya dari contoh di kontrak/api.md; belum punya nama tipe di kontrak/tipe.ts. */
@@ -29,6 +30,9 @@ export interface UbahanTeruskan {
 type Kamus = Record<string, unknown>;
 const kamus = (nilai: unknown): nilai is Kamus => typeof nilai === 'object' && nilai !== null && !Array.isArray(nilai);
 
+/** Batas tunggu satu panggilan, supaya dialog tidak menggantung saat server tidak menjawab. */
+const BATAS_TUNGGU_MS = 20_000;
+
 const GALAT_BENTUK: Galat = { kode: 'galat_server', pesan: 'Jawaban server tidak seperti yang diharapkan. Coba lagi.' };
 
 function galatDari(badan: unknown): GalatApi {
@@ -39,6 +43,16 @@ function galatDari(badan: unknown): GalatApi {
 }
 
 async function kirim(jalur: string, badan: Kamus): Promise<unknown> {
+  try {
+    return await kirimSekali(jalur, badan);
+  } catch (galat) {
+    // 401 dan 403 berarti token atau klaim petugas tidak lagi sah: keluarkan pengguna.
+    if (galat instanceof GalatApi && galat.kode === 'tidak_berhak') laporDitolakHak();
+    throw galat;
+  }
+}
+
+async function kirimSekali(jalur: string, badan: Kamus): Promise<unknown> {
   const token = await ambilTokenPetugas();
   const jawaban = await fetch(`${ALAMAT_API}${jalur}`, {
     method: 'POST',
@@ -46,6 +60,7 @@ async function kirim(jalur: string, badan: Kamus): Promise<unknown> {
     body: JSON.stringify(badan),
     credentials: 'omit',
     cache: 'no-store',
+    signal: AbortSignal.timeout(BATAS_TUNGGU_MS),
   }).catch(() => {
     throw new GalatApi({ kode: 'galat_server', pesan: PESAN_SAMBUNGAN });
   });
