@@ -26,7 +26,8 @@ body { margin: 0; background: var(--tl-latar); color: var(--tl-teks-utama); font
 .tl-kartu--kaca { background: var(--tl-kaca-isi); box-shadow: inset 0 0 0 1px var(--tl-kaca-garis); color: #fff; }
 
 /* Chip status */
-.tl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--tl-spasi-12); border-radius: var(--tl-radius-pil); font: 500 13px/18px var(--tl-huruf); background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
+/* Radius setengah tinggi satu baris (6 + 18 + 6): pil saat satu baris, persegi bulat bila teksnya patah di layar sempit. */
+.tl-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px var(--tl-spasi-12); border-radius: 15px; font: 500 13px/18px var(--tl-huruf); background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
 .tl-chip--diproses { background: var(--tl-garis); color: var(--tl-teks-utama); }
 .tl-chip--selesai { background: var(--tl-status-selesai); color: var(--tl-tombol-teks); }
 .tl-chip--darurat { background: var(--tl-darurat-lembut); color: var(--tl-darurat); }
