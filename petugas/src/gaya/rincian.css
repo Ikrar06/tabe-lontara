@@ -16,6 +16,8 @@
 /* Semua pelapor dan cerita */
 .pt-pelapor { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-spasi-8); margin: 0; padding: 0; list-style: none; }
 .pt-pelapor__butir { display: flex; flex-direction: column; align-items: center; gap: var(--tl-spasi-4); width: 100%; padding: var(--tl-spasi-4); border: 2px solid transparent; border-radius: var(--tl-radius-sedang); background: none; color: var(--tl-teks-sekunder); cursor: pointer; }
+/* Sudut foto mengikuti sudut butir dikurangi jarak tepinya, supaya lengkungnya sejajar. */
+.pt-pelapor__butir .pt-foto--sedang { border-radius: calc(var(--tl-radius-sedang) - var(--tl-spasi-4)); }
 .pt-pelapor__butir[aria-pressed="true"] { border-color: var(--tl-aksen); color: var(--tl-teks-utama); }
 .pt-cerita { display: flex; flex-direction: column; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); }
 .pt-cerita__kepala { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-8); flex-wrap: wrap; }

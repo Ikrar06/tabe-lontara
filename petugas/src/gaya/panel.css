@@ -29,7 +29,7 @@
 
 /* Foto */
 .pt-foto { display: block; object-fit: cover; background: var(--tl-abu-100); }
-.pt-foto--kecil { width: var(--tl-spasi-64); height: var(--tl-spasi-64); border-radius: var(--tl-radius-sedang); }
+.pt-foto--kecil { width: var(--tl-spasi-64); height: var(--tl-spasi-64); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); }
 .pt-foto--sedang { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--tl-radius-sedang); }
 .pt-foto--utama { width: 100%; aspect-ratio: 16 / 10; border-radius: var(--tl-radius-kartu); }
 .pt-foto--kosong { display: grid; place-items: center; color: var(--tl-teks-sekunder); }
@@ -47,11 +47,11 @@
 .pt-keadaan__ikon--baik { background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
 .pt-keadaan .tl-keadaan__judul, .pt-keadaan .tl-keadaan__isi { margin: 0; }
 .pt-pita { align-items: flex-start; }
-.pt-pita__ikon { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border-radius: var(--tl-radius-sedang); background: var(--tl-kartu); color: var(--tl-darurat); }
+.pt-pita__ikon { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); background: var(--tl-kartu); color: var(--tl-darurat); }
 .pt-pita__teks { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .pt-kerangka { display: block; height: var(--tl-spasi-16); }
 .pt-kerangka--judul { height: var(--tl-spasi-24); }
-.pt-kerangka--kotak { height: var(--tl-spasi-64); border-radius: var(--tl-radius-sedang); }
+.pt-kerangka--kotak { height: var(--tl-spasi-64); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); }
 .pt-kerangka--foto { height: calc(var(--tl-spasi-64) * 3); border-radius: var(--tl-radius-kartu); }
 .pt-kerangka--tombol { height: var(--tl-tombol-sedang); border-radius: var(--tl-radius-pil); }
 .pt-kerangka--penuh { width: 100%; }
