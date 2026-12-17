@@ -14,7 +14,7 @@ interface PropMenuAkun {
 }
 
 /** Tombol akun di kaki menu samping dan lembar kecil berisi Keluar (acuan komponen-menu-akun.png). */
-export function MenuAkun({ pengguna, ciut, padaKeluar }: PropMenuAkun) {
+export function MenuAkun({ pengguna, padaKeluar }: PropMenuAkun) {
   const [buka, setBuka] = useState(false);
   const wadah = useRef<HTMLDivElement>(null);
 
@@ -55,17 +55,13 @@ export function MenuAkun({ pengguna, ciut, padaKeluar }: PropMenuAkun) {
         aria-label={`Menu akun ${pengguna.nama}`}
       >
         <span className="pt-akun__inisial tl-teks-label-tebal">{inisial(pengguna.nama)}</span>
-        {ciut ? null : (
-          <>
-            <span className="pt-akun__nama">
-              <span className="tl-teks-label-tebal">{pengguna.nama}</span>
-              <span className="tl-teks-keterangan pt-menu__redup">Petugas Lontara+</span>
-            </span>
-            <span className="pt-akun__panah" aria-hidden="true">
-              <Ikon nama="atas" ukuran={16} />
-            </span>
-          </>
-        )}
+        <span className="pt-akun__nama pt-menu__sembunyi">
+          <span className="tl-teks-label-tebal">{pengguna.nama}</span>
+          <span className="tl-teks-keterangan pt-menu__redup">Petugas Lontara+</span>
+        </span>
+        <span className="pt-akun__panah pt-menu__sembunyi" aria-hidden="true">
+          <Ikon nama="atas" ukuran={16} />
+        </span>
       </button>
     </div>
   );

@@ -10,22 +10,14 @@
   --pt-lengkung-pergi: cubic-bezier(0.4, 0.14, 1, 1);
 }
 
-/* Buka-tutup menu samping (View Transitions, lihat gantiDenganTransisi di Aplikasi.tsx).
-   Potret menu dan isi tidak direntang: ditambatkan ke kiri atas lalu dipotong wadahnya,
-   sehingga huruf tidak gepeng selama lebarnya berubah. */
-/* Menu di atas isi supaya lembar akun (saat menu ciut) tidak tertutup panel. */
-.pt-menu { position: relative; z-index: 2; view-transition-name: pt-menu; }
-.pt-isi { view-transition-name: pt-isi; }
-::view-transition-old(root),
-::view-transition-new(root) { animation: none; }
-::view-transition-group(pt-menu),
-::view-transition-group(pt-isi) { animation-duration: var(--pt-gerak-laci); animation-timing-function: var(--pt-lengkung-laci); }
-::view-transition-image-pair(pt-menu) { overflow: clip; border-radius: var(--tl-radius-besar); }
-::view-transition-image-pair(pt-isi) { overflow: clip; }
-::view-transition-old(pt-menu),
-::view-transition-new(pt-menu),
-::view-transition-old(pt-isi),
-::view-transition-new(pt-isi) { width: auto; height: 100%; object-fit: none; object-position: left top; animation-duration: var(--pt-gerak-laci); animation-timing-function: var(--pt-lengkung-laci); }
+/* Buka-tutup menu samping: hanya kolom grid yang bergerak, susunan menu tidak berganti.
+   Teks memudar keluar cepat saat menutup dan masuk sedikit terlambat saat membuka,
+   supaya tidak terlihat terpotong di tengah jalan. */
+.pt-menu { position: relative; z-index: 2; }
+.pt-dasbor { transition: grid-template-columns var(--pt-gerak-laci) var(--pt-lengkung-laci); }
+.pt-menu__sembunyi { transition: opacity 180ms var(--pt-lengkung-keluar) 90ms; }
+.pt-menu--ciut .pt-menu__sembunyi { opacity: 0; pointer-events: none; transition: opacity 100ms var(--pt-lengkung-pergi); }
+.pt-menu__lencana { transition: transform var(--pt-gerak-laci) var(--pt-lengkung-laci); }
 
 /* Butir menu, tab, tombol pilah: warna berganti halus, bukan meloncat */
 .pt-menu__butir,
@@ -36,10 +28,9 @@
 .pt-pilah__butir,
 .pt-pilihan__butir { transition: background-color var(--pt-gerak-cepat) ease, color var(--pt-gerak-cepat) ease, border-color var(--pt-gerak-cepat) ease; }
 .pt-menu__ciut:hover { background: var(--tl-kaca-pembatas); }
-.pt-menu__ciut:active,
 .pt-tab__butir:active,
 .pt-pilah__butir:active { transform: scale(0.96); }
-.pt-menu__ciut,
+.pt-menu__ciut { transition: background-color var(--pt-gerak-cepat) ease, transform var(--pt-gerak-laci) var(--pt-lengkung-laci); }
 .pt-tab__butir,
 .pt-pilah__butir { transition-property: background-color, color, border-color, transform; }
 
@@ -48,7 +39,8 @@
   transition: opacity 120ms var(--pt-lengkung-pergi), transform 120ms var(--pt-lengkung-pergi), visibility 0s linear 120ms; }
 .pt-akun__lembar--buka { opacity: 1; transform: none; visibility: visible; pointer-events: auto;
   transition: opacity var(--pt-gerak-dasar) var(--pt-lengkung-keluar), transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), visibility 0s; }
-.pt-akun__panah { display: grid; place-items: center; transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+.pt-akun__panah { display: grid; place-items: center; transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 180ms var(--pt-lengkung-keluar) 90ms; }
+.pt-menu--ciut .pt-akun__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 100ms var(--pt-lengkung-pergi); }
 .pt-akun__tombol[aria-expanded="true"] .pt-akun__panah { transform: rotate(180deg); }
 .pt-akun__tombol:hover { background: var(--tl-kaca-pembatas); }
 
@@ -74,9 +66,10 @@
 .pt-melayang { animation: pt-turun-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) { animation: none !important; }
+  .pt-dasbor,
+  .pt-menu__sembunyi,
+  .pt-menu--ciut .pt-menu__sembunyi,
+  .pt-menu__lencana { transition: none; }
   .pt-tirai,
   .pt-dialog,
   .pt-rincian__gulung,
@@ -84,12 +77,7 @@
   .pt-akun__lembar,
   .pt-akun__lembar--buka { transform: none; }
   .pt-ubin:active,
-  .pt-menu__ciut:active,
   .pt-tab__butir:active,
   .pt-pilah__butir:active,
   .pt-ubin:hover .pt-ubin__panah { transform: none; }
 }
-
-/* Potret lama memudar lebih cepat dari yang baru masuk, supaya label menu tidak berbayang di tengah. */
-::view-transition-old(pt-menu),
-::view-transition-old(pt-isi) { animation-duration: 120ms; animation-timing-function: var(--pt-lengkung-pergi); }

@@ -29,18 +29,18 @@ export function MenuSamping({ aktif, ciut, padaCiut, lencana, pengguna, padaKelu
     <aside className={ciut ? 'pt-menu pt-menu--ciut' : 'pt-menu'}>
       <div className="pt-menu__kepala">
         <img className="pt-menu__logo" src={ikonTabe} alt="" />
-        {ciut ? null : (
-          <div className="pt-menu__nama">
-            <img className="pt-menu__wordmark" src={wordmark} alt="Tabe'" width="296" height="79" />
-            <span className="tl-teks-keterangan pt-menu__redup">Dasbor petugas</span>
-          </div>
-        )}
+        <div className="pt-menu__nama pt-menu__sembunyi">
+          <img className="pt-menu__wordmark" src={wordmark} alt="Tabe'" width="296" height="79" />
+          <span className="tl-teks-keterangan pt-menu__redup">Dasbor petugas</span>
+        </div>
         <button type="button" className="pt-menu__ciut" onClick={padaCiut} aria-label={ciut ? 'Lebarkan menu' : 'Ciutkan menu'} aria-expanded={!ciut}>
           <Ikon nama={ciut ? 'kanan' : 'kiri'} ukuran={16} />
         </button>
       </div>
 
-      {ciut ? null : <p className="tl-teks-label-kapital pt-menu__redup pt-menu__judul">Menu</p>}
+      <p className="tl-teks-label-kapital pt-menu__redup pt-menu__judul pt-menu__sembunyi" aria-hidden={ciut}>
+        Menu
+      </p>
 
       <nav className="pt-menu__daftar" aria-label="Menu utama">
         {DAFTAR_MENU.map(({ menu, label, ikon }) => {
@@ -55,7 +55,7 @@ export function MenuSamping({ aktif, ciut, padaCiut, lencana, pengguna, padaKelu
               title={ciut ? label : undefined}
             >
               <Ikon nama={ikon} />
-              {ciut ? null : <span className="pt-menu__label">{label}</span>}
+              <span className="pt-menu__label pt-menu__sembunyi">{label}</span>
               {angka > 0 ? (
                 <span className="pt-menu__lencana tl-teks-keterangan-tebal" aria-label={`${angka} menunggu`}>
                   {angka}

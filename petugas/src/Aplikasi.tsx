@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { flushSync } from 'react-dom';
 import { LayarAduanMasuk } from './aduan-masuk/LayarAduanMasuk';
 import { LayarBeranda } from './beranda/LayarBeranda';
 import { LayarBukti } from './bukti/LayarBukti';
@@ -16,20 +15,6 @@ import { useDaring } from './utilitas/kait';
 
 /** Di bawah lebar ini (tablet, laptop kecil) menu samping otomatis ciut supaya isi mendapat ruang. */
 const LAYAR_SEMPIT = '(max-width: 1023px)';
-
-/**
- * Buka-tutup menu samping lewat View Transitions: browser memotret keadaan lama dan baru lalu
- * menganimasikannya di compositor, jadi isi halaman tidak dihitung ulang tata letaknya tiap frame.
- * Browser tanpa dukungan atau pengguna yang memilih kurangi gerak langsung berganti tanpa animasi.
- */
-function gantiDenganTransisi(ubah: () => void) {
-  const kurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (kurangiGerak || typeof document.startViewTransition !== 'function') {
-    ubah();
-    return;
-  }
-  document.startViewTransition(() => flushSync(ubah));
-}
 
 /** Data hanya dipantau di dalam komponen ini, yang baru dirender setelah login dan klaim petugas lolos. */
 function Dasbor({ pengguna, padaKeluar }: { pengguna: Pengguna; padaKeluar(): void }) {
@@ -55,7 +40,7 @@ function Dasbor({ pengguna, padaKeluar }: { pengguna: Pengguna; padaKeluar(): vo
 
   return (
     <div className={ciut ? 'pt-dasbor pt-dasbor--ciut' : 'pt-dasbor'}>
-      <MenuSamping aktif={rute.menu} ciut={ciut} padaCiut={() => gantiDenganTransisi(() => setCiut((lama) => !lama))} lencana={lencana} pengguna={pengguna} padaKeluar={padaKeluar} />
+      <MenuSamping aktif={rute.menu} ciut={ciut} padaCiut={() => setCiut((lama) => !lama)} lencana={lencana} pengguna={pengguna} padaKeluar={padaKeluar} />
       <main className="pt-isi">
         {rute.menu === 'beranda' ? <LayarBeranda kasus={kasus} bukti={bukti} pengguna={pengguna} daring={daring} padaBukaKasus={bukaKasus} /> : null}
         {rute.menu === 'aduan' ? <LayarAduanMasuk kasus={kasus} idTerpilih={rute.id} daring={daring} padaPilih={bukaKasus} padaUlang={cobaLagi} /> : null}
