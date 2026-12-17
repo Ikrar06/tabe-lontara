@@ -1,5 +1,5 @@
 import type { Kasus } from '@kontrak/tipe';
-import { ChipStatus, LABEL_TINGKAT, LabelAI } from '../komponen/dasar';
+import { LABEL_TINGKAT, LabelAI } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import { waktuRingkas } from '../utilitas/waktu';
@@ -34,15 +34,17 @@ function ButirKasus({ kasus, terpilih, kini, padaPilih }: PropButir) {
             {kasus.nama_jalan}, Kel. {kasus.kelurahan}
           </span>
           <span className="pt-butir__chip">
-            <ChipStatus status={kasus.status} />
             <span className="tl-chip tl-chip--diproses">
               <Ikon nama="orang" ukuran={16} />
               {kasus.jumlah_pelapor} pelapor
             </span>
             {kasus.tingkat_mendesak ? (
               <>
-                <span className="tl-chip">Mendesak {LABEL_TINGKAT[kasus.tingkat_mendesak].toLowerCase()}</span>
-                <LabelAI />
+                <span className={kasus.tingkat_mendesak === 'tinggi' ? 'tl-chip pt-chip-tingkat pt-chip-tingkat--tinggi' : 'tl-chip pt-chip-tingkat'}>
+                  <span className="pt-chip-tingkat__titik" aria-hidden="true" />
+                  Mendesak {LABEL_TINGKAT[kasus.tingkat_mendesak].toLowerCase()}
+                </span>
+                <LabelAI lembut />
               </>
             ) : null}
           </span>
@@ -82,7 +84,7 @@ export function DaftarKasus({ kasus, idTerpilih, kini, urutan, padaUrutan, padaP
       </div>
       {urutan === 'mendesak' ? (
         <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
-          Diurutkan menurut tingkat mendesak <LabelAI />
+          Diurutkan menurut tingkat mendesak <LabelAI lembut />
         </p>
       ) : null}
       <ul className="pt-daftar">

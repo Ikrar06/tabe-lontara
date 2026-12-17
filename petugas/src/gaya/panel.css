@@ -35,7 +35,8 @@
 .pt-foto--kosong { display: grid; place-items: center; color: var(--tl-teks-sekunder); }
 
 /* Label, batang tingkat, keterangan */
-.pt-label-ai { display: inline-flex; align-items: center; padding: var(--tl-spasi-4) var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); white-space: nowrap; }
+.pt-label-ai { display: inline-flex; align-items: center; padding: var(--tl-spasi-4) var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-aksen-teks-kecil); color: var(--tl-putih); white-space: nowrap; }
+.pt-label-ai--lembut { background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
 .pt-batang { display: inline-flex; gap: var(--tl-spasi-4); }
 .pt-batang__isi { width: var(--tl-spasi-24); height: var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-abu-100); }
 .pt-batang__isi--nyala { background: var(--tl-aksen); }
@@ -115,3 +116,12 @@
 .pt-ringkas__judul .pt-bagian__kepala--rapat > h2 { white-space: nowrap; }
 .pt-ringkas__judul .pt-bagian__kepala--rapat > :last-child { flex: none; }
 .pt-ringkas__judul { min-width: auto; }
+
+/* Judul bagian yang diawali maskot Tabe' (acuan p02: Hasil pemeriksaan Tabe') */
+.pt-judul-maskot { display: inline-flex; align-items: center; gap: var(--tl-spasi-8); }
+.pt-maskot--kecil { width: 26px; height: 26px; }
+/* Kepala bagian yang labelnya harus tetap di kanan judul, tidak turun baris */
+.pt-bagian__kepala--sebaris { gap: 6px; }
+.pt-bagian__kepala--sebaris > h3 { white-space: nowrap; gap: 6px; }
+.pt-bagian__kepala--sebaris > .pt-label-ai { flex: none; }
+.pt-maskot--kecil { width: 24px; height: 24px; flex: none; }

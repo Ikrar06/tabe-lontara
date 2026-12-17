@@ -49,7 +49,7 @@ function ButirBukti({ bukti, kasus, terpilih, kini, padaPilih }: { bukti: Bukti;
               <Ikon nama={ringkas.lulusSemua ? 'centangBulat' : 'peringatan'} ukuran={16} />
               {ringkas.teks}
             </span>
-            <LabelAI />
+            <LabelAI lembut />
           </span>
         </span>
       </button>

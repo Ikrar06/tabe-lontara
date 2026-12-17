@@ -74,7 +74,7 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length > 0 && saringan === 'mendesak' ? (
             <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
-              Tingkat mendesak dinilai Tabe' <LabelAI />
+              Tingkat mendesak dinilai Tabe' <LabelAI lembut />
             </p>
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length > 0 && pakaiPeta ? (

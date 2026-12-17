@@ -32,7 +32,7 @@ export function RingkasKasus({ kasus, padaTutup, padaPeriksa }: PropRingkas) {
           <div className="pt-cerita">
             <div className="pt-cerita__kepala">
               <span className="tl-teks-isi-tebal">Mendesak: {LABEL_TINGKAT[kasus.tingkat_mendesak]}</span>
-              <LabelAI />
+              <LabelAI lembut />
             </div>
             {kasus.alasan_mendesak ? <p className="tl-teks-isi pt-rapat">{kasus.alasan_mendesak}</p> : null}
           </div>

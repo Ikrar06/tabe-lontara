@@ -5,8 +5,9 @@ import { Ikon } from './Ikon';
 import type { NamaIkon } from './Ikon';
 
 /** Wajib di samping setiap taksiran AI (DESIGN.md, Components). */
-export function LabelAI() {
-  return <span className="pt-label-ai tl-teks-label-kapital">perkiraan AI</span>;
+/** Label wajib untuk taksiran agen. Pekat di kepala bagian (acuan p01, p02); lembut di dalam baris yang sudah ramai. */
+export function LabelAI({ lembut = false }: { lembut?: boolean }) {
+  return <span className={lembut ? 'pt-label-ai pt-label-ai--lembut tl-teks-label-kapital' : 'pt-label-ai tl-teks-label-kapital'}>perkiraan AI</span>;
 }
 
 const KELAS_STATUS: Record<Status, string> = {
