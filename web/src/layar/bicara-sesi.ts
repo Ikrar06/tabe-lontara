@@ -1,7 +1,7 @@
 import type { KeadaanSesi, SesiTabe } from '@kontrak/tipe';
 import { nilaiFoto } from '../api';
 import { el, isi } from '../alat/elemen';
-import { kompresBingkai, kompresDataUrl } from '../alat/foto';
+import { kompresBerkas, kompresBingkai, kompresDataUrl } from '../alat/foto';
 import { menitDetik } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import type { NamaIkon } from '../komponen/ikon';
@@ -21,6 +21,8 @@ export interface PenanganSesi {
 
 const KETERANGAN: Record<KeadaanSesi, string> = { menyambung: 'Menyambung...', mendengar: "Tabe' mendengarkan", bicara: "Tabe' sedang bicara", terputus: 'Sambungan terputus' };
 const UCAPAN_WARGA_TAMPIL = 2;
+/** Setelah selama ini masih menyambung, warga ditawari mengetik (acuan w15). */
+const SAMBUNG_LAMBAT_MS = 8000;
 
 function aksi(gambar: NamaIkon, label: string, utama = false): HTMLButtonElement {
   return el('button', { type: 'button', class: utama ? 'tl-aksi tl-aksi--utama' : 'tl-aksi' }, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
@@ -34,7 +36,8 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   const video = el('video', { class: 'tl-bicara__video', playsinline: true, muted: true, 'aria-label': 'Tampilan kamera' });
   video.hidden = true;
   const wadahWarga = el('div', { class: 'tl-ucapan' });
-  const ucapanTabe = el('div', { class: 'tl-ucapan__tabe tl-teks-tabe-bicara', 'aria-live': 'polite' });
+  const ucapanTabe = el('div', { class: 'tl-ucapan__tabe tl-teks-tabe-bicara', 'aria-live': 'polite' }, "Sebentar, Tabe' sedang bersiap. Biasanya hanya beberapa detik.");
+  const pilihGaleri = el('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-hidden': 'true', tabindex: '-1' });
   const wadahGalat = el('div', {});
   const kartu = buatKartuSusun(ambilKartu());
   const tombolKamera = aksi('kamera', 'Kamera');
@@ -83,7 +86,8 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       tombolKamera.append('Potret');
       tombolKamera.setAttribute('aria-pressed', 'true');
     } catch {
-      if (aktif) galat('Kamera belum bisa dipakai', 'Izinkan kamera di setelan browser, atau lanjutkan tanpa foto.');
+      // Acuan w21: kamera ditolak, foto tetap bisa dari galeri, atau lanjut tanpa foto.
+      if (aktif) isi(wadahGalat, pitaGalat('Kamera belum diizinkan', 'Pilih foto dari galeri, atau lanjut tanpa foto.', { label: 'Pilih foto', jalankan: () => pilihGaleri.click() }));
     } finally {
       tombolKamera.disabled = false;
     }
@@ -97,6 +101,26 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   };
 
   tombolKamera.addEventListener('click', () => void tekanKamera());
+  pilihGaleri.addEventListener('change', () => {
+    const berkas = pilihGaleri.files?.[0];
+    pilihGaleri.value = '';
+    if (!berkas) return;
+    isi(wadahGalat);
+    void kompresBerkas(berkas).then(simpanFoto);
+  });
+  const lambat = setTimeout(() => {
+    if (!aktif) return;
+    isi(
+      wadahGalat,
+      el(
+        'button',
+        { type: 'button', class: 'tl-kartu tl-kartu--kaca tl-butir', onclick: () => keluar('/ketik', false) },
+        el('span', { class: 'tl-butir__ikon tl-butir__ikon--kaca' }, ikon('papanKetik', 24)),
+        el('span', {}, el('span', { class: 'tl-butir__judul' }, 'Sambungan lambat?'), el('br', {}), el('span', { class: 'tl-hero__redup tl-teks-label-reguler' }, 'Lanjut dengan mengetik, lebih hemat kuota')),
+        ikon('kanan', 20),
+      ),
+    );
+  }, SAMBUNG_LAMBAT_MS);
   tombolSelesai.addEventListener('click', () => keluar('/periksa', false));
   tombolKetik.addEventListener('click', () => keluar('/ketik', false));
 
@@ -105,6 +129,10 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       status.lastChild?.remove();
       status.append(el('span', {}, KETERANGAN[keadaan]));
       maskot.setelKeadaan(keadaan === 'bicara' ? 'bicara' : keadaan === 'mendengar' ? 'mendengar' : 'berpikir');
+      if (keadaan !== 'menyambung') {
+        clearTimeout(lambat);
+        if (wadahGalat.querySelector('.tl-kartu--kaca')) isi(wadahGalat);
+      }
       if (keadaan === 'terputus') penangan.terputus();
     }),
     sesi.pada('tingkatSuara', (tingkat) => maskot.setelTingkatSuara(tingkat)),
@@ -148,6 +176,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       wadahGalat,
       kartu.elemen,
       el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolSelesai, tombolKetik),
+      pilihGaleri,
     ),
   );
 
@@ -155,6 +184,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     aktif = false;
     maskot.hancurkan();
     clearInterval(detak);
+    clearTimeout(lambat);
     lepas.forEach((l) => l());
   };
 }
