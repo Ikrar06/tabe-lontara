@@ -10,10 +10,15 @@ button, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--tl-aksen); outline-offset: 2px; }
 
 /* Bingkai: selebar HP, di tengah pada layar lebar */
-.tl-bingkai { position: relative; width: 100%; max-width: var(--tl-layar-warga-lebar); min-height: 100dvh; margin: 0 auto; background: var(--tl-latar); }
+.tl-bingkai { position: relative; width: 100%; max-width: var(--tl-layar-warga-maks); min-height: 100dvh; margin: 0 auto; background: var(--tl-latar); }
 .tl-bingkai__layar { min-height: 100dvh; display: flex; flex-direction: column; }
+/* Tablet dan laptop: bingkai jadi kolom di tengah, latar luarnya dibedakan supaya tidak terlihat seperti pita kosong. */
+@media (min-width: 601px) {
+  body { background: var(--tl-abu-100); }
+  .tl-bingkai { box-shadow: var(--tl-bayangan-melayang); }
+}
 .tl-bingkai[data-dok="ya"] .tl-bingkai__layar { padding-bottom: calc(var(--tl-dok-tinggi) + var(--tl-spasi-48) + env(safe-area-inset-bottom, 0px)); }
-.tl-bingkai .tl-dok { max-width: calc(var(--tl-layar-warga-lebar) - 2 * var(--tl-tepi-layar)); margin: 0 auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tl-spasi-16)); z-index: 10; }
+.tl-bingkai .tl-dok { max-width: calc(var(--tl-layar-warga-maks) - 2 * var(--tl-tepi-layar)); margin: 0 auto; bottom: calc(env(safe-area-inset-bottom, 0px) + var(--tl-spasi-16)); z-index: 10; }
 .tl-dok__lapor--tautan { display: grid; place-items: center; }
 .tl-dok__item { text-decoration: none; }
 .tl-pita-uji { position: fixed; top: 0; left: 50%; transform: translateX(-50%); z-index: 20; padding: var(--tl-spasi-4) var(--tl-spasi-12); border-radius: 0 0 var(--tl-radius-kecil) var(--tl-radius-kecil); background: var(--tl-kuning-500); color: var(--tl-hitam-hangat); font: 700 11px/14px var(--tl-huruf); }

@@ -83,6 +83,8 @@
 
   /* Tata letak */
   --tl-layar-warga-lebar: 402px;
+  /* Batas lebar bingkai aplikasi. Sampai lebar ini bingkai memenuhi layar HP; di atasnya (tablet, laptop) menjadi kolom di tengah. */
+  --tl-layar-warga-maks: 600px;
   --tl-layar-warga-tinggi: 874px;
   --tl-aman-atas: 62px;
   --tl-aman-bawah: 34px;
