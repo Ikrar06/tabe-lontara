@@ -1,11 +1,13 @@
 import { LABEL_STATUS } from '@kontrak/tipe';
 import type { Lacak } from '@kontrak/tipe';
 import { el, isi } from '../alat/elemen';
+import { naskahBacaan } from '../alat/ucapan';
 import { isoWita, lamaAntara, tanggalJam } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import { barisJejak } from '../komponen/jejak';
 import { keadaan, labelPerkiraan } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
+import { buatTombolBacakan } from '../komponen/tombol-bacakan';
 import { buatProgres } from '../komponen/progres-tahap';
 import { alamatFotoAman, pantauLacak } from '../lacak';
 import type { HasilLacak } from '../lacak';
@@ -16,8 +18,13 @@ import { adaDiAduanSaya, simpanAduanSaya } from '../simpan/aduan-saya';
  * tanpa cerita, nama, nomor HP, atau koordinat. Saat Selesai, kabar dan foto sesudah muncul sendiri.
  */
 
-function kepala(judul: string): HTMLElement {
-  return el('div', { class: 'tl-kepala' }, el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/aduan', 'aria-label': 'Kembali ke Aduan saya' }, ikon('kiri', 20)), el('div', { class: 'tl-kepala__judul' }, judul), el('div', { class: 'tl-kepala__kanan' }));
+function kepala(judul: string, kanan?: HTMLElement): HTMLElement {
+  return el('div', { class: 'tl-kepala' }, el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/aduan', 'aria-label': 'Kembali ke Aduan saya' }, ikon('kiri', 20)), el('div', { class: 'tl-kepala__judul' }, judul), el('div', { class: 'tl-kepala__kanan' }, kanan ?? null));
+}
+
+function naskahLacak(lacak: Lacak): string[] {
+  const tahap = `Tahap aduan: ${LABEL_STATUS[lacak.status]}`;
+  return naskahBacaan({ judul: lacak.judul, kategori: lacak.kategori, detail: [tahap, lacak.kabar_selesai?.pesan].filter(Boolean).join('. '), tempat: lacak.nama_jalan });
 }
 
 function gambarBukti(alamat: string | undefined, tanda: string, kelasTanda: string, keterangan: string): HTMLElement {
@@ -44,14 +51,14 @@ function kartuBukti(lacak: Lacak): HTMLElement | null {
   );
 }
 
-function hero(lacak: Lacak): HTMLElement {
+function hero(lacak: Lacak, bacakan?: HTMLElement): HTMLElement {
   const selesai = lacak.status === 'selesai';
   const diterima = lacak.waktu_status.diterima;
   const akhir = lacak.waktu_status.selesai ?? isoWita();
   return el(
     'header',
     { class: selesai ? 'tl-hero tl-hero--selesai' : 'tl-hero' },
-    kepala('Detail aduan'),
+    kepala('Detail aduan', bacakan),
     el('div', {}, selesai ? el('span', { class: 'tl-chip tl-chip--putih' }, ikon('centangBulat', 16), 'Selesai ditangani') : el('span', { class: 'tl-chip tl-chip--kaca' }, el('span', { class: 'tl-chip__titik' }), LABEL_STATUS[lacak.status])),
     el('h1', { class: 'tl-teks-judul-1' }, lacak.judul || lacak.kategori),
     el('div', { class: 'tl-pilihan' }, el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('daftar', 16), lacak.kode_lacak), el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('label', 16), lacak.kategori), lacak.nama_jalan ? el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('pin', 16), lacak.nama_jalan) : null),
@@ -96,6 +103,7 @@ function tampilTanpaData(akar: HTMLElement, hasil: Exclude<HasilLacak, { jenis: 
 
 export function tampil(akar: HTMLElement, kode: string): () => void {
   let terakhir: Lacak | undefined;
+  const bacaan = buatTombolBacakan(() => (terakhir ? naskahLacak(terakhir) : []), 'ikon');
   const gambar = (): void => {
     if (!terakhir) return;
     const lacak = terakhir;
@@ -103,10 +111,10 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       simpanAduanSaya({ kode_lacak: lacak.kode_lacak, waktu: lacak.waktu_status.diterima ?? isoWita() });
       gambar();
     };
-    isi(akar, hero(lacak), badan(lacak, simpan));
+    isi(akar, hero(lacak, bacaan?.tombol), badan(lacak, simpan));
   };
   tampilTanpaData(akar, undefined, kode);
-  return pantauLacak(kode, (hasil) => {
+  const hentiPantau = pantauLacak(kode, (hasil) => {
     if (hasil.jenis === 'ada') {
       terakhir = hasil.lacak;
       gambar();
@@ -114,4 +122,8 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       tampilTanpaData(akar, hasil, kode);
     }
   });
+  return () => {
+    bacaan?.henti();
+    hentiPantau();
+  };
 }

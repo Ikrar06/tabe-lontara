@@ -3,10 +3,10 @@ import type { KartuAduan, KasusSekitar } from '@kontrak/tipe';
 import { kasusSekitar, kirimAduan, pesanGalat } from '../api';
 import { el, isi } from '../alat/elemen';
 import { ringkasTempat } from '../alat/lokasi';
-import { BISA_MEMBACA, buatPembaca } from '../alat/pembaca';
 import { naskahBacaan } from '../alat/ucapan';
 import { isoWita, tanggalLengkap } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
+import { buatTombolBacakan } from '../komponen/tombol-bacakan';
 import { keadaan, labelPerkiraan, pitaGalat } from '../komponen/label';
 import { ambilKartu, kanalSekarang, keAduanBaru, kelengkapan, kosongkanKartu, perluLayarDarurat, sedangMengirim, setelMengirim, terapkanIsian } from '../keadaan/kartu';
 import type { NamaIsian } from '../keadaan/kartu';
@@ -94,19 +94,6 @@ function naskahKartu(kartu: KartuAduan): string[] {
   return naskahBacaan({ judul: kartu.judul, kategori: kartu.kategori, detail: kartu.detail, tempat: kartu.lokasi ? ringkasTempat(kartu.lokasi) : '', detailAlamat: kartu.detail_alamat });
 }
 
-/** Satu tombol yang bertahan antar gambar ulang, supaya keadaan Bacakan/Berhenti tidak hilang. */
-function tombolBacakan(): { tombol: HTMLButtonElement; henti: () => void } {
-  const tombol = el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang tl-tombol--kedua' });
-  let membaca = false;
-  const pembaca = buatPembaca((sedang) => {
-    membaca = sedang;
-    isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20), el('span', { class: 'tl-tombol__label' }, sedang ? 'Berhenti' : 'Bacakan'));
-  });
-  tombol.addEventListener('click', () => (membaca ? pembaca.henti() : pembaca.mulai(naskahKartu(ambilKartu()))));
-  pembaca.henti();
-  return { tombol, henti: pembaca.henti };
-}
-
 export function tampil(akar: HTMLElement): () => void {
   let aktif = true;
   let serupa: KasusSekitar | undefined;
@@ -114,7 +101,7 @@ export function tampil(akar: HTMLElement): () => void {
   let sedangUbah = false;
   let galat: string | undefined;
   const alamatKembali = kanalSekarang() === 'ketik' ? '#/ketik' : '#/lapor';
-  const bacaan = BISA_MEMBACA ? tombolBacakan() : undefined;
+  const bacaan = buatTombolBacakan(() => naskahKartu(ambilKartu()));
 
   const kirim = async (): Promise<void> => {
     const aduan = keAduanBaru();
