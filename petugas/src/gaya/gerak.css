@@ -86,3 +86,28 @@
 @keyframes pt-putar { to { transform: rotate(360deg); } }
 .pt-putar { display: grid; place-items: center; animation: pt-putar 900ms linear infinite; }
 @media (prefers-reduced-motion: reduce) { .pt-putar { animation: none; } }
+
+/* Pilihan: lembar muncul dari tombolnya, panah berputar, radio mengisi */
+@keyframes pt-pilih-turun { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes pt-pilih-naik { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+.pt-pilih__lembar { animation: pt-pilih-turun 180ms var(--pt-lengkung-keluar) both; }
+.pt-pilih__lembar--atas { animation-name: pt-pilih-naik; }
+.pt-pilih__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+.pt-pilih__tombol { transition: border-color var(--pt-gerak-cepat) ease; }
+.pt-pilihan__butir input[type="radio"],
+.pt-pilihan__butir input[type="radio"]::before { transition: border-color var(--pt-gerak-cepat) ease, transform 180ms var(--pt-lengkung-keluar); }
+
+/* Toast: naik dari bawah, keluar sedikit lebih cepat */
+@keyframes pt-toast-masuk { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes pt-toast-keluar { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.pt-toast { animation: pt-toast-masuk 260ms var(--pt-lengkung-keluar) both; }
+.pt-toast--keluar { animation: pt-toast-keluar 160ms var(--pt-lengkung-pergi) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-pilih__lembar,
+  .pt-pilih__lembar--atas,
+  .pt-toast { animation-name: pt-pudar-masuk; animation-duration: 150ms; }
+  .pt-toast--keluar { animation: pt-toast-pudar 120ms linear both; }
+  .pt-pilih__panah { transition: none; }
+}
+@keyframes pt-toast-pudar { to { opacity: 0; } }

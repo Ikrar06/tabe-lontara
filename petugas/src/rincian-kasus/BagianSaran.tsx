@@ -1,3 +1,4 @@
+import maskot from '@maskot/maskot.svg';
 import type { ReactNode } from 'react';
 import daftarKategori from '@data/kategori-lontara.json';
 import { BATAS } from '@kontrak/tipe';
@@ -5,6 +6,7 @@ import type { Kasus } from '@kontrak/tipe';
 import type { UbahanTeruskan } from '../api';
 import { BatangTingkat, LABEL_TINGKAT, LabelAI } from '../komponen/dasar';
 import { Ikon } from '../komponen/Ikon';
+import { Pilihan } from '../komponen/Pilihan';
 
 const KATEGORI: string[] = daftarKategori.kategori;
 
@@ -21,8 +23,11 @@ function BarisSaran({ label, children }: { label: string; children: ReactNode })
 export function HasilPemeriksaan({ kasus }: { kasus: Kasus }) {
   return (
     <section aria-label="Hasil pemeriksaan Tabe'">
-      <div className="pt-bagian__kepala">
-        <h3 className="tl-teks-isi-sedang-tebal pt-rapat">Hasil pemeriksaan Tabe'</h3>
+      <div className="pt-bagian__kepala pt-bagian__kepala--sebaris">
+        <h3 className="tl-teks-isi-sedang-tebal pt-rapat pt-judul-maskot">
+          <img className="pt-maskot pt-maskot--kecil" src={maskot} alt="" />
+          Hasil pemeriksaan Tabe'
+        </h3>
         <LabelAI />
       </div>
       <div className="pt-saran">
@@ -115,22 +120,15 @@ export function IsianLontara({ kasus, ubahan, terkunci, padaUbahan }: PropIsian)
           {judul.length} dari {BATAS.judul} karakter
         </span>
       </label>
-      <label className="pt-isian">
-        <span className="tl-teks-label">Kategori Lontara+</span>
-        <select
-          className="pt-isian__kotak tl-teks-isi-sedang"
-          value={dikenal ? kategori : ''}
-          disabled={terkunci}
-          onChange={(kejadian) => padaUbahan({ ...ubahan, kategori: kejadian.target.value })}
-        >
-          {dikenal ? null : <option value="">Pilih kategori</option>}
-          {KATEGORI.map((nama) => (
-            <option key={nama} value={nama}>
-              {nama}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Pilihan
+        label="Kategori Lontara+"
+        nilai={dikenal ? kategori : ''}
+        pilihan={KATEGORI}
+        petunjuk="Pilih kategori"
+        cari="Cari kategori"
+        nonaktif={terkunci}
+        padaUbah={(baru) => padaUbahan({ ...ubahan, kategori: baru })}
+      />
       {diubah && !terkunci ? (
         <button type="button" className="pt-tautan tl-teks-label" onClick={() => padaUbahan({})}>
           Kembalikan ke usulan awal

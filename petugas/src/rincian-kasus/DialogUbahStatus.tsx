@@ -6,6 +6,7 @@ import type { StatusManual } from '../api';
 import { LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Dialog } from '../komponen/Dialog';
 import { useAksi } from '../utilitas/kait';
+import { useToast } from '../komponen/Toast';
 
 /** Status Diteruskan tidak ada di sini: itu hanya lewat tombol Teruskan ke Lontara+ (kontrak/api.md alamat 8). */
 const PILIHAN: Array<{ status: StatusManual; uraian: string }> = [
@@ -26,13 +27,17 @@ export function DialogUbahStatus({ kasus, daring, padaTutup }: PropDialog) {
   const [pilihan, setPilihan] = useState<StatusManual | null>(null);
   const [pesan, setPesan] = useState('');
   const aksi = useAksi();
+  const toast = useToast();
 
   const simpan = async () => {
     if (!pilihan) return;
     const berhasil = await aksi.jalankan(async () => {
       await ubahStatus(kasus.id_kasus, pilihan, pilihan === 'selesai' && pesan.trim() !== '' ? pesan.trim() : undefined);
     });
-    if (berhasil) padaTutup();
+    if (berhasil) {
+      toast(`Kasus ${kasus.id_kasus} sekarang ${LABEL_STATUS[pilihan]}`);
+      padaTutup();
+    }
   };
 
   return (

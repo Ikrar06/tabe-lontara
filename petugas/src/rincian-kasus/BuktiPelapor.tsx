@@ -8,6 +8,7 @@ import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import { useAksi } from '../utilitas/kait';
 import { tanggalJamWita } from '../utilitas/waktu';
+import { useToast } from '../komponen/Toast';
 
 const LABEL_KANAL = { suara: 'Lewat suara', ketik: 'Lewat ketik' } as const;
 
@@ -74,12 +75,16 @@ export function BuktiPelapor({ kasus, aduan, daring, padaBuka }: PropBukti) {
   const fotoUtama = dipilih?.foto[0] ?? kasus.foto[0];
   const jumlahFoto = daftar.reduce((n, a) => n + a.foto.length, 0);
 
+  const toast = useToast();
   const pisahkan = async (sasaran: Aduan) => {
     const berhasil = await aksi.jalankan(async () => {
       const hasil = await pisahAduan(kasus.id_kasus, sasaran.id_aduan);
       padaBuka(hasil.id_kasus_baru);
     });
-    if (berhasil) setKonfirmasi(null);
+    if (berhasil) {
+      setKonfirmasi(null);
+      toast(`Laporan ${sasaran.kode_lacak} dipisah menjadi kasus sendiri`);
+    }
   };
 
   return (

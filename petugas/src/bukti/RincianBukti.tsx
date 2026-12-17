@@ -6,6 +6,7 @@ import { Ikon } from '../komponen/Ikon';
 import type { NamaIkon } from '../komponen/Ikon';
 import { useAksi } from '../utilitas/kait';
 import { tanggalJamWita } from '../utilitas/waktu';
+import { useToast } from '../komponen/Toast';
 
 const LABEL_KEPUTUSAN: Record<Bukti['keputusan'], string> = { menunggu: 'Menunggu dicek', disetujui: 'Disetujui', ditolak: 'Ditolak' };
 
@@ -42,15 +43,19 @@ export function RincianBukti({ bukti, kasus, daring }: PropRincian) {
   const terkunci = aksi.sibuk || !daring;
   const kasusSelesai = kasus?.status === 'selesai';
 
+  const toast = useToast();
+  const jalankan = async (kerja: () => Promise<void>, kabar: string) => {
+    if (await aksi.jalankan(kerja)) toast(kabar);
+  };
   const tandaiSelesai = () => ubahStatus(bukti.id_kasus, 'selesai').then(() => undefined);
   const setujui = () =>
-    void aksi.jalankan(async () => {
+    void jalankan(async () => {
       await putuskanBukti(bukti.id_bukti, 'disetujui');
       // Kasus yang sudah Selesai tidak diubah lagi, supaya persetujuan tidak tampak gagal.
       if (!kasusSelesai) await tandaiSelesai();
-    });
-  const tolak = () => void aksi.jalankan(() => putuskanBukti(bukti.id_bukti, 'ditolak'));
-  const selesaikan = () => void aksi.jalankan(tandaiSelesai);
+    }, `Bukti disetujui, kasus ${bukti.id_kasus} Selesai`);
+  const tolak = () => void jalankan(() => putuskanBukti(bukti.id_bukti, 'ditolak'), 'Bukti ditolak');
+  const selesaikan = () => void jalankan(tandaiSelesai, `Kasus ${bukti.id_kasus} ditandai Selesai`);
 
   return (
     <>

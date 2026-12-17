@@ -8,6 +8,7 @@ import { Ikon } from '../komponen/Ikon';
 import { hashRute } from '../navigasi';
 import { useAksi } from '../utilitas/kait';
 import { tanggalJamWita } from '../utilitas/waktu';
+import { useToast } from '../komponen/Toast';
 
 /** Kontrak: paling banyak lima kasus. Dipotong di sini juga supaya layar tidak bergantung pada server. */
 const BATAS_BUTIR = 5;
@@ -58,10 +59,13 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
   const data = ringkasan.keadaan === 'siap' ? ringkasan.data : null;
   const butir = (data?.butir ?? []).slice(0, BATAS_BUTIR);
 
-  const perbarui = () =>
-    void aksi.jalankan(async () => {
+  const toast = useToast();
+  const perbarui = async () => {
+    const berhasil = await aksi.jalankan(async () => {
       await perbaruiRingkasan();
     });
+    if (berhasil) toast("Ringkasan Tabe' sudah diperbarui");
+  };
 
   return (
     <section className="pt-panel pt-panel--isi" aria-label="Ringkasan dari Tabe'">
@@ -77,7 +81,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
           </span>
         </div>
         <div className="pt-ringkas__aksi">
-          <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk || !daring} onClick={perbarui}>
+          <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk || !daring} onClick={() => void perbarui()}>
             <span className={aksi.sibuk ? 'pt-putar' : undefined} aria-hidden="true">
               <Ikon nama="muatUlang" />
             </span>

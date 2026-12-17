@@ -5,6 +5,7 @@ import { LayarBukti } from './bukti/LayarBukti';
 import { useBukti, useKasus } from './data/kait';
 import { MenuSamping } from './kerangka/MenuSamping';
 import { Kerangka, PitaGalat } from './komponen/dasar';
+import { PenyediaToast } from './komponen/Toast';
 import { TAMPIL_PITA_UJI } from './lingkungan';
 import { LayarMasuk } from './masuk/LayarMasuk';
 import { useRute } from './navigasi';
@@ -75,7 +76,9 @@ function Gerbang() {
           <PitaGalat judul="Belum berhasil keluar" isi="Coba lagi. Bila tetap gagal, tutup tab ini supaya sesi berakhir." />
         </div>
       ) : null}
-      <Dasbor pengguna={keadaan.pengguna} padaKeluar={cobaKeluar} />
+      <PenyediaToast>
+        <Dasbor pengguna={keadaan.pengguna} padaKeluar={cobaKeluar} />
+      </PenyediaToast>
     </>
   );
 }
