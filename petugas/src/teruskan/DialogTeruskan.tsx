@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import maskot from '@maskot/maskot-idle.svg';
+import maskot from '@maskot/maskot.svg';
 import type { HasilTeruskan, Kasus } from '@kontrak/tipe';
 import { tandaiDiteruskan, teruskan } from '../api';
 import type { CaraTeruskan, UbahanTeruskan } from '../api';

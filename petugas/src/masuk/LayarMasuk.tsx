@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import maskot from '@maskot/maskot-idle.svg';
+import maskot from '@maskot/maskot.svg';
 import wordmark from '../aset/wordmark-gelap.svg';
 import { PitaGalat } from '../komponen/dasar';
 import { MODE_TIRUAN } from '../lingkungan';

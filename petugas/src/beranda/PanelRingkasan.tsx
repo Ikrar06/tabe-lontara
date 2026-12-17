@@ -1,4 +1,4 @@
-import maskot from '@maskot/maskot-idle.svg';
+import maskot from '@maskot/maskot.svg';
 import type { Kasus, Ringkasan } from '@kontrak/tipe';
 import { perbaruiRingkasan } from '../api';
 import type { Pantauan } from '../data/kait';

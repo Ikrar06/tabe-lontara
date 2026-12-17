@@ -22,7 +22,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Menu samping */
 .pt-menu { display: flex; flex-direction: column; gap: var(--tl-spasi-8); min-height: 0; padding: var(--tl-spasi-24) var(--tl-spasi-16) var(--tl-spasi-16); border-radius: var(--tl-radius-besar); background: var(--tl-navigasi); color: var(--tl-putih); }
 .pt-menu__kepala { display: flex; align-items: center; gap: var(--tl-spasi-12); padding: 0 var(--tl-spasi-8); }
-.pt-menu__logo { flex: none; width: var(--tl-spasi-48); height: var(--tl-spasi-48); }
+.pt-menu__logo { flex: none; width: var(--tl-sentuh-min); height: var(--tl-sentuh-min); border-radius: var(--tl-radius-sedang); }
 /* Wordmark dari Figma, sama dengan web warga; tinggi 22 px, lebar mengikuti. */
 .pt-menu__wordmark { display: block; width: auto; height: 22px; margin-bottom: var(--tl-spasi-4); }
 /* Maskot asli dipakai apa adanya: tanpa kotak, tanpa sudut. */
