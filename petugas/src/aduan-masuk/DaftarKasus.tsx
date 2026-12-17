@@ -1,0 +1,90 @@
+import type { Kasus } from '@kontrak/tipe';
+import { ChipStatus, LABEL_TINGKAT, LabelAI } from '../komponen/dasar';
+import { Foto } from '../komponen/Foto';
+import { Ikon } from '../komponen/Ikon';
+import { waktuRingkas } from '../utilitas/waktu';
+
+export type Urutan = 'terbaru' | 'mendesak' | 'berfoto';
+
+export const PILIHAN_URUTAN: Array<{ kunci: Urutan; label: string }> = [
+  { kunci: 'terbaru', label: 'Terbaru' },
+  { kunci: 'mendesak', label: 'Mendesak' },
+  { kunci: 'berfoto', label: 'Berfoto' },
+];
+
+interface PropButir {
+  kasus: Kasus;
+  terpilih: boolean;
+  kini: number;
+  padaPilih(id: string): void;
+}
+
+function ButirKasus({ kasus, terpilih, kini, padaPilih }: PropButir) {
+  return (
+    <li>
+      <button type="button" className="pt-butir" aria-current={terpilih ? 'true' : undefined} onClick={() => padaPilih(kasus.id_kasus)}>
+        <Foto alamat={kasus.foto[0]} alt={`Foto kasus ${kasus.id_kasus}`} bentuk="kecil" />
+        <span className="pt-butir__isi">
+          <span className="pt-butir__atas tl-teks-label">
+            <span className="pt-redup">{kasus.id_kasus}</span>
+            <span className="pt-redup">{waktuRingkas(kasus.waktu_diubah, kini)}</span>
+          </span>
+          <span className="tl-teks-isi-sedang-tebal pt-butir__judul">{kasus.judul_usulan || 'Aduan tanpa judul'}</span>
+          <span className="tl-teks-label-reguler pt-redup">
+            {kasus.nama_jalan}, Kel. {kasus.kelurahan}
+          </span>
+          <span className="pt-butir__chip">
+            <ChipStatus status={kasus.status} />
+            <span className="tl-chip tl-chip--diproses">
+              <Ikon nama="orang" ukuran={16} />
+              {kasus.jumlah_pelapor} pelapor
+            </span>
+            {kasus.tingkat_mendesak ? (
+              <>
+                <span className="tl-chip">Mendesak {LABEL_TINGKAT[kasus.tingkat_mendesak].toLowerCase()}</span>
+                <LabelAI />
+              </>
+            ) : null}
+          </span>
+        </span>
+      </button>
+    </li>
+  );
+}
+
+interface PropDaftar {
+  kasus: Kasus[];
+  idTerpilih: string | null;
+  kini: number;
+  urutan: Urutan;
+  padaUrutan(urutan: Urutan): void;
+  padaPilih(id: string): void;
+}
+
+export function DaftarKasus({ kasus, idTerpilih, kini, urutan, padaUrutan, padaPilih }: PropDaftar) {
+  return (
+    <>
+      <div className="pt-panel__kepala">
+        <h2 className="tl-teks-judul-3 pt-rapat">Daftar aduan</h2>
+        <div className="pt-pilah" role="group" aria-label="Urutkan daftar">
+          {PILIHAN_URUTAN.map((pilihan) => (
+            <button
+              key={pilihan.kunci}
+              type="button"
+              className="pt-pilah__butir tl-teks-label"
+              aria-pressed={pilihan.kunci === urutan}
+              onClick={() => padaUrutan(pilihan.kunci)}
+            >
+              {pilihan.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <ul className="pt-daftar">
+        {kasus.map((isi) => (
+          <ButirKasus key={isi.id_kasus} kasus={isi} terpilih={isi.id_kasus === idTerpilih} kini={kini} padaPilih={padaPilih} />
+        ))}
+      </ul>
+    </>
+  );
+}

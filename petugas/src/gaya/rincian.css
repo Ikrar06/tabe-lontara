@@ -1,0 +1,61 @@
+/* Panel rincian kasus dan rincian bukti */
+
+.pt-rincian__gulung { display: flex; flex-direction: column; gap: var(--tl-spasi-20); flex: 1; min-height: 0; padding: var(--tl-spasi-24); overflow-y: auto; }
+.pt-rincian__kerangka { display: flex; flex-direction: column; gap: var(--tl-spasi-16); padding: var(--tl-spasi-24); }
+.pt-rincian__kepala { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--tl-spasi-16); }
+.pt-rincian__judul { display: flex; flex-direction: column; gap: var(--tl-spasi-8); min-width: 0; overflow-wrap: anywhere; }
+.pt-rincian__label { display: flex; align-items: center; gap: var(--tl-spasi-8); flex-wrap: wrap; }
+.pt-rincian__meta { display: flex; flex-wrap: wrap; gap: var(--tl-spasi-4) var(--tl-spasi-16); }
+.pt-rincian__pindah { display: flex; gap: var(--tl-spasi-8); flex: none; }
+.pt-rincian__pindah .tl-tombol-ikon:disabled { opacity: .4; cursor: default; }
+.pt-rincian__kolom { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--tl-spasi-20); align-items: start; }
+.pt-kolom { display: flex; flex-direction: column; gap: var(--tl-spasi-12); min-width: 0; }
+.pt-rincian__kaki { display: flex; align-items: center; gap: var(--tl-spasi-12); flex-wrap: wrap; flex: none; padding: var(--tl-spasi-16) var(--tl-spasi-24); border-top: 1px solid var(--tl-garis); }
+.pt-rincian__renggang { flex: 1; }
+
+/* Semua pelapor dan cerita */
+.pt-pelapor { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--tl-spasi-8); margin: 0; padding: 0; list-style: none; }
+.pt-pelapor__butir { display: flex; flex-direction: column; align-items: center; gap: var(--tl-spasi-4); width: 100%; padding: var(--tl-spasi-4); border: 2px solid transparent; border-radius: var(--tl-radius-sedang); background: none; color: var(--tl-teks-sekunder); cursor: pointer; }
+.pt-pelapor__butir[aria-pressed="true"] { border-color: var(--tl-aksen); color: var(--tl-teks-utama); }
+.pt-cerita { display: flex; flex-direction: column; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); }
+.pt-cerita__kepala { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-8); flex-wrap: wrap; }
+.pt-cerita__kepala .tl-chip { background: var(--tl-kartu); }
+.pt-cerita__teks { white-space: pre-wrap; overflow-wrap: anywhere; }
+.pt-cerita__data { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--tl-spasi-4) var(--tl-spasi-12); margin: 0; }
+.pt-cerita__data dd { margin: 0; overflow-wrap: anywhere; }
+.pt-cerita__pisah { align-self: flex-start; }
+
+/* Hasil pemeriksaan Tabe' dan isian Lontara+ */
+.pt-saran { display: flex; flex-direction: column; border: 1px solid var(--tl-garis); border-radius: var(--tl-radius-kartu); }
+.pt-saran__baris { display: flex; flex-direction: column; gap: var(--tl-spasi-4); padding: var(--tl-spasi-12) var(--tl-spasi-16); }
+.pt-saran__baris + .pt-saran__baris { border-top: 1px solid var(--tl-garis); }
+.pt-saran__tingkat { display: inline-flex; align-items: center; gap: var(--tl-spasi-8); }
+.pt-lontara { display: flex; flex-direction: column; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); }
+.pt-lontara .pt-bagian__kepala { margin-bottom: 0; }
+.pt-lontara__asal { display: inline-flex; align-items: center; gap: var(--tl-spasi-8); }
+
+/* Jejak agen */
+.pt-jejak { display: flex; flex-direction: column; gap: var(--tl-spasi-4); margin: 0; padding: var(--tl-spasi-8) var(--tl-spasi-16); border: 1px solid var(--tl-garis); border-radius: var(--tl-radius-kartu); list-style: none; }
+.pt-jejak[role="status"] { gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); }
+.pt-jejak__butir { display: grid; grid-template-columns: var(--tl-spasi-24) minmax(0, 1fr); gap: var(--tl-spasi-12); padding: var(--tl-spasi-8) 0; }
+.pt-jejak__butir + .pt-jejak__butir { border-top: 1px solid var(--tl-garis); }
+.pt-jejak__tanda { display: grid; place-items: center; width: var(--tl-spasi-24); height: var(--tl-spasi-24); border-radius: 50%; background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
+.pt-jejak__isi { display: flex; flex-direction: column; gap: var(--tl-spasi-4); min-width: 0; overflow-wrap: anywhere; }
+.pt-jejak__atas { display: flex; justify-content: space-between; gap: var(--tl-spasi-8); }
+
+/* Bukti penanganan: sebelum dan sesudah, tiga cek */
+.pt-banding { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--tl-spasi-16); }
+.pt-banding__sisi { display: flex; flex-direction: column; gap: var(--tl-spasi-8); margin: 0; }
+.pt-banding__sisi figcaption { display: flex; align-items: center; gap: var(--tl-spasi-8); flex-wrap: wrap; }
+.pt-banding__tanda { padding: var(--tl-spasi-4) var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
+.pt-banding__tanda--sesudah { background: var(--tl-status-selesai); }
+.pt-cek { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pt-cek__kepala { margin: 0; padding: var(--tl-spasi-12) var(--tl-spasi-16); border-bottom: 1px solid var(--tl-garis); }
+.pt-cek__baris { display: flex; align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) var(--tl-spasi-16); }
+.pt-cek__baris + .pt-cek__baris { border-top: 1px solid var(--tl-garis); }
+.pt-cek__ikon { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border-radius: 50%; background: var(--tl-abu-100); }
+.pt-cek__teks { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+
+@media (max-width: 1100px) {
+  .pt-rincian__kolom, .pt-banding { grid-template-columns: minmax(0, 1fr); }
+}
