@@ -56,7 +56,8 @@ button, input, textarea { font: inherit; color: inherit; }
 .tl-hero--selesai { background: var(--tl-gradasi-selesai); }
 .tl-hero--darurat { background: var(--tl-gradasi-darurat); }
 .tl-hero__baris { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-12); }
-.tl-hero__logo { font: 800 28px/36px var(--tl-huruf); letter-spacing: -1px; }
+/* Wordmark dari Figma (web/src/maskot/wordmark-gelap.svg), bukan teks. Tinggi 28 px, lebar mengikuti. */
+.tl-hero__logo { display: block; height: 28px; width: auto; }
 .tl-hero__sapa { flex: 1; margin: 0; }
 .tl-hero__redup { color: var(--tl-kaca-teks-redup); }
 .tl-hero h1, .tl-hero h2 { margin: 0; }
