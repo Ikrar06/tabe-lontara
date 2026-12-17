@@ -3,6 +3,7 @@ import { LABEL_STATUS, URUTAN_STATUS } from '@kontrak/tipe';
 import type { Kasus, Status } from '@kontrak/tipe';
 import type { UbahanTeruskan } from '../api';
 import type { Pantauan } from '../data/kait';
+import { BATAS_KASUS } from '../data/tipe';
 import { Keadaan, Kerangka } from '../komponen/dasar';
 import { KepalaHalaman } from '../kerangka/KepalaHalaman';
 import { PanelRincian } from '../rincian-kasus/PanelRincian';
@@ -84,6 +85,11 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length > 0 ? (
             <DaftarKasus kasus={tampil} idTerpilih={idTerpilih} kini={kini} urutan={urutan} padaUrutan={setUrutan} padaPilih={padaPilih} />
+          ) : null}
+          {semua.length >= BATAS_KASUS ? (
+            <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
+              Menampilkan {BATAS_KASUS} kasus yang terakhir berubah. Kasus yang lebih lama tidak ikut terhitung di sini.
+            </p>
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length === 0 ? (
             <Keadaan

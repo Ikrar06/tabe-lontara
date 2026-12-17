@@ -17,14 +17,16 @@ const MEMUAT = { keadaan: 'memuat' } as const;
  * langganan lama dihentikan dan yang baru dibuka; `null` berarti tidak memantau.
  */
 function usePantau<T>(kunci: string | null, langgan: Langganan<T>, ulang: number): Pantauan<T> {
-  const [hasil, setHasil] = useState<{ kunci: string | null; nilai: Pantauan<T> }>({ kunci, nilai: MEMUAT });
+  // `ulang` ikut menjadi tanda, supaya "Coba lagi" langsung kembali ke keadaan memuat.
+  const tandaHasil = kunci === null ? null : `${kunci}#${ulang}`;
+  const [hasil, setHasil] = useState<{ kunci: string | null; nilai: Pantauan<T> }>({ kunci: tandaHasil, nilai: MEMUAT });
 
   useEffect(() => {
     if (kunci === null) return undefined;
     const tanda = { hidup: true };
     const henti: { fungsi: Berhenti | null } = { fungsi: null };
     const setel = (nilai: Pantauan<T>) => {
-      if (tanda.hidup) setHasil({ kunci, nilai });
+      if (tanda.hidup) setHasil({ kunci: tandaHasil, nilai });
     };
     ambilSumberData()
       .then((sumber) => {
@@ -44,7 +46,7 @@ function usePantau<T>(kunci: string | null, langgan: Langganan<T>, ulang: number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [kunci, ulang]);
 
-  return hasil.kunci === kunci ? hasil.nilai : MEMUAT;
+  return hasil.kunci === tandaHasil ? hasil.nilai : MEMUAT;
 }
 
 export function useKasus(ulang = 0): Pantauan<Kasus[]> {

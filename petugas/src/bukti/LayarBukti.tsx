@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Bukti, Kasus } from '@kontrak/tipe';
 import type { Pantauan } from '../data/kait';
-import { Keadaan, Kerangka } from '../komponen/dasar';
+import { Keadaan, Kerangka, LabelAI } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import { KepalaHalaman } from '../kerangka/KepalaHalaman';
@@ -48,6 +48,7 @@ function ButirBukti({ bukti, kasus, terpilih, kini, padaPilih }: { bukti: Bukti;
               <Ikon nama={ringkas.lulusSemua ? 'centangBulat' : 'peringatan'} ukuran={16} />
               {ringkas.teks}
             </span>
+            <LabelAI />
           </span>
         </span>
       </button>

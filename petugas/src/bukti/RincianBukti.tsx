@@ -46,7 +46,8 @@ export function RincianBukti({ bukti, kasus, daring }: PropRincian) {
   const setujui = () =>
     void aksi.jalankan(async () => {
       await putuskanBukti(bukti.id_bukti, 'disetujui');
-      await tandaiSelesai();
+      // Kasus yang sudah Selesai tidak diubah lagi, supaya persetujuan tidak tampak gagal.
+      if (!kasusSelesai) await tandaiSelesai();
     });
   const tolak = () => void aksi.jalankan(() => putuskanBukti(bukti.id_bukti, 'ditolak'));
   const selesaikan = () => void aksi.jalankan(tandaiSelesai);

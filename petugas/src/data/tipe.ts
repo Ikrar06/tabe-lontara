@@ -23,3 +23,7 @@ export interface SumberData {
   /** Mengubah alamat berkas di Cloud Storage menjadi alamat yang bisa dimuat `<img>`. */
   alamatFoto(alamat: string): Promise<string>;
 }
+
+/** Daftar hanya memuat sekian dokumen terbaru; layar memberi tahu bila batas ini tercapai. */
+export const BATAS_KASUS = 200;
+export const BATAS_BUKTI = 100;

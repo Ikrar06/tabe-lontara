@@ -101,3 +101,6 @@
   .pt-dua-kolom, .pt-dua-kolom--beranda, .pt-dua-kolom--peta { grid-template-columns: minmax(0, 1fr); }
   .pt-panel { overflow: visible; }
 }
+
+/* Catatan di bawah daftar saat batas jumlah dokumen tercapai. */
+.pt-daftar__catatan { margin: 0; padding: var(--tl-spasi-12) var(--tl-spasi-16); }
