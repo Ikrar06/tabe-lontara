@@ -18,6 +18,9 @@ export const LINGKUNGAN: string = isi(import.meta.env.VITE_LINGKUNGAN) || 'penge
 export const TAMPIL_PITA_UJI: boolean = LINGKUNGAN === 'staging';
 export const ALAMAT_API: string = isi(import.meta.env.VITE_ALAMAT_API) || '/api';
 
+/** Kunci situs reCAPTCHA untuk App Check (bukan rahasia). Kosong berarti App Check belum disetel. */
+export const KUNCI_SITUS_RECAPTCHA: string = isi(import.meta.env.VITE_RECAPTCHA_KUNCI_SITUS);
+
 export const KUNCI_PETA: string = isi(import.meta.env.VITE_MAPS_API_KEY_BROWSER);
 export const ID_PETA: string = isi(import.meta.env.VITE_MAPS_MAP_ID);
 export const PETA_TERSEDIA: boolean = KUNCI_PETA !== '' && ID_PETA !== '';

@@ -15,6 +15,7 @@ interface ImportMetaEnv {
   readonly VITE_MAPS_MAP_ID?: string;
   readonly VITE_ALAMAT_API?: string;
   readonly VITE_API_TIRUAN?: string;
+  readonly VITE_RECAPTCHA_KUNCI_SITUS?: string;
 }
 
 interface ImportMeta {
