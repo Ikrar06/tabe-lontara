@@ -36,18 +36,16 @@ export function MenuAkun({ pengguna, ciut, padaKeluar }: PropMenuAkun) {
 
   return (
     <div className="pt-akun" ref={wadah}>
-      {buka ? (
-        <div className="pt-akun__lembar" role="menu">
-          <div className="pt-akun__siapa">
-            <span className="tl-teks-isi-tebal">{pengguna.nama}</span>
-            <span className="tl-teks-label-reguler pt-redup">{pengguna.email}</span>
-          </div>
-          <button type="button" className="pt-akun__keluar tl-teks-isi-medium" role="menuitem" onClick={padaKeluar}>
-            <Ikon nama="keluar" />
-            Keluar
-          </button>
+      <div className={buka ? 'pt-akun__lembar pt-akun__lembar--buka' : 'pt-akun__lembar'} role="menu" inert={!buka} aria-hidden={!buka}>
+        <div className="pt-akun__siapa">
+          <span className="tl-teks-isi-tebal pt-akun__baris">{pengguna.nama}</span>
+          <span className="tl-teks-label-reguler pt-redup pt-akun__baris" title={pengguna.email}>{pengguna.email}</span>
         </div>
-      ) : null}
+        <button type="button" className="pt-akun__keluar tl-teks-isi-medium" role="menuitem" onClick={padaKeluar}>
+          <Ikon nama="keluar" />
+          Keluar
+        </button>
+      </div>
       <button
         type="button"
         className="pt-akun__tombol"
@@ -63,7 +61,9 @@ export function MenuAkun({ pengguna, ciut, padaKeluar }: PropMenuAkun) {
               <span className="tl-teks-label-tebal">{pengguna.nama}</span>
               <span className="tl-teks-keterangan pt-menu__redup">Petugas Lontara+</span>
             </span>
-            <Ikon nama={buka ? 'bawah' : 'atas'} ukuran={16} />
+            <span className="pt-akun__panah" aria-hidden="true">
+              <Ikon nama="atas" ukuran={16} />
+            </span>
           </>
         )}
       </button>

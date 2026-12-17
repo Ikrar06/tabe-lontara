@@ -6,6 +6,7 @@ import './gaya/kerangka.css';
 import './gaya/panel.css';
 import './gaya/rincian.css';
 import './gaya/dialog.css';
+import './gaya/gerak.css';
 import { Aplikasi } from './Aplikasi';
 
 const akar = document.getElementById('akar');

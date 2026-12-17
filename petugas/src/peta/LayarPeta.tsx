@@ -90,7 +90,7 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
 
         <section className="pt-panel pt-panel--ringkas" aria-label="Ringkasan kasus">
           {terpilih ? (
-            <RingkasKasus kasus={terpilih} padaTutup={() => setIdPilih(null)} padaPeriksa={padaPeriksa} />
+            <RingkasKasus key={terpilih.id_kasus} kasus={terpilih} padaTutup={() => setIdPilih(null)} padaPeriksa={padaPeriksa} />
           ) : (
             <Keadaan ikon="lokasi" judul="Pilih satu kasus" isi="Tekan titik atau baris kasus untuk melihat ringkasannya." />
           )}

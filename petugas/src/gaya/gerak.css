@@ -1,0 +1,95 @@
+/* Gerak dasbor petugas. Hanya transform dan opacity (plus warna latar singkat untuk hover),
+   supaya tiap frame cukup dikerjakan compositor. Semua mati saat pengguna memilih kurangi gerak. */
+
+:root {
+  --pt-gerak-cepat: 150ms;
+  --pt-gerak-dasar: 220ms;
+  --pt-gerak-laci: 280ms;
+  --pt-lengkung-keluar: cubic-bezier(0.23, 1, 0.32, 1);
+  --pt-lengkung-laci: cubic-bezier(0.32, 0.72, 0, 1);
+  --pt-lengkung-pergi: cubic-bezier(0.4, 0.14, 1, 1);
+}
+
+/* Buka-tutup menu samping (View Transitions, lihat gantiDenganTransisi di Aplikasi.tsx).
+   Potret menu dan isi tidak direntang: ditambatkan ke kiri atas lalu dipotong wadahnya,
+   sehingga huruf tidak gepeng selama lebarnya berubah. */
+/* Menu di atas isi supaya lembar akun (saat menu ciut) tidak tertutup panel. */
+.pt-menu { position: relative; z-index: 2; view-transition-name: pt-menu; }
+.pt-isi { view-transition-name: pt-isi; }
+::view-transition-old(root),
+::view-transition-new(root) { animation: none; }
+::view-transition-group(pt-menu),
+::view-transition-group(pt-isi) { animation-duration: var(--pt-gerak-laci); animation-timing-function: var(--pt-lengkung-laci); }
+::view-transition-image-pair(pt-menu) { overflow: clip; border-radius: var(--tl-radius-besar); }
+::view-transition-image-pair(pt-isi) { overflow: clip; }
+::view-transition-old(pt-menu),
+::view-transition-new(pt-menu),
+::view-transition-old(pt-isi),
+::view-transition-new(pt-isi) { width: auto; height: 100%; object-fit: none; object-position: left top; animation-duration: var(--pt-gerak-laci); animation-timing-function: var(--pt-lengkung-laci); }
+
+/* Butir menu, tab, tombol pilah: warna berganti halus, bukan meloncat */
+.pt-menu__butir,
+.pt-menu__ciut,
+.pt-akun__tombol,
+.pt-akun__keluar,
+.pt-tab__butir,
+.pt-pilah__butir,
+.pt-pilihan__butir { transition: background-color var(--pt-gerak-cepat) ease, color var(--pt-gerak-cepat) ease, border-color var(--pt-gerak-cepat) ease; }
+.pt-menu__ciut:hover { background: var(--tl-kaca-pembatas); }
+.pt-menu__ciut:active,
+.pt-tab__butir:active,
+.pt-pilah__butir:active { transform: scale(0.96); }
+.pt-menu__ciut,
+.pt-tab__butir,
+.pt-pilah__butir { transition-property: background-color, color, border-color, transform; }
+
+/* Lembar akun: muncul dari tombolnya, bisa disela di tengah jalan (transition, bukan keyframes) */
+.pt-akun__lembar { transform-origin: bottom left; opacity: 0; transform: translateY(6px) scale(0.97); visibility: hidden; pointer-events: none;
+  transition: opacity 120ms var(--pt-lengkung-pergi), transform 120ms var(--pt-lengkung-pergi), visibility 0s linear 120ms; }
+.pt-akun__lembar--buka { opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity var(--pt-gerak-dasar) var(--pt-lengkung-keluar), transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), visibility 0s; }
+.pt-akun__panah { display: grid; place-items: center; transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+.pt-akun__tombol[aria-expanded="true"] .pt-akun__panah { transform: rotate(180deg); }
+.pt-akun__tombol:hover { background: var(--tl-kaca-pembatas); }
+
+/* Ubin angka di beranda: panah bergeser sedikit saat ditunjuk */
+.pt-ubin { transition: background-color var(--pt-gerak-cepat) ease, transform var(--pt-gerak-cepat) var(--pt-lengkung-keluar); }
+.pt-ubin:active { transform: scale(0.98); }
+.pt-ubin__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+@media (hover: hover) and (pointer: fine) {
+  .pt-ubin:hover .pt-ubin__panah { transform: translateX(3px); }
+}
+
+/* Dialog: tirai memudar, kotak naik sedikit dari 96% */
+@keyframes pt-pudar-masuk { from { opacity: 0; } }
+@keyframes pt-naik-masuk { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.pt-tirai { animation: pt-pudar-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+.pt-dialog { animation: pt-naik-masuk var(--pt-gerak-laci) var(--pt-lengkung-keluar) both; }
+
+/* Panel rincian berganti kasus: isi baru muncul pelan, bukan meloncat */
+.pt-rincian__gulung { animation: pt-naik-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+
+/* Pemberitahuan melayang di atas layar */
+@keyframes pt-turun-masuk { from { opacity: 0; transform: translate(-50%, -8px); } }
+.pt-melayang { animation: pt-turun-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+  .pt-tirai,
+  .pt-dialog,
+  .pt-rincian__gulung,
+  .pt-melayang { animation-name: pt-pudar-masuk; animation-duration: 150ms; }
+  .pt-akun__lembar,
+  .pt-akun__lembar--buka { transform: none; }
+  .pt-ubin:active,
+  .pt-menu__ciut:active,
+  .pt-tab__butir:active,
+  .pt-pilah__butir:active,
+  .pt-ubin:hover .pt-ubin__panah { transform: none; }
+}
+
+/* Potret lama memudar lebih cepat dari yang baru masuk, supaya label menu tidak berbayang di tengah. */
+::view-transition-old(pt-menu),
+::view-transition-old(pt-isi) { animation-duration: 120ms; animation-timing-function: var(--pt-lengkung-pergi); }
