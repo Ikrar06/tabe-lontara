@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LayarAduanMasuk } from './aduan-masuk/LayarAduanMasuk';
 import { LayarBeranda } from './beranda/LayarBeranda';
 import { LayarBukti } from './bukti/LayarBukti';
@@ -13,9 +13,18 @@ import { PenyediaKonteksSesi, useSesi } from './sesi/KonteksSesi';
 import type { Pengguna } from './sesi/tipe';
 import { useDaring } from './utilitas/kait';
 
+/** Di bawah lebar ini (tablet, laptop kecil) menu samping otomatis ciut supaya isi mendapat ruang. */
+const LAYAR_SEMPIT = '(max-width: 1023px)';
+
 /** Data hanya dipantau di dalam komponen ini, yang baru dirender setelah login dan klaim petugas lolos. */
 function Dasbor({ pengguna, padaKeluar }: { pengguna: Pengguna; padaKeluar(): void }) {
-  const [ciut, setCiut] = useState(false);
+  const [ciut, setCiut] = useState(() => window.matchMedia(LAYAR_SEMPIT).matches);
+  useEffect(() => {
+    const media = window.matchMedia(LAYAR_SEMPIT);
+    const ikuti = (kejadian: MediaQueryListEvent) => setCiut(kejadian.matches);
+    media.addEventListener('change', ikuti);
+    return () => media.removeEventListener('change', ikuti);
+  }, []);
   const [ulang, setUlang] = useState(0);
   const { rute, buka } = useRute();
   const daring = useDaring();
