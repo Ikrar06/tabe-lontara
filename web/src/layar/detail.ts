@@ -1,0 +1,117 @@
+import { LABEL_STATUS } from '@kontrak/tipe';
+import type { Lacak } from '@kontrak/tipe';
+import { el, isi } from '../alat/elemen';
+import { isoWita, lamaAntara, tanggalJam } from '../alat/waktu';
+import { ikon } from '../komponen/ikon';
+import { barisJejak } from '../komponen/jejak';
+import { keadaan, labelPerkiraan } from '../komponen/label';
+import { maskotLayar } from '../komponen/maskot';
+import { buatProgres } from '../komponen/progres-tahap';
+import { alamatFotoAman, pantauLacak } from '../lacak';
+import type { HasilLacak } from '../lacak';
+import { adaDiAduanSaya, simpanAduanSaya } from '../simpan/aduan-saya';
+
+/**
+ * Detail aduan (acuan docs/layar/w13-detail-aduan.png). Hanya memuat isi dokumen lacak:
+ * tanpa cerita, nama, nomor HP, atau koordinat. Saat Selesai, kabar dan foto sesudah muncul sendiri.
+ */
+
+function kepala(judul: string): HTMLElement {
+  return el('div', { class: 'tl-kepala' }, el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/aduan', 'aria-label': 'Kembali ke Aduan saya' }, ikon('kiri', 20)), el('div', { class: 'tl-kepala__judul' }, judul), el('div', { class: 'tl-kepala__kanan' }));
+}
+
+function gambarBukti(alamat: string | undefined, tanda: string, kelasTanda: string, keterangan: string): HTMLElement {
+  const aman = alamatFotoAman(alamat);
+  return el(
+    'figure',
+    { class: 'tl-bukti__butir' },
+    aman ? el('img', { src: aman, alt: keterangan, loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div', { class: 'tl-bukti__kosong' }, ikon('gambar', 24)),
+    el('span', { class: `tl-bukti__tanda ${kelasTanda}`.trim() }, tanda),
+    el('figcaption', {}, keterangan),
+  );
+}
+
+function kartuBukti(lacak: Lacak): HTMLElement | null {
+  const kabar = lacak.kabar_selesai;
+  if (!kabar) return null;
+  const diterima = lacak.waktu_status.diterima;
+  return el(
+    'section',
+    { class: 'tl-kartu' },
+    el('div', { class: 'tl-kartu__kepala' }, el('h2', { class: 'tl-teks-judul-4' }, 'Bukti penanganan'), el('span', { class: 'tl-chip tl-chip--selesai' }, ikon('centang', 16), 'Selesai')),
+    el('p', { class: 'tl-teks-isi' }, kabar.pesan),
+    el('div', { class: 'tl-bukti' }, gambarBukti(lacak.foto_sebelum, 'SEBELUM', '', diterima ? `Foto warga, ${tanggalJam(diterima)}` : 'Foto warga'), gambarBukti(kabar.foto_sesudah, 'SESUDAH', 'tl-bukti__tanda--sesudah', `Foto petugas, ${tanggalJam(kabar.waktu)}`)),
+  );
+}
+
+function hero(lacak: Lacak): HTMLElement {
+  const selesai = lacak.status === 'selesai';
+  const diterima = lacak.waktu_status.diterima;
+  const akhir = lacak.waktu_status.selesai ?? isoWita();
+  return el(
+    'header',
+    { class: selesai ? 'tl-hero tl-hero--selesai' : 'tl-hero' },
+    kepala('Detail aduan'),
+    el('div', {}, selesai ? el('span', { class: 'tl-chip tl-chip--putih' }, ikon('centangBulat', 16), 'Selesai ditangani') : el('span', { class: 'tl-chip tl-chip--kaca' }, el('span', { class: 'tl-chip__titik' }), LABEL_STATUS[lacak.status])),
+    el('h1', { class: 'tl-teks-judul-1' }, lacak.judul || lacak.kategori),
+    el('div', { class: 'tl-pilihan' }, el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('daftar', 16), lacak.kode_lacak), el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('label', 16), lacak.kategori), lacak.nama_jalan ? el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('pin', 16), lacak.nama_jalan) : null),
+    el(
+      'div',
+      { class: 'tl-kartu tl-kartu--kaca' },
+      el(
+        'div',
+        { class: 'tl-angka tl-angka--kiri' },
+        el('div', {}, el('div', { class: 'tl-teks-judul-2' }, diterima ? lamaAntara(diterima, akhir) : 'Baru saja'), el('div', { class: 'tl-hero__redup' }, selesai ? 'Lama penanganan' : 'Sejak dikirim')),
+        el('div', { class: 'tl-angka__garis' }),
+        el('div', {}, el('div', { class: 'tl-teks-judul-2' }, `${lacak.jumlah_pelapor} warga`), el('div', { class: 'tl-hero__redup' }, selesai ? 'Dikabari otomatis' : 'Melaporkan hal ini')),
+      ),
+    ),
+  );
+}
+
+function badan(lacak: Lacak, simpan: () => void): HTMLElement {
+  const jejak =
+    lacak.ringkasan_jejak.length > 0
+      ? el(
+          'section',
+          { class: 'tl-kartu' },
+          el('div', { class: 'tl-kartu__kepala-kiri' }, maskotLayar('diam', 'tl-maskot--kecil').elemen, el('h2', { class: 'tl-teks-judul-4' }, "Yang dikerjakan Tabe'")),
+          el('ol', { class: 'tl-jejak' }, ...lacak.ringkasan_jejak.map((baris) => barisJejak(baris, ''))),
+          el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Kategori dan urgensi ditaksir otomatis, lalu diperiksa petugas.'),
+        )
+      : null;
+  const tahap = el('section', { class: 'tl-kartu' }, el('h2', { class: 'tl-teks-judul-4' }, 'Tahap aduan'), buatProgres(lacak.status, lacak.waktu_status, true));
+  const tombolSimpan = adaDiAduanSaya(lacak.kode_lacak) ? null : el('button', { type: 'button', class: 'tl-tombol tl-tombol--kedua tl-tombol--penuh', onclick: simpan }, 'Simpan ke Aduan saya di HP ini');
+  return el('main', { class: 'tl-isi' }, kartuBukti(lacak), tahap, jejak, tombolSimpan);
+}
+
+function tampilTanpaData(akar: HTMLElement, hasil: Exclude<HasilLacak, { jenis: 'ada' }> | undefined, kode: string): void {
+  const isiTengah = !hasil
+    ? keadaan('jam', 'Memuat aduan', `Mengambil kabar terbaru untuk ${kode}.`)
+    : hasil.jenis === 'tidak_ada'
+      ? keadaan('cari', 'Nomor aduan tidak ditemukan', `Periksa lagi nomor ${kode}. Bentuknya TL- diikuti angka.`, el('a', { class: 'tl-tombol', href: '#/aduan' }, 'Kembali ke Aduan saya'))
+      : keadaan('tanpaSinyal', 'Belum bisa memuat', 'Periksa internet Anda. Halaman ini memperbarui sendiri saat tersambung.', el('a', { class: 'tl-tombol', href: '#/aduan' }, 'Kembali ke Aduan saya'));
+  isi(akar, el('main', { class: 'tl-layar tl-layar--tengah' }, isiTengah));
+}
+
+export function tampil(akar: HTMLElement, kode: string): () => void {
+  let terakhir: Lacak | undefined;
+  const gambar = (): void => {
+    if (!terakhir) return;
+    const lacak = terakhir;
+    const simpan = (): void => {
+      simpanAduanSaya({ kode_lacak: lacak.kode_lacak, waktu: lacak.waktu_status.diterima ?? isoWita() });
+      gambar();
+    };
+    isi(akar, hero(lacak), badan(lacak, simpan));
+  };
+  tampilTanpaData(akar, undefined, kode);
+  return pantauLacak(kode, (hasil) => {
+    if (hasil.jenis === 'ada') {
+      terakhir = hasil.lacak;
+      gambar();
+    } else if (!terakhir) {
+      tampilTanpaData(akar, hasil, kode);
+    }
+  });
+}
