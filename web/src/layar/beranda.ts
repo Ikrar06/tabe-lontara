@@ -1,0 +1,71 @@
+import type { AduanSaya } from '@kontrak/tipe';
+import { el, isi } from '../alat/elemen';
+import { sapaan } from '../alat/waktu';
+import { ikon } from '../komponen/ikon';
+import { kartuLacak, kartuLacakMemuat, kartuLacakTidakAda } from '../komponen/kartu-lacak';
+import { keadaan } from '../komponen/label';
+import { maskotLayar } from '../komponen/maskot';
+import { daftarAduanSaya } from '../simpan/aduan-saya';
+import { pantauDaftar, sedangDiproses } from './pantau-daftar';
+
+/** Beranda (acuan docs/layar/w01-beranda.png). */
+
+const JUMLAH_TERAKHIR = 3;
+
+function kartuUntuk(entri: AduanSaya, daftar: ReturnType<typeof pantauDaftar>): HTMLElement {
+  const hasil = daftar.hasil(entri.kode_lacak);
+  if (!hasil) return kartuLacakMemuat(entri.kode_lacak);
+  if (hasil.jenis === 'ada') return kartuLacak(hasil.lacak, entri);
+  return kartuLacakTidakAda(entri.kode_lacak, hasil.jenis === 'tidak_ada' ? 'Aduan ini belum bisa ditampilkan.' : 'Belum bisa memuat. Periksa internet Anda.');
+}
+
+export function tampil(akar: HTMLElement): () => void {
+  const entri = daftarAduanSaya();
+  const terakhir = entri.slice(0, JUMLAH_TERAKHIR);
+  const angkaProses = el('div', { class: 'tl-teks-angka-besar' }, '0');
+  const angkaSelesai = el('div', { class: 'tl-teks-angka-besar' }, '0');
+  const wadahDaftar = el('div', { class: 'tl-daftar' });
+
+  const hero = el(
+    'header',
+    { class: 'tl-hero' },
+    el('div', { class: 'tl-hero__baris' }, el('span', { class: 'tl-hero__logo' }, "Tabe'")),
+    el('div', { class: 'tl-hero__baris' }, el('h1', { class: 'tl-teks-judul-1 tl-hero__sapa' }, `${sapaan()}, ada yang bisa dibantu?`), maskotLayar('diam').elemen),
+    el(
+      'section',
+      { class: 'tl-kartu tl-kartu--kaca', 'aria-label': 'Laporan Anda' },
+      el('div', { class: 'tl-angka__kepala' }, el('span', { class: 'tl-teks-isi-besar-tebal' }, 'Laporan Anda'), el('a', { class: 'tl-angka__tautan', href: '#/aduan' }, 'Lihat semua', ikon('kanan', 16))),
+      el(
+        'div',
+        { class: 'tl-angka' },
+        el('div', {}, angkaProses, el('div', { class: 'tl-hero__redup' }, 'Sedang diproses')),
+        el('div', { class: 'tl-angka__garis' }),
+        el('div', {}, angkaSelesai, el('div', { class: 'tl-hero__redup' }, 'Selesai')),
+      ),
+    ),
+  );
+
+  const ajak = el(
+    'a',
+    { class: 'tl-ajak', href: '#/lapor' },
+    el('span', { class: 'tl-ajak__mik' }, ikon('mikrofon', 24)),
+    el('span', {}, el('span', { class: 'tl-teks-judul-2' }, 'Laporkan masalah'), el('br', {}), el('span', { class: 'tl-hero__redup' }, "Ceritakan, Tabe' yang catat")),
+    el('span', { class: 'tl-ajak__panah' }, ikon('kanan', 20)),
+  );
+
+  const daftar = pantauDaftar(entri, () => {
+    const semua = daftar.semua();
+    angkaProses.textContent = String(semua.filter(sedangDiproses).length);
+    angkaSelesai.textContent = String(semua.length - semua.filter(sedangDiproses).length);
+    isi(wadahDaftar, ...terakhir.map((satu) => kartuUntuk(satu, daftar)));
+  });
+
+  if (terakhir.length === 0) {
+    isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', "Aduan yang Anda kirim dari HP ini muncul di sini. Mulai dengan bercerita ke Tabe'."));
+  } else {
+    isi(wadahDaftar, ...terakhir.map((satu) => kartuLacakMemuat(satu.kode_lacak)));
+  }
+
+  isi(akar, hero, el('main', { class: 'tl-isi' }, ajak, el('h2', { class: 'tl-teks-judul-3' }, 'Terakhir diperbarui'), wadahDaftar));
+  return () => daftar.henti();
+}

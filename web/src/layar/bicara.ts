@@ -1,0 +1,81 @@
+import type { HasilLokasi, SesiTabe } from '@kontrak/tipe';
+import { ringkasTempat, lokasiHp } from '../alat/lokasi';
+import { ambilKartu, kelengkapan, setelKanal } from '../keadaan/kartu';
+import { buatSesi } from '../sesi';
+import { tampilIzin, tampilKendala } from './bicara-izin';
+import { tampilSesi } from './bicara-sesi';
+
+/**
+ * Jalur suara (#/lapor): izin, lalu percakapan, lalu layar kendala bila sambungan lemah.
+ * Mikrofon dan lokasi baru diminta setelah warga menekan Izinkan.
+ */
+
+const izinDitolak = (sebab: unknown): boolean => sebab instanceof DOMException && (sebab.name === 'NotAllowedError' || sebab.name === 'SecurityError');
+
+function ringkasKartu(): string | undefined {
+  const kartu = ambilKartu();
+  const bagian = [kartu.kategori, kartu.judul, kartu.lokasi && ringkasTempat(kartu.lokasi)].filter(Boolean);
+  return bagian.length > 0 ? `${kelengkapan(kartu).terisi} dari 4 terisi: ${bagian.join(', ')}` : undefined;
+}
+
+export function tampil(akar: HTMLElement): () => void {
+  let aktif = true;
+  let sesi: SesiTabe | undefined;
+  let bersihSesi: (() => void) | undefined;
+  let memulai = false;
+
+  const hentikan = (): void => {
+    bersihSesi?.();
+    bersihSesi = undefined;
+    sesi?.berhenti();
+    sesi = undefined;
+  };
+
+  const kendala = (jenis: 'mikrofon' | 'belum_ada' | 'sinyal'): void => {
+    hentikan();
+    if (!aktif) return;
+    const ketik = { gambar: 'papanKetik', judul: 'Lanjut dengan mengetik', penjelasan: 'Paling hemat kuota. Yang sudah dicatat tetap ada.', alamat: '#/ketik' } as const;
+    const ulang = { gambar: 'ulang', judul: 'Coba sambung lagi', penjelasan: 'Kembali ke percakapan suara', jalankan: () => void mulai() } as const;
+    if (jenis === 'mikrofon') {
+      tampilKendala(akar, 'mikrofon', 'Mikrofon belum diizinkan', "Tabe' tidak bisa mendengar tanpa mikrofon. Izinkan mikrofon di setelan browser, atau lanjut dengan mengetik.", [ketik, ulang], ringkasKartu());
+    } else if (jenis === 'belum_ada') {
+      tampilKendala(akar, 'tanpaSinyal', 'Percakapan suara belum bisa dipakai', 'Anda tetap bisa melapor dengan mengetik.', [ketik, ulang], ringkasKartu());
+    } else {
+      tampilKendala(akar, 'tanpaSinyal', 'Sambungan kurang stabil', 'Yang sudah Anda sampaikan tetap tersimpan. Pilih cara melanjutkan:', [ketik, ulang], ringkasKartu());
+    }
+  };
+
+  async function mulai(): Promise<void> {
+    if (memulai) return;
+    memulai = true;
+    setelKanal('suara');
+    try {
+      await sambung();
+    } finally {
+      memulai = false;
+    }
+  }
+
+  async function sambung(): Promise<void> {
+    const titik = await lokasiHp();
+    const lokasi_awal: HasilLokasi | undefined = titik.jenis === 'ada' && titik.lokasi.di_makassar ? titik.lokasi : undefined;
+    if (!aktif) return;
+    try {
+      const baru = await buatSesi();
+      if (!aktif) return;
+      sesi = baru;
+      bersihSesi = tampilSesi(akar, baru, { terputus: () => kendala('sinyal'), tutup: hentikan });
+      await baru.mulai({ ...(lokasi_awal ? { lokasi_awal } : {}), kartu: ambilKartu() });
+      if (!aktif) baru.berhenti();
+    } catch (sebab) {
+      if (aktif) kendala(izinDitolak(sebab) ? 'mikrofon' : 'belum_ada');
+      else hentikan();
+    }
+  }
+
+  tampilIzin(akar, () => void mulai());
+  return () => {
+    aktif = false;
+    hentikan();
+  };
+}
