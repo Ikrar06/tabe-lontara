@@ -159,3 +159,10 @@ Status: **Tetap** (sudah diputuskan tim atau tertulis di dokumen formal), **Usul
 - Keputusan: `AGENTS.md`, `CLAUDE.md`, `.claude/`, `.worktreeinclude`, `catatan/`, `docs/PROMPT-PEMBUKA.md`, `docs/RENCANA-SPRINT.md`, dan `docs/ALUR-KERJA-AGEN.md` hanya ada di laptop anggota. Semuanya diabaikan lewat `.gitignore` dan ditolak hook `pre-commit`. Tidak ada agen yang tercatat sebagai penulis atau rekan penulis commit.
 - Akibat: anggota lain mengekstrak `berkas-lokal-agen.zip` di akar folder clone setelah clone; arsip itu dibagikan di luar repositori. Salinan kerja dibuat dengan `skrip/salinan-kerja.sh` supaya berkas lokal ikut tersalin. Aturan yang berlaku bagi semua anggota (format commit, aturan keras, jalur) tertulis di `CONTRIBUTING.md`.
 - Tidak berubah: pemakaian alat bantu AI tetap dideklarasikan di README, sesuai ketentuan deklarasi di panduan hackathon.
+
+## K-25 Semua perubahan masuk `main` lewat pull request
+- 17 Des 2026, Ikrar. Tetap.
+- Keputusan: tidak ada yang mendorong langsung ke `main`. Tiap butir dikerjakan di cabang jalur atau cabang butir, dibuka sebagai satu pull request memakai templat `.github/pull_request_template.md`, ditinjau anggota lain yang mencoba langkah ujinya, lalu digabung dengan Squash and merge setelah satu persetujuan. Judul dan pesan squash mengikuti Conventional Commits dengan kaki `Refs` dan tanpa atribusi agen. Cabang dihapus setelah digabung.
+- Alasan: tiap perubahan dicoba orang kedua sebelum sampai ke staging, yang belum diuji tertulis di PR, dan histori `main` tetap satu commit per butir.
+- Akibat: `CONTRIBUTING.md` bagian "Pull request", `docs/LINGKUNGAN.md`, `.github/pull_request_template.md`. Menggantikan alur lama `rebase` lalu dorong ke `main`. K-23 tidak berubah: model cabang tetap berbasis `main`.
+- Ditinjau ulang bila: pada hari sprint tinjauan menjadi penghambat. Cadangannya tetap PR, dengan tinjauan singkat lewat grup.

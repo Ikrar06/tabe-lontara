@@ -88,11 +88,32 @@ Jalankan `/status` di Claude Code untuk memastikan akun yang aktif.
 npm run typecheck && npm run build          # di folder yang diubah
 git add <berkas jalur Anda>
 git commit -m "feat(web): tambah layar bicara dan kartu aduan" -m "Refs: A2"
-git fetch origin && git rebase origin/main
-git push origin HEAD:main
 ```
 
-6. Kabari grup: "A2 J4 selesai, sudah di main". Irgi menandai `TASKS.md`.
+6. Buka pull request (bagian "Pull request" di bawah) dan kabari grup: "A2 J4 siap ditinjau", dengan tautan PR-nya.
+7. Setelah PR digabung, kabari grup: "A2 J4 sudah di main". Irgi menandai `TASKS.md`.
+
+## Pull request
+
+Semua perubahan masuk `main` lewat pull request. Tidak ada yang mendorong langsung ke `main` (`docs/KEPUTUSAN.md` K-25).
+
+- **Cabang.** Satu cabang per jalur (`j4-layar`) atau per butir (`a2-layar-bicara`, `chore/alur-pr`), dibuat dari `main`.
+- **Satu PR satu butir.** Butir yang dikerjakan beberapa jalur menjadi satu PR per jalur.
+- **Sebelum membuka PR:** tarik `main` dan pastikan pemeriksaan lolos.
+
+```bash
+git fetch origin && git rebase origin/main
+npm run typecheck && npm run build          # di folder yang diubah
+git push -u origin HEAD
+gh pr create --base main --fill             # lalu lengkapi templatnya
+```
+
+- **Judul dan deskripsi.** Judul PR mengikuti bentuk di bagian "Pesan commit". Deskripsi memakai templat `.github/pull_request_template.md`; isi bagian "Belum diuji atau diketahui kurang" dengan jujur.
+- **Tinjauan.** PR ditinjau anggota lain, yang mengambil cabangnya (`gh pr checkout <nomor>`) dan mencoba langkah di "Cara menguji", bukan hanya membaca perubahannya.
+- **Menggabung.** Setelah satu persetujuan, pakai **Squash and merge**. Judul dan pesan squash mengikuti Conventional Commits dengan kaki `Refs: <kode butir>` dan tanpa baris atribusi agen; periksa pesan yang diusulkan GitHub sebelum menekan tombol, karena hook `commit-msg` tidak berjalan di GitHub.
+- **Setelah digabung.** Hapus cabangnya di GitHub. Untuk cabang jalur yang dipakai lagi, mulai butir berikutnya dari `main` terbaru (`git fetch origin && git switch -C <cabang> origin/main`).
+- **PR yang tertinggal dari `main`:** `git fetch origin && git rebase origin/main`, lalu `git push --force-with-lease` ke cabang Anda sendiri. Dorong paksa tidak pernah ke `main`.
+- Agen pengembang membuka PR hanya bila diminta pemiliknya, dan tidak menggabung PR.
 
 ## Pesan commit
 
@@ -122,7 +143,7 @@ Tanpa baris atribusi agen. Hook `commit-msg` menolak baris pertama yang tidak me
 
 ## Mengubah kontrak
 
-Hanya Deryl. Yang lain meminta di grup dengan satu kalimat: "minta tambah isian `x` di `Kasus` untuk layar rincian". Deryl mengubah `kontrak/tipe.ts` dan `kontrak/api.md`, menambah baris di bagian "Riwayat kontrak" di akhir `api.md`, commit berlingkup `kontrak` (misalnya `feat(kontrak): tambah isian x di Kasus`), lalu mengabari. Semua menarik `main` sebelum lanjut.
+Hanya Deryl. Yang lain meminta di grup dengan satu kalimat: "minta tambah isian `x` di `Kasus` untuk layar rincian". Deryl mengubah `kontrak/tipe.ts` dan `kontrak/api.md`, menambah baris di bagian "Riwayat kontrak" di akhir `api.md`, commit berlingkup `kontrak` (misalnya `feat(kontrak): tambah isian x di Kasus`), lalu mengabari. Perubahan kontrak juga masuk lewat PR, dan digabung lebih dulu daripada PR yang memakainya. Semua menarik `main` sebelum lanjut.
 
 ## Bila bentrok
 
@@ -130,7 +151,8 @@ Bentrok saat `rebase` berarti ada yang menyunting di luar jalurnya. Berhenti, li
 
 ## Yang tidak dilakukan
 
-- `git push --force`, `git reset --hard` pada pekerjaan orang lain, `--no-verify`.
+- Mendorong langsung ke `main`, atau menggabung PR sendiri tanpa persetujuan anggota lain.
+- `git push --force` ke `main` atau ke cabang orang lain, `git reset --hard` pada pekerjaan orang lain, `--no-verify`.
 - Commit `.env`, kunci, atau berkas akun layanan.
 - Deploy oleh selain Deryl.
 - Menambah pustaka tanpa mencatatnya di tabel deklarasi README.
@@ -153,7 +175,7 @@ Jalankan sebelum beku. Bila ada yang lolos sebelum hook terpasang, jangan menuli
 Tiga lingkungan: dev di laptop, staging (`main`), produksi (tag `v*`). Tabel lengkap di `docs/LINGKUNGAN.md`.
 
 ```bash
-# staging: setelah butir masuk main (Deryl)
+# staging: setelah PR butir digabung ke main (Deryl)
 git checkout main && git pull --ff-only && sh skrip/deploy.sh staging
 
 # produksi: setelah Irgi menyatakan lolos di staging (Deryl)
@@ -161,4 +183,4 @@ git tag -a v0.3.0 -m "Lapis A utuh" && git push origin v0.3.0
 sh skrip/deploy.sh produksi
 ```
 
-Tidak ada perbaikan langsung di produksi. Perbaikan masuk `main`, dicoba di staging, diberi tag baru, baru dipasang.
+Tidak ada perbaikan langsung di produksi. Perbaikan masuk `main` lewat PR, dicoba di staging, diberi tag baru, baru dipasang.

@@ -28,7 +28,7 @@ Mengapa dua project terpisah dan bukan dua situs di satu project: data, akun, at
 
 ```
 cabang jalur (j4-layar, j1-server, ...)      dev di laptop, mode tiruan
-        |  rebase, lolos typecheck dan build
+        |  pull request: lolos typecheck dan build, ditinjau, Squash and merge
         v
       main  -------------------------------->  STAGING   skrip/deploy.sh staging
         |  uji asap dan uji keamanan lolos di staging (Irgi)
@@ -36,7 +36,7 @@ cabang jalur (j4-layar, j1-server, ...)      dev di laptop, mode tiruan
    tag v0.3.0  ----------------------------->  PRODUKSI  skrip/deploy.sh produksi
 ```
 
-- Model cabang: berbasis `main` (trunk-based). Cabang jalur berumur pendek, digabung dengan `rebase`. Tidak ada cabang `develop`; untuk tim tiga orang dalam empat hari, staging yang selalu mengikuti `main` sudah memberi fungsi yang sama dengan lebih sedikit bentrok.
+- Model cabang: berbasis `main` (trunk-based). Cabang jalur berumur pendek, masuk `main` lewat pull request yang digabung dengan Squash and merge (`CONTRIBUTING.md` bagian "Pull request"). Tidak ada cabang `develop`; untuk tim tiga orang dalam empat hari, staging yang selalu mengikuti `main` sudah memberi fungsi yang sama dengan lebih sedikit bentrok.
 - Yang masuk produksi selalu sudah pernah jalan di staging, dari commit yang sama persis. Tidak ada perbaikan langsung di produksi.
 - Rilis ditandai dengan tag beranotasi: `git tag -a v0.3.0 -m "Lapis A utuh" && git push origin v0.3.0`. Angka tengah naik tiap lapis atau titik periksa, angka akhir naik untuk perbaikan. Tag terakhir sebelum beku kode adalah `v1.0.0`.
 - Mengembalikan versi: pasang ulang tag sebelumnya (`git checkout v0.2.0 && sh skrip/deploy.sh produksi`), atau perintah di `docs/DEPLOY.md` bagian "Mengembalikan versi".
