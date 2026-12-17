@@ -53,3 +53,13 @@ export function simpanAduanSaya(entri: AduanSaya): boolean {
 export function adaDiAduanSaya(kode: string): boolean {
   return daftarAduanSaya().some((a) => a.kode_lacak === kode);
 }
+
+/** Menghapus daftar nomor aduan dari HP ini saja. Aduan yang sudah dikirim tetap diproses. */
+export function hapusSemuaAduanSaya(): boolean {
+  try {
+    localStorage.removeItem(KUNCI);
+    return true;
+  } catch {
+    return false;
+  }
+}
