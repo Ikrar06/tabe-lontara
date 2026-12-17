@@ -200,8 +200,10 @@ button.tl-butir { cursor: pointer; }
 .tl-catatan { padding: var(--tl-spasi-12) var(--tl-spasi-16); border-radius: var(--tl-radius-sedang); background: var(--tl-aksen-lembut); color: var(--tl-teks-utama); font: 400 13px/18px var(--tl-huruf); }
 
 /* Terkirim dan jejak */
-.tl-kode { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-12); }
-.tl-kode__angka { font-variant-numeric: tabular-nums; }
+.tl-kode { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-spasi-12); }
+/* Kode lacak tidak boleh patah di tengah; bila tidak muat, tombol Salin yang turun. */
+.tl-kode__angka { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tl-kode__nomor { color: var(--tl-oranye-300); }
 .tl-jejak { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .tl-jejak__baris { position: relative; display: grid; grid-template-columns: 28px 1fr auto; gap: var(--tl-spasi-12); padding-bottom: var(--tl-spasi-16); animation: tl-masuk .3s ease both; }
 .tl-jejak__baris::before { content: ''; position: absolute; left: 13px; top: 28px; bottom: 0; width: 2px; background: var(--tl-garis); }

@@ -10,6 +10,13 @@ import { adaDiAduanSaya } from '../simpan/aduan-saya';
 
 /** Terkirim (acuan docs/layar/w07-terkirim.png). Jejak muncul baris demi baris saat agen bekerja. */
 
+/** "TL-0418" tampil sebagai "TL-" putih dan "0418" peach seperti acuan w07. */
+function bagiKode(kode: string): Array<string | HTMLElement> {
+  const pisah = kode.indexOf('-');
+  if (pisah < 0) return [kode];
+  return [kode.slice(0, pisah + 1), el('span', { class: 'tl-kode__nomor' }, kode.slice(pisah + 1))];
+}
+
 export function tampil(akar: HTMLElement, kode: string): () => void {
   const tibaIso = isoWita();
   const chipWaktu = el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('centangBulat', 16), `Terkirim ${jamMenit(tibaIso)}`);
@@ -55,7 +62,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       'div',
       { class: 'tl-kartu tl-kartu--kaca' },
       el('div', { class: 'tl-hero__redup tl-teks-label' }, 'Nomor aduan'),
-      el('div', { class: 'tl-kode' }, el('span', { class: 'tl-teks-angka-besar tl-kode__angka' }, kode), tombolSalin),
+      el('div', { class: 'tl-kode' }, el('span', { class: 'tl-teks-angka-besar tl-kode__angka' }, ...bagiKode(kode)), tombolSalin),
     ),
   );
 
