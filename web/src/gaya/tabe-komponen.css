@@ -55,4 +55,4 @@ body { margin: 0; background: var(--tl-latar); color: var(--tl-teks-utama); font
 /* Pita galat (gagal kirim, sambungan terputus): merah lembut, bukan merah penuh seperti layar Darurat */
 .tl-pita { display: flex; align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) var(--tl-spasi-16); border: 1px solid rgba(215,38,30,.18); border-radius: var(--tl-radius-kartu); background: var(--tl-darurat-lembut); color: var(--tl-teks-utama); font: 400 13px/18px var(--tl-huruf); }
 .tl-pita__judul { color: var(--tl-darurat); font: 600 15px/22px var(--tl-huruf); }
-.tl-pita__ikon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: var(--tl-darurat); color: #fff; }
+.tl-pita__ikon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); background: var(--tl-darurat); color: #fff; }
