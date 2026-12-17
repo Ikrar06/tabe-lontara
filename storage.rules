@@ -1,0 +1,14 @@
+rules_version = '2';
+
+// Foto diunggah server. Browser tidak pernah menulis ke bucket.
+// Petugas membaca lewat dashboard; halaman bukti dan tab Lontara+ memakai alamat bertanda tangan dari server.
+// Belum pernah dipasang pada project tim. Uji T19 di docs/UJI.md setelah deploy.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{semua=**} {
+      allow read: if request.auth != null && request.auth.token.petugas == true;
+      allow write: if false;
+    }
+  }
+}

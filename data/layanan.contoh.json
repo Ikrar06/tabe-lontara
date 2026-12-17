@@ -1,0 +1,16 @@
+{
+  "sumber": "Contoh bentuk saja. Isi daftar sebenarnya (20 sampai 30 layanan) disusun tim dari sumber resmi Pemerintah Kota Makassar dan disimpan sebagai data/layanan.json.",
+  "catatan": "Setiap layanan wajib punya tautan sumber resmi dan tanggal cek. Tabe' hanya menjawab dari daftar ini; bila tidak ada, Tabe' mengatakan belum punya keterangannya. Jangan mengisi uraian dari ingatan model.",
+  "layanan": [
+    {
+      "id": "contoh-1",
+      "nama": "<nama layanan>",
+      "uraian": "<dua sampai tiga kalimat: apa, syarat, di mana>",
+      "kata_kunci": [
+        "<kata yang mungkin diucapkan warga>"
+      ],
+      "tautan_sumber": "<alamat halaman resmi>",
+      "tanggal_cek": "2026-12-18"
+    }
+  ]
+}

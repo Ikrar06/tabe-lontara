@@ -1,0 +1,36 @@
+{
+  "hosting": {
+    "public": "publik",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**", "**/*.map"],
+    "cleanUrls": false,
+    "rewrites": [
+      { "source": "/api/**", "run": { "serviceId": "tabe-server", "region": "asia-southeast2" } },
+      { "source": "/petugas/**", "destination": "/petugas/index.html" },
+      { "source": "**", "destination": "/index.html" }
+    ],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          { "key": "Strict-Transport-Security", "value": "max-age=31536000; includeSubDomains" },
+          { "key": "X-Content-Type-Options", "value": "nosniff" },
+          { "key": "X-Frame-Options", "value": "DENY" },
+          { "key": "Referrer-Policy", "value": "no-referrer" },
+          { "key": "Permissions-Policy", "value": "camera=(self), microphone=(self), geolocation=(self), payment=(), usb=(), browsing-topics=()" },
+          { "key": "Cross-Origin-Opener-Policy", "value": "same-origin" },
+          {
+            "key": "Content-Security-Policy-Report-Only",
+            "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self' https://maps.googleapis.com https://www.google.com/recaptcha/ https://www.gstatic.com/recaptcha/; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleapis.com https://*.gstatic.com https://*.google.com https://*.ggpht.com; media-src 'self' blob:; worker-src 'self' blob:; manifest-src 'self'; frame-src https://www.google.com/recaptcha/ https://recaptcha.google.com/recaptcha/; connect-src 'self' https://*.googleapis.com wss://generativelanguage.googleapis.com https://www.google.com/recaptcha/"
+          }
+        ]
+      },
+      { "source": "/index.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "/petugas/index.html", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "/sw.js", "headers": [ { "key": "Cache-Control", "value": "no-cache" } ] },
+      { "source": "/assets/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ] },
+      { "source": "/petugas/assets/**", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" } ] }
+    ]
+  },
+  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
+  "storage": { "rules": "storage.rules" }
+}

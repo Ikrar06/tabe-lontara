@@ -1,0 +1,129 @@
+/* Tabe' Lontara: token desain. Sumber: variabel dan style di file Figma (halaman 05 Spesifikasi developer).
+   Berkas ini dibangkitkan; ubah di Figma lalu bangkitkan ulang. */
+:root {
+  /* Warna primitif: jangan dipakai langsung di komponen, pakai warna peran */
+  --tl-oranye-900: #7A1606;
+  --tl-oranye-700: #B83A0E;
+  --tl-oranye-500: #E8541C;
+  --tl-oranye-300: #F5A25D;
+  --tl-oranye-50: #FFF1E8;
+  --tl-hitam-hangat: #17110E;
+  --tl-putih: #FFFFFF;
+  --tl-latar-hangat: #F7F5F3;
+  --tl-abu-600: #6B5E57;
+  --tl-abu-300: #D9CFC8;
+  --tl-abu-100: #EFE9E4;
+  --tl-krem-kepala: #FFF4EA;
+  --tl-passapu: #D93A12;
+  --tl-hijau-600: #1E7A50;
+  --tl-hijau-50: #E7F4EC;
+  --tl-merah-600: #D7261E;
+  --tl-merah-50: #FDECEA;
+  --tl-kuning-500: #E0A100;
+
+  /* Warna peran */
+  --tl-latar: var(--tl-latar-hangat);
+  --tl-kartu: var(--tl-putih);
+  --tl-teks-utama: var(--tl-hitam-hangat);
+  --tl-teks-sekunder: var(--tl-abu-600);
+  --tl-teks-di-oranye: var(--tl-putih);
+  --tl-garis: var(--tl-abu-100);
+  --tl-tombol-utama: var(--tl-hitam-hangat);
+  --tl-tombol-teks: var(--tl-putih);
+  --tl-navigasi: var(--tl-hitam-hangat);
+  --tl-aksen: var(--tl-oranye-500);
+  --tl-aksen-teks-kecil: var(--tl-oranye-700);
+  --tl-aksen-lembut: var(--tl-oranye-50);
+  --tl-status-selesai: var(--tl-hijau-600);
+  --tl-status-selesai-lembut: var(--tl-hijau-50);
+  --tl-status-perlu-dijawab: var(--tl-kuning-500);
+  --tl-darurat: var(--tl-merah-600);
+  --tl-darurat-lembut: var(--tl-merah-50);
+
+  /* Kaca: dipakai di atas gradasi oranye */
+  --tl-kaca-isi: rgba(255,255,255,.15);
+  --tl-kaca-garis: rgba(255,255,255,.50);
+  --tl-kaca-pembatas: rgba(255,255,255,.30);
+  --tl-kaca-terang: rgba(255,255,255,.82);
+  --tl-kaca-teks-redup: rgba(255,255,255,.80);
+
+  /* Gradasi: linear bersih, tanpa pendar radial */
+  --tl-gradasi-hero: linear-gradient(135deg, #8A1A07 0%, #D9461A 50%, #F08A42 100%);
+  --tl-gradasi-hero-vertikal: linear-gradient(180deg, #4A0904 0%, #9A1E09 30%, #E04B18 62%, #F07F35 84%, #F5A060 100%);
+  --tl-gradasi-ikon: linear-gradient(180deg, #E8561E 0%, #F28C45 100%);
+  --tl-gradasi-darurat: linear-gradient(180deg, #5A0A06 0%, #B3160F 50%, #E2321F 100%);
+  --tl-gradasi-kabut-bawah: linear-gradient(180deg, rgba(247,245,243,0) 0%, rgba(247,245,243,.92) 55%, #F7F5F3 100%);
+
+  /* Jarak (kelipatan 4) */
+  --tl-spasi-0: 0px;
+  --tl-spasi-4: 4px;
+  --tl-spasi-8: 8px;
+  --tl-spasi-12: 12px;
+  --tl-spasi-16: 16px;
+  --tl-spasi-20: 20px;
+  --tl-spasi-24: 24px;
+  --tl-spasi-32: 32px;
+  --tl-spasi-40: 40px;
+  --tl-spasi-48: 48px;
+  --tl-spasi-64: 64px;
+
+  /* Radius sudut */
+  --tl-radius-kecil: 8px;
+  --tl-radius-sedang: 12px;
+  --tl-radius-kartu: 20px;
+  --tl-radius-besar: 28px;
+  --tl-radius-layar: 35px;
+  --tl-radius-pil: 999px;
+
+  /* Bayangan */
+  --tl-bayangan-kartu: 0 1px 3px rgba(60,24,12,.05), 0 8px 24px -8px rgba(60,24,12,.06);
+  --tl-bayangan-melayang: 0 2px 6px rgba(60,24,12,.06), 0 16px 32px -12px rgba(60,24,12,.12);
+  --tl-bayangan-dok: 0 12px 32px rgba(23,18,13,.08), 0 2px 6px rgba(23,18,13,.05);
+  --tl-bayangan-pendar-oranye: 0 4px 10px -3px rgba(232,84,28,.24);
+
+  /* Tata letak */
+  --tl-layar-warga-lebar: 402px;
+  --tl-layar-warga-tinggi: 874px;
+  --tl-aman-atas: 62px;
+  --tl-aman-bawah: 34px;
+  --tl-tepi-layar: 16px;
+  --tl-tepi-hero: 24px;
+  --tl-sentuh-min: 44px;
+  --tl-tombol-besar: 56px;
+  --tl-tombol-sedang: 44px;
+  --tl-dok-tinggi: 72px;
+  --tl-dasbor-lebar: 1440px;
+  --tl-dasbor-menu: 248px;
+  --tl-dasbor-menu-ringkas: 88px;
+  --tl-dasbor-isi: 1144px;
+  --tl-dasbor-tepi: 16px;
+  --tl-blur-dok: 24px;
+
+  /* Huruf */
+  --tl-huruf: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Skala teks: satu kelas per style Figma "Inter/<nama>" */
+.tl-teks-angka-besar { font: 700 48px/52px var(--tl-huruf); letter-spacing: -1.5px; }
+.tl-teks-display { font: 700 36px/44px var(--tl-huruf); letter-spacing: -1px; }
+.tl-teks-angka-sedang { font: 700 32px/36px var(--tl-huruf); letter-spacing: -0.8px; }
+.tl-teks-judul-1 { font: 700 28px/36px var(--tl-huruf); letter-spacing: -0.5px; }
+.tl-teks-judul-2 { font: 600 22px/30px var(--tl-huruf); letter-spacing: -0.3px; }
+.tl-teks-judul-3 { font: 600 20px/28px var(--tl-huruf); letter-spacing: -0.2px; }
+.tl-teks-judul-4 { font: 600 18px/26px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-tabe-bicara { font: 700 19px/27px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-besar { font: 400 17px/26px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-besar-tebal { font: 600 17px/26px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-sedang { font: 400 16px/24px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-sedang-tebal { font: 600 16px/24px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-tombol { font: 600 16px/20px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi { font: 400 15px/22px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-medium { font: 500 15px/22px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-isi-tebal { font: 600 15px/22px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-label-reguler { font: 400 13px/18px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-label { font: 500 13px/18px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-label-tebal { font: 700 13px/18px var(--tl-huruf); letter-spacing: 0px; }
+.tl-teks-keterangan-reguler { font: 400 12px/16px var(--tl-huruf); letter-spacing: 0.1px; }
+.tl-teks-keterangan { font: 500 12px/16px var(--tl-huruf); letter-spacing: 0.1px; }
+.tl-teks-keterangan-tebal { font: 600 12px/16px var(--tl-huruf); letter-spacing: 0.1px; }
+.tl-teks-label-kapital { font: 700 11px/14px var(--tl-huruf); letter-spacing: 0.8px; text-transform: uppercase; }

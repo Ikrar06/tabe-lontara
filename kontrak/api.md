@@ -1,0 +1,329 @@
+# Kontrak API
+
+Daftar alamat API server Tabe' Lontara dengan contoh masukan dan keluaran. Bentuk data ada di `kontrak/tipe.ts`; nama tipe disebut di tiap alamat. Hanya jalur J0 (Deryl) yang mengubah berkas ini, dengan commit berlingkup `kontrak`, misalnya `feat(kontrak): ...`.
+
+Versi awal ini usulan pra-sprint dan disepakati tim pada blok 0. Dokumen formal tidak menetapkan nama alamat.
+
+## Ketentuan umum
+
+- Alamat dasar: `/api`. Di hosting, Firebase Hosting meneruskan `/api/**` ke Cloud Run. Di laptop, Vite meneruskan `/api` ke `http://localhost:8080`.
+- Masukan dan keluaran JSON (`Content-Type: application/json`), UTF-8.
+- Waktu ISO 8601 dengan zona WITA, misalnya `2026-12-20T14:05:00+08:00`.
+- Foto dikirim sebagai data URL JPEG (`data:image/jpeg;base64,...`) yang sudah dikompres di HP sampai sekitar 200 sampai 300 KB, paling besar 400 KB per foto, paling banyak 3 foto per aduan.
+- Rute bertanda **Petugas** wajib membawa `Authorization: Bearer <ID token Firebase Authentication>`. Server memeriksa token itu dan menuntut klaim `petugas: true`; akun tanpa klaim dijawab 403. Rute lain tanpa login.
+- Rute tanpa login (kecuali `GET /api/sehat`) wajib membawa kepala `X-Firebase-AppCheck` berisi token App Check. Tanpa token yang sah dijawab 401 `tidak_berhak`. Di laptop dipakai token debug.
+- Badan permintaan paling besar 2 MB. Isian yang tidak dikenal ditolak (400 `masukan_tidak_sah`).
+- Batas laju per alamat IP dan rute ada di `docs/KEAMANAN.md`. Bila terlampaui dijawab 429 `terlalu_sering`.
+- Server memeriksa ulang semua masukan. Kategori harus salah satu dari 47 nama di `data/kategori-lontara.json`.
+- Jawaban gagal selalu berbentuk di bawah, dengan status HTTP yang sesuai. `pesan` boleh ditampilkan di layar.
+
+```json
+{ "galat": { "kode": "kategori_tidak_dikenal", "pesan": "Kategori aduan tidak dikenali. Coba pilih ulang." } }
+```
+
+| Status | `kode` | Kapan |
+| --- | --- | --- |
+| 400 | `masukan_tidak_sah`, `kategori_tidak_dikenal`, `teks_terlalu_panjang`, `lokasi_di_luar_makassar` | Masukan ditolak pemeriksaan ulang |
+| 401 | `tidak_berhak` | Token petugas atau token App Check tidak ada atau tidak sah |
+| 403 | `tidak_berhak` | Token sah tetapi akun tidak berklaim `petugas` |
+| 404 | `tidak_ditemukan` | Kasus, kode lacak, atau kode bukti tidak ada |
+| 410 | `tautan_tidak_aktif` | Tautan bukti sudah dipakai atau ditutup |
+| 413 | `foto_terlalu_besar` | Foto melewati batas |
+| 429 | `terlalu_sering` | Batas sesi atau batas permintaan terlampaui |
+| 502 | `model_gagal` | Panggilan ke Gemini atau Geocoding gagal |
+| 500 | `galat_server` | Lainnya |
+
+## Ringkasan alamat
+
+| No | Metode dan alamat | Pemanggil | Butir | Jalur pembuat |
+| --- | --- | --- | --- | --- |
+| 1 | `POST /api/token-live` | Web warga | A1 | J1 |
+| 2 | `POST /api/lokasi/balik` | Web warga | A3 | J1 |
+| 3 | `POST /api/lokasi/cari` | Fungsi `cari_lokasi` | A3 | J1 |
+| 4 | `POST /api/aduan` | Web warga | A1 | J1 |
+| 5 | `POST /api/percakapan` | Web warga (jalur ketik) | A5 | J1, isi oleh J2 |
+| 6 | `POST /api/foto/nilai` | Web warga | B2 | J1, isi oleh J2 |
+| 7 | `POST /api/kasus-sekitar` | Fungsi `cek_kasus_sekitar` | C | J1 |
+| 8 | `POST /api/kasus/{id}/status` | Dashboard, **Petugas** | A8 | J1 |
+| 9 | `POST /api/kasus/{id}/teruskan` | Dashboard, **Petugas** | A9 | J1 |
+| 10 | `POST /api/kasus/{id}/diteruskan` | Dashboard, **Petugas** | A9 | J1 |
+| 11 | `POST /api/kasus/{id}/pisah` | Dashboard, **Petugas** | C | J1 |
+| 12 | `GET /api/bukti/{kode}` | HP petugas lapangan | B6 | J1 |
+| 13 | `POST /api/bukti/{kode}` | HP petugas lapangan | B6 | J1, cek oleh J2 |
+| 14 | `POST /api/bukti/{id_bukti}/keputusan` | Dashboard, **Petugas** | B6 | J1 |
+| 15 | `POST /api/ringkasan/perbarui` | Dashboard, **Petugas** | B5 | J1, isi oleh J2 |
+| 16 | `GET /api/sehat` | Uji asap, deploy | A10 | J1 |
+
+Yang dibaca langsung dari Firestore (tanpa API): `lacak/{kode_lacak}` oleh HP warga; `kasus`, `kasus/{id}/jejak`, `aduan`, `bukti`, `ringkasan_pagi` oleh dashboard setelah login; `kasus_publik` oleh siapa pun (Lapis C).
+
+## 1. POST /api/token-live
+
+Membuat token sementara sekali pakai untuk sesi Gemini Live. Server mengunci model, instruksi sistem (dari `docs/INSTRUKSI-SISTEM-TABE.md` ditambah daftar 47 kategori), dan deklarasi fungsi di dalam token. Browser tidak pernah menerima kunci API.
+
+Masukan: `{}`. Keluaran: `TokenLive`.
+
+```json
+{ "token": "auth_tokens/abc123...", "model": "gemini-4-live", "berlaku_sampai": "2026-12-20T14:35:00+08:00" }
+```
+
+Token berlaku 10 menit, harus dipakai membuka sesi dalam 1 menit, dan hanya untuk satu sesi. Browser menyimpannya di ingatan halaman saja.
+
+Bila model utama gagal dibuatkan token, server mencoba `MODEL_LIVE_CADANGAN` dan mengembalikan nama model yang dipakai.
+
+## 2. POST /api/lokasi/balik
+
+Titik GPS menjadi nama tempat. Masukan: `Titik`. Keluaran: `HasilLokasi`.
+
+```json
+{ "lintang": -5.1611, "bujur": 119.4362 }
+```
+
+```json
+{ "lintang": -5.1611, "bujur": 119.4362, "nama_jalan": "Jl. Sultan Alauddin", "kelurahan": "Gunung Sari", "kecamatan": "Rappocini", "di_makassar": true }
+```
+
+Titik di luar Makassar tetap dijawab 200 dengan `di_makassar: false`; layar yang memutuskan cara menyampaikannya.
+
+## 3. POST /api/lokasi/cari
+
+Alamat atau patokan menjadi titik, dibatasi Kota Makassar. Paling banyak tiga hasil.
+
+```json
+{ "alamat": "Jalan Veteran Selatan dekat pasar" }
+```
+
+```json
+{ "hasil": [ { "lintang": -5.1552, "bujur": 119.4188, "nama_jalan": "Jl. Veteran Selatan", "kelurahan": "Maricaya Selatan", "kecamatan": "Mamajang", "di_makassar": true } ] }
+```
+
+Tidak ada hasil: 200 dengan `"hasil": []`.
+
+## 4. POST /api/aduan
+
+Memeriksa ulang, menyimpan foto dan aduan, membuat kode lacak dan dokumen `lacak`, lalu menyerahkan ke agen pengolah di latar (`olah_aduan(id_aduan)`). Jawaban dikirim tanpa menunggu agen selesai.
+
+Masukan: `AduanBaru`. Keluaran: `AduanDiterima` dengan status 201.
+
+```json
+{
+  "judul": "Jalan berlubang di depan minimarket",
+  "detail": "Ada lubang besar di jalan depan minimarket, tadi ada motor hampir jatuh.",
+  "kategori": "Jalan Bolong",
+  "detail_alamat": "Depan minimarket, sebelum lampu merah",
+  "lokasi": { "lintang": -5.1611, "bujur": 119.4362, "sumber": "gps", "nama_jalan": "Jl. Sultan Alauddin", "kelurahan": "Gunung Sari", "kecamatan": "Rappocini" },
+  "foto": ["data:image/jpeg;base64,/9j/4AAQ..."],
+  "kanal": "suara"
+}
+```
+
+```json
+{ "id_aduan": "a_8f3k2", "kode_lacak": "TL-0157", "waktu": "2026-12-20T14:05:00+08:00" }
+```
+
+Data pribadi: sebelum disimpan, server menyamarkan pola data pribadi di `judul`, `detail`, dan `detail_alamat` (aturan di bagian "Penyamaran data pribadi"). `kontak_pelapor` bersifat pilihan, hanya nomor HP, dan disimpan di dokumen `aduan` saja.
+
+Pemeriksaan: `judul` 1 sampai 80 karakter, `detail` 1 sampai 1.000, `detail_alamat` paling banyak 200, kategori dalam daftar, titik masuk akal (bukan 0,0), foto 0 sampai 3. Lokasi di luar Makassar tetap diterima dan ditandai untuk petugas, tidak ditolak. Bila `dukung_id_kasus` diisi dan kasus itu masih aktif, aduan langsung digabung ke kasus tersebut.
+
+## 5. POST /api/percakapan
+
+Jalur ketik tanpa streaming. Server memanggil `balas_percakapan(riwayat, kartu)`. Jawaban memuat teks Tabe' dan daftar panggilan fungsi yang dijalankan browser dengan penangan yang sama seperti sesi Live.
+
+Masukan: `PermintaanPercakapan`. Keluaran: `JawabanPercakapan`.
+
+```json
+{ "riwayat": [ { "peran": "warga", "teks": "lampu jalan mati sudah seminggu" } ], "kartu": { "foto": [] } }
+```
+
+```json
+{
+  "jawaban": "Baik, lampu jalan mati sudah seminggu. Saya catat lokasinya di Jl. Veteran Selatan, Mamajang. Benar di sini?",
+  "panggilan": [ { "nama": "isi_aduan", "argumen": { "kategori": "Lampu Jalan", "judul": "Lampu jalan mati seminggu", "detail": "Lampu jalan mati sudah seminggu." } } ]
+}
+```
+
+## 6. POST /api/foto/nilai
+
+Foto menjadi usulan kategori dan tingkat kerusakan. Hasil adalah perkiraan AI.
+
+```json
+{ "foto": "data:image/jpeg;base64,/9j/4AAQ..." }
+```
+
+```json
+{ "kategori": "Jalan Bolong", "tingkat_kerusakan": "sedang", "alasan": "Lubang selebar roda motor di tengah lajur." }
+```
+
+## 7. POST /api/kasus-sekitar
+
+Paling banyak tiga kasus aktif berkategori sama dalam 100 m. Titik dan kategori dikirim browser dari kartu, bukan dari model.
+
+```json
+{ "lintang": -5.1611, "bujur": 119.4362, "kategori": "Jalan Bolong" }
+```
+
+```json
+{ "hasil": [ { "id_kasus": "K-031", "judul": "Jalan berlubang di Jl. Sultan Alauddin", "status": "diperiksa", "jumlah_pelapor": 3, "jarak_m": 42 } ] }
+```
+
+## 8. POST /api/kasus/{id}/status (Petugas)
+
+Mengubah status kasus dan memperbarui semua dokumen `lacak` milik aduan di dalamnya dalam satu transaksi. Status `diteruskan` tidak boleh disetel lewat alamat ini; pakai alamat 10.
+
+```json
+{ "status": "diperiksa" }
+```
+
+Untuk `selesai`, boleh menyertakan kabar ke pelapor:
+
+```json
+{ "status": "selesai", "pesan": "Lubang sudah ditambal petugas lapangan." }
+```
+
+Keluaran: `{ "id_kasus": "K-031", "status": "diperiksa", "waktu": "2026-12-20T14:20:00+08:00" }`
+
+## 9. POST /api/kasus/{id}/teruskan (Petugas)
+
+Menyusun paket Lontara+ dan membuat tautan kirim bukti. Belum mengubah status. Masukan boleh memuat judul dan kategori yang sudah dibetulkan petugas.
+
+```json
+{ "judul": "3 warga melapor: jalan berlubang di Jl. Sultan Alauddin", "kategori": "Jalan Bolong" }
+```
+
+Keluaran: `HasilTeruskan`.
+
+```json
+{
+  "paket": {
+    "judul": "3 warga melapor: jalan berlubang di Jl. Sultan Alauddin",
+    "detail": "Mendesak karena lubang berada di lajur kendaraan dan sudah ada pengendara hampir jatuh. Tiga warga melaporkan lubang besar di depan minimarket ... Bukti penanganan: https://<hosting>/bukti/7Qm2xK",
+    "kategori": "Jalan Bolong",
+    "detail_alamat": "Jl. Sultan Alauddin, depan minimarket, Kel. Gunung Sari, Kec. Rappocini",
+    "cari_alamat": "Jalan Sultan Alauddin Gunung Sari Makassar",
+    "pilih_saran": "Jalan Sultan Alauddin",
+    "titik": { "lintang": -5.1611, "bujur": 119.4362 },
+    "foto": [ { "url": "https://firebasestorage.googleapis.com/...", "nama": "tl-0157-1.jpg" } ]
+  },
+  "tautan_bukti": "https://<hosting>/bukti/7Qm2xK"
+}
+```
+
+Aturan paket: mengikuti isian form Buat Aduan Lontara+ persis, tanpa isian dinas. Form itu menentukan titik lewat pencarian alamat, jadi paket membawa `cari_alamat` dan `pilih_saran`; `titik` disertakan supaya petugas bisa mencocokkan pin. Alamat foto harus bisa diunduh dari tab Lontara+ (bucket mengizinkan CORS untuk asal itu, atau alamat bertanda tangan). Detail paling banyak 1.000 karakter dengan tautan bukti di akhir. Kasus gabungan: judul diawali "N warga melapor:", kalimat pertama detail berisi alasan urgensi, semua foto ikut, tetap satu tiket.
+
+## 10. POST /api/kasus/{id}/diteruskan (Petugas)
+
+Dipanggil dashboard setelah adaptor melaporkan draf tersimpan di Lontara+, atau setelah petugas memakai Salin paket dan menekan "Sudah saya teruskan". Status menjadi `diteruskan`.
+
+```json
+{ "cara": "adaptor", "nomor_tiket_lontara": null }
+```
+
+`cara` bernilai `adaptor` atau `salin`. Keluaran sama dengan alamat 8.
+
+## 11. POST /api/kasus/{id}/pisah (Petugas)
+
+Memisahkan satu aduan dari kasus gabungan menjadi kasus sendiri.
+
+```json
+{ "id_aduan": "a_8f3k2" }
+```
+
+Keluaran: `{ "id_kasus_baru": "K-044" }`
+
+## 12. GET /api/bukti/{kode}
+
+Ringkasan kasus dan foto warga sebagai acuan untuk petugas lapangan. Tanpa login; kode di alamat adalah kuncinya. Kode dibuat server, acak 22 karakter (128 bit); contoh pendek di berkas ini hanya bentuk. Server menyimpan hash kodenya. `foto_acuan` adalah alamat bertanda tangan yang berlaku paling lama 60 menit. Keluaran: `AcuanBukti`.
+
+```json
+{ "judul": "Jalan berlubang di Jl. Sultan Alauddin", "kategori": "Jalan Bolong", "nama_jalan": "Jl. Sultan Alauddin", "foto_acuan": ["https://firebasestorage.googleapis.com/..."], "status_tautan": "aktif" }
+```
+
+## 13. POST /api/bukti/{kode}
+
+Menerima foto bukti dari kamera langsung beserta lokasi dan waktu, lalu menjalankan pemeriksaan. Masukan: `BuktiBaru`. Keluaran: `Bukti` (tanpa `id_kasus` tidak masalah untuk HP lapangan).
+
+```json
+{ "foto": "data:image/jpeg;base64,/9j/4AAQ...", "lintang": -5.1612, "bujur": 119.4361, "ketepatan_m": 12, "waktu_perangkat": "2026-12-20T15:40:00+08:00" }
+```
+
+```json
+{
+  "id_bukti": "b_22x",
+  "id_kasus": "K-031",
+  "foto": "https://firebasestorage.googleapis.com/...",
+  "titik": { "lintang": -5.1612, "bujur": 119.4361 },
+  "waktu": "2026-12-20T15:40:05+08:00",
+  "cek": {
+    "lokasi": { "lulus": true, "jarak_m": 14, "keterangan": "14 m dari titik aduan" },
+    "waktu": { "lulus": true, "keterangan": "Diambil setelah aduan diteruskan" },
+    "kemiripan": { "lulus": true, "skor": 0.81, "keterangan": "Tempat yang sama, lubang sudah tertutup" }
+  },
+  "keputusan": "menunggu"
+}
+```
+
+Waktu yang dicatat adalah waktu server; `waktu_perangkat` hanya pembanding. `kemiripan` boleh `null` bila cek itu belum dibangun.
+
+## 14. POST /api/bukti/{id_bukti}/keputusan (Petugas)
+
+Petugas menyetujui atau menolak bukti. Menyetujui tidak otomatis mengubah status kasus; dashboard memanggil alamat 8 dengan `selesai` setelahnya.
+
+```json
+{ "keputusan": "disetujui" }
+```
+
+## 15. POST /api/ringkasan/perbarui (Petugas)
+
+Menyusun ulang Ringkasan dari Tabe' (lima kasus yang paling perlu perhatian beserta alasan) dan menyimpannya di `ringkasan_pagi`. Masukan `{}`. Keluaran: `Ringkasan`.
+
+```json
+{ "diperbarui": "2026-12-20T14:00:00+08:00", "butir": [ { "id_kasus": "K-031", "judul": "Jalan berlubang di Jl. Sultan Alauddin", "alasan": "Tiga pelapor dalam dua jam dan ada pengendara hampir jatuh." } ] }
+```
+
+## 16. GET /api/sehat
+
+Keluaran: `{ "sehat": true, "versi": "<hash commit pendek>" }`. Tidak menyentuh Firestore atau model.
+
+## Penyamaran data pribadi
+
+Berlaku di browser (tiap `isi_aduan`, juga di jalur ketik) dan diulang di server (`POST /api/aduan`, `POST /api/percakapan`). Teks yang cocok diganti penanda, bukan ditolak, supaya aduan tetap terkirim.
+
+| Jenis | Pola (usulan sprint, setel saat uji) | Penanda |
+| --- | --- | --- |
+| NIK atau nomor KK | 16 angka berurutan, boleh diselingi spasi atau tanda hubung | `[NIK]` |
+| Nomor HP | Diawali `08`, `628`, atau `+628`, total 10 sampai 14 angka, boleh diselingi spasi atau tanda hubung | `[nomor HP]` |
+| Email | Bentuk `nama@domain` | `[email]` |
+| Nomor rekening | 10 sampai 16 angka yang didahului kata rekening, rek, atau nama bank | `[nomor rekening]` |
+| Kata sandi atau kode | Kata yang mengikuti "password", "kata sandi", "sandi", "PIN", "OTP", "kode verifikasi" | `[kata sandi atau kode]` |
+
+Ketentuan:
+
+- Nomor rumah, nomor jalan, dan kode lacak (`TL-0157`) tidak boleh ikut tersamarkan. Uji dengan "Jl. Veteran Selatan No. 12".
+- Nomor yang disamarkan tidak dipindahkan otomatis ke `kontak_pelapor`. Isian itu hanya terisi bila warga sendiri meminta dihubungi.
+- `kontak_pelapor` hanya ada di dokumen `aduan`, terbaca petugas di rincian kasus. Tidak ikut ke `kasus`, `lacak`, `kasus_publik`, jejak agen, vektor kemiripan, log, maupun paket Lontara+.
+- Kata sandi, kode OTP, dan nomor rekening tidak disimpan di mana pun.
+- Riwayat percakapan jalur ketik yang dikirim ke `POST /api/percakapan` disamarkan browser lebih dulu. Server tidak menyimpan riwayat itu.
+- Penyamaran pola tidak menangkap nama orang atau alamat rumah. Untuk itu yang bekerja adalah instruksi Tabe' dan pemeriksaan petugas sebelum meneruskan.
+
+## Mode tiruan
+
+`web/src/api.ts` dan `petugas/src/api.ts` menyediakan satu fungsi per alamat. Bila `VITE_API_TIRUAN=1`, fungsi mengembalikan contoh keluaran di atas setelah jeda 300 sampai 800 ms, tanpa jaringan. Contoh tiruan harus sama bentuknya dengan berkas ini.
+
+| Alamat | Fungsi di `api.ts` |
+| --- | --- |
+| 1 | `mintaTokenLive()` |
+| 2, 3 | `lokasiBalik(titik)`, `cariLokasi(alamat)` |
+| 4 | `kirimAduan(aduan)` |
+| 5 | `percakapan(permintaan)` |
+| 6 | `nilaiFoto(foto)` |
+| 7 | `kasusSekitar(titik, kategori)` |
+| 8, 9, 10, 11 | `ubahStatus(id, status, pesan?)`, `teruskan(id, ubahan?)`, `tandaiDiteruskan(id, cara)`, `pisahAduan(id, idAduan)` |
+| 12, 13, 14 | `acuanBukti(kode)`, `kirimBukti(kode, bukti)`, `putuskanBukti(idBukti, keputusan)` |
+| 15 | `perbaruiRingkasan()` |
+
+## Riwayat kontrak
+
+| Tanggal | Perubahan | Oleh |
+| --- | --- | --- |
+| 17 Des 2026 | Versi awal usulan pra-sprint | Disiapkan sebelum sprint, disepakati pada blok 0 |
+| 17 Des 2026 | Tambah penyamaran data pribadi, isian `kontak_pelapor` dan `disamarkan` (arahan Ikrar) | Disiapkan sebelum sprint |
+| 17 Des 2026 | Pengetatan untuk uji penetrasi: klaim `petugas`, kepala `X-Firebase-AppCheck`, batas badan 2 MB, masa token Live, kode bukti 128 bit, foto lewat alamat bertanda tangan. Bentuk data tidak berubah | Usulan, disepakati bersama kontrak |

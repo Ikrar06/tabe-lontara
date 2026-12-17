@@ -1,0 +1,53 @@
+rules_version = '2';
+
+// Browser tidak pernah menulis. Semua tulis lewat server (Admin SDK tidak terkena aturan ini).
+// Jangan menambah pola pencocok semua koleksi: aturan Firestore bersifat "boleh bila salah satu cocok".
+// Belum pernah dipasang pada project tim. Uji T3, T4, T17, T18 di docs/UJI.md setelah deploy.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function petugas() {
+      return request.auth != null && request.auth.token.petugas == true;
+    }
+
+    // Warga: hanya membaca satu dokumen bila tahu kodenya. Tidak bisa mendaftar isi koleksi.
+    match /lacak/{kode} {
+      allow get: if true;
+      allow list, write: if false;
+    }
+
+    // Peta sekitar (Lapis C): tanpa foto, cerita, nama, atau koordinat presisi.
+    match /kasus_publik/{id} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /kasus/{id} {
+      allow read: if petugas();
+      allow write: if false;
+
+      match /jejak/{j} {
+        allow read: if petugas();
+        allow write: if false;
+      }
+    }
+
+    match /aduan/{id} {
+      allow read: if petugas();
+      allow write: if false;
+    }
+
+    match /bukti/{id} {
+      allow read: if petugas();
+      allow write: if false;
+    }
+
+    match /ringkasan_pagi/{id} {
+      allow read: if petugas();
+      allow write: if false;
+    }
+
+    // tautan_bukti, pencacah, batas laju, dan koleksi lain: tidak disebut, jadi tertutup.
+  }
+}

@@ -1,0 +1,38 @@
+#!/bin/sh
+# Menahan commit yang memuat rahasia atau dibuat dengan identitas yang salah.
+
+nama=$(git config user.name)
+surel=$(git config user.email)
+case "$(printf '%s %s' "$nama" "$surel" | tr '[:upper:]' '[:lower:]')" in
+  *claude*|*anthropic*|*antigravity*|*gemini*|*"[bot]"*)
+    echo "Identitas git '$nama <$surel>' bukan identitas anggota tim. Setel user.name dan user.email milikmu." >&2
+    exit 1 ;;
+esac
+if [ -z "$nama" ] || [ -z "$surel" ]; then
+  echo "user.name atau user.email git belum disetel." >&2
+  exit 1
+fi
+
+# Berkas yang tidak boleh ikut
+terlarang=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)\.env($|\.)|serviceAccount.*\.json$|firebase-adminsdk.*\.json$|\.pem$' | grep -v '\.env\.example$')
+if [ -n "$terlarang" ]; then
+  echo "Berkas rahasia tidak boleh di-commit:" >&2
+  echo "$terlarang" >&2
+  exit 1
+fi
+
+# Berkas kerja agen tidak boleh ikut (K-24)
+agen=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)AGENTS\.md$|(^|/)CLAUDE(\.local)?\.md$|(^|/)\.claude/|(^|/)\.worktreeinclude$|^catatan/|^docs/(PROMPT-PEMBUKA|RENCANA-SPRINT|ALUR-KERJA-AGEN)\.md$' || true)
+if [ -n "$agen" ]; then
+  echo "Berkas kerja agen tidak masuk repositori:" >&2
+  echo "$agen" >&2
+  echo "Keluarkan dengan: git restore --staged <berkas>" >&2
+  exit 1
+fi
+
+# Pola kunci di isi perubahan
+if git diff --cached -U0 --diff-filter=ACM | grep -E '^\+' | grep -v '^+++' | grep -E -q 'AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|"private_key"[[:space:]]*:'; then
+  echo "Perubahan ini tampak memuat kunci API atau kunci privat. Pindahkan ke .env." >&2
+  exit 1
+fi
+exit 0

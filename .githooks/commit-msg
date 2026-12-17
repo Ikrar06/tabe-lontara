@@ -1,0 +1,42 @@
+#!/bin/sh
+# Membuang baris atribusi agen AI dari pesan commit sebelum commit dibuat.
+# Kontributor repositori ini hanya tiga anggota tim. Pemakaian alat bantu AI
+# dideklarasikan di README, bukan di pesan commit.
+berkas="$1"
+sementara="$berkas.tmp"
+
+grep -v -i -E \
+  -e '^[[:space:]]*co-authored-by:.*(claude|anthropic|gemini|antigravity|copilot|cursor|codex|openai|google-labs-jules|\[bot\]|noreply@anthropic)' \
+  -e 'generated with .*(claude|antigravity|gemini)' \
+  -e '^[[:space:]]*claude-session:' \
+  -e 'claude\.ai/code/session' \
+  -e '^[[:space:]]*🤖' \
+  "$berkas" > "$sementara" || true
+
+# Buang baris kosong berlebih di akhir pesan
+awk '{ if ($0 ~ /^[[:space:]]*$/) { kosong++ } else { if (n > 0 && kosong > 0) print ""; kosong = 0; print; n++ } }' "$sementara" > "$berkas"
+rm -f "$sementara"
+
+if ! grep -q '[^[:space:]]' "$berkas"; then
+  echo "Pesan commit kosong setelah baris atribusi dibuang. Tulis pesan commit." >&2
+  exit 1
+fi
+
+# Baris pertama harus mengikuti Conventional Commits (CONTRIBUTING.md bagian "Pesan commit").
+judul=$(sed -n '1p' "$berkas")
+case "$judul" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+if ! printf '%s\n' "$judul" | grep -q -E '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9-]+\))?!?: '; then
+  echo "Baris pertama pesan commit tidak mengikuti format <tipe>(<lingkup>): <ringkasan>." >&2
+  echo "Tipe: feat, fix, docs, style, refactor, perf, test, build, ci, chore, revert." >&2
+  echo "Contoh: feat(web): tambah layar bicara dan kartu aduan" >&2
+  echo "Baris yang ditolak: $judul" >&2
+  exit 1
+fi
+panjang=$(printf '%s' "$judul" | wc -m | tr -d '[:space:]')
+if [ "$panjang" -gt 72 ]; then
+  echo "Baris pertama pesan commit $panjang karakter; paling panjang 72. Pindahkan rincian ke badan pesan." >&2
+  exit 1
+fi
+exit 0

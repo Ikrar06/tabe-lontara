@@ -1,0 +1,59 @@
+# Rahasia: tidak pernah masuk repositori
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+serviceAccount*.json
+*-firebase-adminsdk-*.json
+credentials*.json
+
+# Node
+node_modules/
+dist/
+.vite/
+*.tsbuildinfo
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Firebase dan Google Cloud
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+.gcloudignore.local
+
+# Berkas kerja agen: hanya di laptop, tidak pernah masuk repositori (docs/KEPUTUSAN.md K-24)
+AGENTS.md
+CLAUDE.md
+CLAUDE.local.md
+.claude/
+.worktreeinclude
+catatan/
+docs/PROMPT-PEMBUKA.md
+docs/RENCANA-SPRINT.md
+docs/ALUR-KERJA-AGEN.md
+berkas-lokal-agen.zip
+
+# Editor
+.antigravity/
+.idea/
+.vscode/*
+!.vscode/extensions.json
+.DS_Store
+Thumbs.db
+
+# Hasil uji dan rekaman sementara
+coverage/
+*.log
+tmp/
+
+# Hasil gabungan build untuk hosting
+publik/

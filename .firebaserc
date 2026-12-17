@@ -1,0 +1,6 @@
+{
+  "projects": {
+    "staging": "tabe-lontara-stg",
+    "produksi": "tabe-lontara"
+  }
+}
