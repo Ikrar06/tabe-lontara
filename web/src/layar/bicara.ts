@@ -2,13 +2,16 @@ import type { HasilLokasi, SesiTabe } from '@kontrak/tipe';
 import { ringkasTempat, lokasiHp } from '../alat/lokasi';
 import { ambilKartu, kelengkapan, setelKanal } from '../keadaan/kartu';
 import { buatSesi } from '../sesi';
-import { tampilIzin, tampilKendala } from './bicara-izin';
+import { tampilIzin, tampilKendala, tampilMikrofonDitolak, tampilTanpaInternet } from './bicara-izin';
 import { tampilSesi } from './bicara-sesi';
 
 /**
  * Jalur suara (#/lapor): izin, lalu percakapan, lalu layar kendala bila sambungan lemah.
  * Mikrofon dan lokasi baru diminta setelah warga menekan Izinkan.
  */
+
+/** Browser tahu HP sedang tanpa jaringan sama sekali. Bernilai false tidak menjamin internet ada. */
+const luring = (): boolean => navigator.onLine === false;
 
 const izinDitolak = (sebab: unknown): boolean => sebab instanceof DOMException && (sebab.name === 'NotAllowedError' || sebab.name === 'SecurityError');
 
@@ -37,7 +40,9 @@ export function tampil(akar: HTMLElement): () => void {
     const ketik = { gambar: 'papanKetik', judul: 'Lanjut dengan mengetik', penjelasan: 'Paling hemat kuota. Yang sudah dicatat tetap ada.', alamat: '#/ketik' } as const;
     const ulang = { gambar: 'ulang', judul: 'Coba sambung lagi', penjelasan: 'Kembali ke percakapan suara', jalankan: () => void mulai() } as const;
     if (jenis === 'mikrofon') {
-      tampilKendala(akar, 'mikrofon', 'Mikrofon belum diizinkan', "Tabe' tidak bisa mendengar tanpa mikrofon. Izinkan mikrofon di setelan browser, atau lanjut dengan mengetik.", [ketik, ulang], ringkasKartu());
+      tampilMikrofonDitolak(akar, () => void mulai());
+    } else if (luring()) {
+      tampilTanpaInternet(akar, () => void mulai());
     } else if (jenis === 'belum_ada') {
       tampilKendala(akar, 'tanpaSinyal', 'Percakapan suara belum bisa dipakai', 'Anda tetap bisa melapor dengan mengetik.', [ketik, ulang], ringkasKartu());
     } else {
@@ -47,6 +52,10 @@ export function tampil(akar: HTMLElement): () => void {
 
   async function mulai(): Promise<void> {
     if (memulai) return;
+    if (luring()) {
+      tampilTanpaInternet(akar, () => void mulai());
+      return;
+    }
     memulai = true;
     setelKanal('suara');
     try {
@@ -73,7 +82,8 @@ export function tampil(akar: HTMLElement): () => void {
     }
   }
 
-  tampilIzin(akar, () => void mulai());
+  const awal = (): void => (luring() ? tampilTanpaInternet(akar, awal) : tampilIzin(akar, () => void mulai()));
+  awal();
   return () => {
     aktif = false;
     hentikan();
