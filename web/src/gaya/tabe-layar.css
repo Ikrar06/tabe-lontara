@@ -143,8 +143,9 @@ button.tl-butir { cursor: pointer; }
 .tl-petak--baru { background: var(--tl-aksen-lembut); box-shadow: inset 0 0 0 1.5px var(--tl-aksen); }
 .tl-petak__kepala { display: flex; align-items: center; gap: 6px; color: var(--tl-teks-sekunder); font: 400 13px/18px var(--tl-huruf); }
 .tl-petak__centang { margin-left: auto; color: var(--tl-status-selesai); display: grid; }
-.tl-petak__baris { display: flex; align-items: center; gap: 6px; min-width: 0; }
-.tl-petak__nilai { min-width: 0; font: 600 15px/22px var(--tl-huruf); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tl-petak__baris { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-spasi-4) 6px; min-width: 0; }
+/* Nilai boleh dua baris supaya tidak terpotong; label perkiraan AI turun ke baris berikut bila tidak muat. */
+.tl-petak__nilai { flex: 0 1 auto; min-width: 0; font: 600 15px/22px var(--tl-huruf); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; overflow-wrap: anywhere; }
 .tl-petak__nilai--redup { font-weight: 400; color: var(--tl-teks-sekunder); }
 .tl-petak__kerangka { height: 16px; width: 80%; margin-top: 3px; }
 
