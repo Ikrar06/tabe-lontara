@@ -110,3 +110,8 @@
 .pt-chip-tingkat { flex: none; white-space: nowrap; }
 .pt-chip-tingkat__titik { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 .pt-chip-tingkat--tinggi { background: var(--tl-aksen-teks-kecil); color: var(--tl-putih); }
+/* Judul ringkasan dan label PERKIRAAN AI selalu satu baris; yang turun lebih dulu adalah tombol. */
+.pt-ringkas__judul .pt-bagian__kepala--rapat { flex-wrap: nowrap; }
+.pt-ringkas__judul .pt-bagian__kepala--rapat > h2 { white-space: nowrap; }
+.pt-ringkas__judul .pt-bagian__kepala--rapat > :last-child { flex: none; }
+.pt-ringkas__judul { min-width: auto; }

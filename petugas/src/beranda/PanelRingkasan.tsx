@@ -81,7 +81,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
             <span className={aksi.sibuk ? 'pt-putar' : undefined} aria-hidden="true">
               <Ikon nama="muatUlang" />
             </span>
-            <LabelSibuk sibuk={aksi.sibuk} biasa="Perbarui" proses="Memperbarui..." />
+            <LabelSibuk sibuk={aksi.sibuk} biasa="Perbarui" proses="Memuat..." />
           </button>
           <a className="tl-tombol tl-tombol--sedang tl-tombol--kedua" href={hashRute({ menu: 'peta', id: null })}>
             <Ikon nama="lokasi" />
