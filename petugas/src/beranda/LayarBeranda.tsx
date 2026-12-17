@@ -30,9 +30,12 @@ interface PropUbin {
 function Ubin({ ikon, label, angka, menu }: PropUbin) {
   return (
     <a className="tl-kartu tl-kartu--kaca pt-ubin" href={hashRute({ menu, id: null })}>
-      <span className="pt-ubin__label tl-teks-isi">
+      <span className="pt-ubin__label tl-teks-isi-medium">
         <Ikon nama={ikon} />
-        {label}
+        <span className="pt-ubin__nama">{label}</span>
+        <span className="pt-ubin__panah" aria-hidden="true">
+          <Ikon nama="kanan" ukuran={16} />
+        </span>
       </span>
       <span className="tl-teks-angka-besar">{angka ?? '...'}</span>
     </a>

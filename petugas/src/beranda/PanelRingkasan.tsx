@@ -1,10 +1,11 @@
-import logo from '@maskot/maskot-logo-ikon.svg';
+import maskot from '@maskot/maskot-idle.svg';
 import type { Kasus, Ringkasan } from '@kontrak/tipe';
 import { perbaruiRingkasan } from '../api';
 import type { Pantauan } from '../data/kait';
 import { Keadaan, Kerangka, LABEL_TINGKAT, LabelAI, PitaGalat } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
+import { hashRute } from '../navigasi';
 import { useAksi } from '../utilitas/kait';
 import { tanggalJamWita } from '../utilitas/waktu';
 
@@ -32,7 +33,12 @@ function ButirRingkasan({ nomor, butir, kasus, padaBuka }: PropButir) {
         ) : null}
         <span className="tl-teks-label pt-ringkas__alasan">{butir.alasan}</span>
       </div>
-      {kasus?.tingkat_mendesak ? <span className="tl-chip">{LABEL_TINGKAT[kasus.tingkat_mendesak]}</span> : null}
+      {kasus?.tingkat_mendesak ? (
+        <span className={kasus.tingkat_mendesak === 'tinggi' ? 'tl-chip pt-chip-tingkat pt-chip-tingkat--tinggi' : 'tl-chip pt-chip-tingkat'}>
+          <span className="pt-chip-tingkat__titik" aria-hidden="true" />
+          {LABEL_TINGKAT[kasus.tingkat_mendesak]}
+        </span>
+      ) : null}
       <button type="button" className="tl-tombol-ikon" aria-label={`Buka kasus ${butir.id_kasus}`} onClick={() => padaBuka(butir.id_kasus)}>
         <Ikon nama="kanan" />
       </button>
@@ -60,7 +66,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
   return (
     <section className="pt-panel pt-panel--isi" aria-label="Ringkasan dari Tabe'">
       <div className="pt-ringkas__kepala">
-        <img className="pt-dialog__lambang" src={logo} alt="" />
+        <img className="pt-dialog__lambang pt-maskot" src={maskot} alt="" />
         <div className="pt-ringkas__judul">
           <div className="pt-bagian__kepala pt-bagian__kepala--rapat">
             <h2 className="tl-teks-judul-3 pt-rapat">Ringkasan dari Tabe'</h2>
@@ -70,10 +76,16 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
             {data ? `${butir.length} kasus yang paling perlu perhatian, diperbarui ${tanggalJamWita(data.diperbarui)}` : 'Kasus yang paling perlu perhatian menurut Tabe\''}
           </span>
         </div>
-        <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk || !daring} onClick={perbarui}>
-          <Ikon nama="muatUlang" />
-          {aksi.sibuk ? 'Memperbarui...' : 'Perbarui'}
-        </button>
+        <div className="pt-ringkas__aksi">
+          <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk || !daring} onClick={perbarui}>
+            <Ikon nama="muatUlang" />
+            {aksi.sibuk ? 'Memperbarui...' : 'Perbarui'}
+          </button>
+          <a className="tl-tombol tl-tombol--sedang tl-tombol--kedua" href={hashRute({ menu: 'peta', id: null })}>
+            <Ikon nama="lokasi" />
+            Lihat di peta
+          </a>
+        </div>
       </div>
 
       {aksi.galat ? <PitaGalat judul="Ringkasan belum diperbarui" isi={aksi.galat} /> : null}
@@ -101,7 +113,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
 
       <p className="pt-catatan tl-teks-label-reguler pt-rapat">
         <Ikon nama="info" />
-        Urutan dan alasan di atas adalah taksiran Tabe'. Petugas tetap yang memeriksa dan memutuskan.
+        Diurutkan Tabe' dari jumlah pelapor, lama aduan belum ditangani, risiko keselamatan, dan kedekatan dengan sekolah, pasar, atau rumah sakit. Petugas tetap yang memeriksa dan memutuskan.
       </p>
     </section>
   );

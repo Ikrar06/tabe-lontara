@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
-import logo from '@maskot/maskot-logo-ikon.svg';
+import maskot from '@maskot/maskot-idle.svg';
+import wordmark from '../aset/wordmark-gelap.svg';
 import { PitaGalat } from '../komponen/dasar';
 import { MODE_TIRUAN } from '../lingkungan';
 import { useSesi } from '../sesi/KonteksSesi';
@@ -37,8 +38,10 @@ export function LayarMasuk({ pesan }: { pesan?: string }) {
   return (
     <main className="pt-masuk">
       <section className="tl-hero tl-hero--dasbor pt-masuk__hero">
-        <img className="pt-masuk__logo" src={logo} alt="" />
-        <h1 className="tl-teks-display pt-rapat">Tabe' Lontara</h1>
+        <img className="pt-masuk__logo pt-maskot" src={maskot} alt="" />
+        <h1 className="pt-rapat">
+          <img className="pt-masuk__wordmark" src={wordmark} alt="Tabe' Lontara" width="296" height="79" />
+        </h1>
         <p className="tl-teks-isi-besar pt-kepala__keterangan">
           Dasbor petugas untuk memeriksa aduan warga Makassar dan meneruskannya ke Lontara+.
         </p>

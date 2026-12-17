@@ -1,4 +1,5 @@
-import logo from '@maskot/maskot-logo-ikon.svg';
+import maskot from '@maskot/maskot-idle.svg';
+import wordmark from '../aset/wordmark-gelap.svg';
 import { Ikon } from '../komponen/Ikon';
 import type { NamaIkon } from '../komponen/Ikon';
 import { hashRute } from '../navigasi';
@@ -27,10 +28,10 @@ export function MenuSamping({ aktif, ciut, padaCiut, lencana, pengguna, padaKelu
   return (
     <aside className={ciut ? 'pt-menu pt-menu--ciut' : 'pt-menu'}>
       <div className="pt-menu__kepala">
-        <img className="pt-menu__logo" src={logo} alt="" />
+        <img className="pt-menu__logo pt-maskot" src={maskot} alt="" />
         {ciut ? null : (
           <div className="pt-menu__nama">
-            <span className="tl-teks-judul-2 pt-rapat">Tabe'</span>
+            <img className="pt-menu__wordmark" src={wordmark} alt="Tabe'" width="296" height="79" />
             <span className="tl-teks-keterangan pt-menu__redup">Dasbor petugas</span>
           </div>
         )}

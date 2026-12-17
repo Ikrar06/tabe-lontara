@@ -104,3 +104,9 @@
 
 /* Catatan di bawah daftar saat batas jumlah dokumen tercapai. */
 .pt-daftar__catatan { margin: 0; padding: var(--tl-spasi-12) var(--tl-spasi-16); }
+
+/* Ringkasan beranda (p01): dua tombol di kepala, chip tingkat bertitik */
+.pt-ringkas__aksi { display: flex; flex-wrap: wrap; gap: var(--tl-spasi-8); }
+.pt-chip-tingkat { flex: none; white-space: nowrap; }
+.pt-chip-tingkat__titik { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pt-chip-tingkat--tinggi { background: var(--tl-aksen-teks-kecil); color: var(--tl-putih); }

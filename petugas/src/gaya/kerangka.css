@@ -22,7 +22,11 @@ button, input, select, textarea { font: inherit; color: inherit; }
 /* Menu samping */
 .pt-menu { display: flex; flex-direction: column; gap: var(--tl-spasi-8); min-height: 0; padding: var(--tl-spasi-24) var(--tl-spasi-16) var(--tl-spasi-16); border-radius: var(--tl-radius-besar); background: var(--tl-navigasi); color: var(--tl-putih); }
 .pt-menu__kepala { display: flex; align-items: center; gap: var(--tl-spasi-12); padding: 0 var(--tl-spasi-8); }
-.pt-menu__logo { width: var(--tl-spasi-40); height: var(--tl-spasi-40); border-radius: var(--tl-radius-sedang); }
+.pt-menu__logo { flex: none; width: var(--tl-spasi-48); height: var(--tl-spasi-48); }
+/* Wordmark dari Figma, sama dengan web warga; tinggi 22 px, lebar mengikuti. */
+.pt-menu__wordmark { display: block; width: auto; height: 22px; margin-bottom: var(--tl-spasi-4); }
+/* Maskot asli dipakai apa adanya: tanpa kotak, tanpa sudut. */
+.pt-maskot { display: block; object-fit: contain; border-radius: 0; background: none; }
 .pt-menu__nama { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .pt-menu__redup { color: var(--tl-kaca-teks-redup); }
 .pt-menu__judul { margin: var(--tl-spasi-24) 0 var(--tl-spasi-4); padding: 0 var(--tl-spasi-8); }
@@ -81,7 +85,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pt-masuk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, calc(var(--tl-spasi-48) * 10)); gap: var(--tl-spasi-16); align-items: stretch; min-height: 100%; max-width: var(--tl-dasbor-lebar); margin: 0 auto; padding: var(--tl-dasbor-tepi); }
 .pt-masuk__hero { display: flex; flex-direction: column; justify-content: flex-end; gap: var(--tl-spasi-12); padding: var(--tl-spasi-48); }
 .pt-masuk__hero .pt-kepala__keterangan { max-width: calc(var(--tl-spasi-48) * 10); margin: 0; }
-.pt-masuk__logo { width: var(--tl-spasi-64); height: var(--tl-spasi-64); border-radius: var(--tl-radius-kartu); margin-bottom: var(--tl-spasi-12); }
+.pt-masuk__logo { width: 120px; height: 120px; margin-bottom: var(--tl-spasi-8); }
+.pt-masuk__wordmark { display: block; width: auto; height: 48px; }
 .pt-masuk__kartu { justify-content: center; gap: var(--tl-spasi-16); padding: var(--tl-spasi-40); }
 
 /* Isian form */
@@ -99,3 +104,5 @@ button, input, select, textarea { font: inherit; color: inherit; }
 }
 
 .pt-melayang { position: fixed; top: var(--tl-spasi-16); left: 50%; z-index: 25; width: calc(var(--tl-spasi-48) * 10); max-width: calc(100% - var(--tl-spasi-32)); transform: translateX(-50%); box-shadow: var(--tl-bayangan-melayang); border-radius: var(--tl-radius-kartu); }
+.pt-ubin__nama { flex: 1; min-width: 0; }
+.pt-ubin__panah { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tl-kaca-isi); }
