@@ -1,0 +1,23 @@
+{
+  "name": "tabe-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:staging": "vite build --mode staging",
+    "build:produksi": "vite build --mode production",
+    "pratinjau": "vite preview --port 5173",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "uji": "node --test src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts"
+  },
+  "dependencies": {
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4"
+  }
+}

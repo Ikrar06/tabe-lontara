@@ -1,0 +1,160 @@
+import type { KeadaanSesi, SesiTabe } from '@kontrak/tipe';
+import { nilaiFoto } from '../api';
+import { el, isi } from '../alat/elemen';
+import { kompresBingkai, kompresDataUrl } from '../alat/foto';
+import { menitDetik } from '../alat/waktu';
+import { ikon } from '../komponen/ikon';
+import type { NamaIkon } from '../komponen/ikon';
+import { buatKartuSusun } from '../komponen/kartu-aduan';
+import { pitaGalat } from '../komponen/label';
+import { maskotLayar } from '../komponen/maskot';
+import { ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
+import { samarkan } from '../keadaan/samarkan';
+import { gantiAlamat, pindah } from '../router';
+
+/** Percakapan suara (acuan docs/layar/w02-bicara.png dan w03-kamera.png). Ucapan Tabe' selalu tampil sebagai teks. */
+
+export interface PenanganSesi {
+  terputus(): void;
+  tutup(): void;
+}
+
+const KETERANGAN: Record<KeadaanSesi, string> = { menyambung: 'Menyambung...', mendengar: "Tabe' mendengarkan", bicara: "Tabe' sedang bicara", terputus: 'Sambungan terputus' };
+const UCAPAN_WARGA_TAMPIL = 2;
+
+function aksi(gambar: NamaIkon, label: string, utama = false): HTMLButtonElement {
+  return el('button', { type: 'button', class: utama ? 'tl-aksi tl-aksi--utama' : 'tl-aksi' }, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
+}
+
+export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: PenanganSesi): () => void {
+  const mulaiPada = Date.now();
+  const maskot = maskotLayar('berpikir', 'tl-maskot--bicara');
+  const pil = el('span', { class: 'tl-waktu-pil', role: 'timer', 'aria-label': 'Lama percakapan' }, '0:00');
+  const status = el('span', { class: 'tl-chip tl-chip--kaca', role: 'status' }, ikon('suara', 16), el('span', {}, KETERANGAN.menyambung));
+  const video = el('video', { class: 'tl-bicara__video', playsinline: true, muted: true, 'aria-label': 'Tampilan kamera' });
+  video.hidden = true;
+  const wadahWarga = el('div', { class: 'tl-ucapan' });
+  const ucapanTabe = el('div', { class: 'tl-ucapan__tabe tl-teks-tabe-bicara', 'aria-live': 'polite' });
+  const wadahGalat = el('div', {});
+  const kartu = buatKartuSusun(ambilKartu());
+  const tombolKamera = aksi('kamera', 'Kamera');
+  const tombolSelesai = aksi('centang', 'Selesai', true);
+  const tombolKetik = aksi('papanKetik', 'Ketik');
+  let ucapanWarga: string[] = [];
+  let kameraNyala = false;
+  let aktif = true;
+
+  const tulisWarga = (): void => {
+    const tampil = ucapanWarga.slice(-UCAPAN_WARGA_TAMPIL);
+    isi(wadahWarga, ...tampil.map((teks, i) => el('div', { class: 'tl-ucapan__warga', ...(i < tampil.length - 1 ? { 'data-lama': true } : {}) }, teks)));
+  };
+
+  const galat = (judul: string, pesan: string): void => isi(wadahGalat, pitaGalat(judul, pesan));
+
+  const simpanFoto = async (dataUrl: string | undefined): Promise<void> => {
+    if (!aktif) return;
+    if (!dataUrl || !tambahFoto(dataUrl)) {
+      galat('Foto belum tersimpan', 'Coba ambil lagi. Paling banyak tiga foto untuk satu aduan.');
+      return;
+    }
+    try {
+      const taksiran = await nilaiFoto(dataUrl);
+      if (aktif && ambilKartu().foto.includes(dataUrl)) terapkanIsian({ nilai_foto: taksiran });
+    } catch {
+      /* Taksiran foto hanya pelengkap; aduan tetap bisa dikirim tanpanya. */
+    }
+  };
+
+  const tekanKamera = async (): Promise<void> => {
+    if (kameraNyala) {
+      await simpanFoto(kompresBingkai(video));
+      return;
+    }
+    tombolKamera.disabled = true;
+    try {
+      await sesi.nyalakanKamera(video);
+      if (!aktif) {
+        sesi.matikanKamera();
+        return;
+      }
+      kameraNyala = true;
+      video.hidden = false;
+      tombolKamera.lastChild?.remove();
+      tombolKamera.append('Potret');
+      tombolKamera.setAttribute('aria-pressed', 'true');
+    } catch {
+      if (aktif) galat('Kamera belum bisa dipakai', 'Izinkan kamera di setelan browser, atau lanjutkan tanpa foto.');
+    } finally {
+      tombolKamera.disabled = false;
+    }
+  };
+
+  const keluar = (alamat: string, kosongkan: boolean): void => {
+    penangan.tutup();
+    if (kosongkan) kosongkanKartu();
+    if (alamat === '/') gantiAlamat('/');
+    else pindah(alamat);
+  };
+
+  tombolKamera.addEventListener('click', () => void tekanKamera());
+  tombolSelesai.addEventListener('click', () => keluar('/periksa', false));
+  tombolKetik.addEventListener('click', () => keluar('/ketik', false));
+
+  const lepas = [
+    sesi.pada('keadaan', (keadaan) => {
+      status.lastChild?.remove();
+      status.append(el('span', {}, KETERANGAN[keadaan]));
+      maskot.setelKeadaan(keadaan === 'bicara' ? 'bicara' : keadaan === 'mendengar' ? 'mendengar' : 'berpikir');
+      if (keadaan === 'terputus') penangan.terputus();
+    }),
+    sesi.pada('tingkatSuara', (tingkat) => maskot.setelTingkatSuara(tingkat)),
+    sesi.pada('teks', (ucapan) => {
+      const aman = samarkan(ucapan.teks.slice(0, 600)).teks;
+      if (ucapan.peran === 'tabe') {
+        ucapanTabe.textContent = aman;
+      } else if (ucapan.akhir) {
+        ucapanWarga = [...ucapanWarga, aman];
+        tulisWarga();
+      }
+    }),
+    sesi.pada('kartuBerubah', (baru) => terapkanIsianModel({ ...baru }, true)),
+    sesi.pada('gambarDiambil', (dataUrl) => void kompresDataUrl(dataUrl).then(simpanFoto)),
+    sesi.pada('diam', () => {
+      ucapanTabe.textContent = 'Saya masih di sini. Silakan lanjutkan, atau tekan Selesai bila sudah cukup.';
+    }),
+    sesi.pada('galat', (sebab) => galat('Ada kendala', typeof sebab.pesan === 'string' ? sebab.pesan.slice(0, 200) : 'Coba lagi sebentar.')),
+    pantauKartu((terkini, berubah) => {
+      kartu.perbarui(terkini, berubah);
+      if (perluLayarDarurat(terkini)) {
+        penangan.tutup();
+        gantiAlamat('/darurat');
+      }
+    }),
+  ];
+  const detak = setInterval(() => {
+    pil.textContent = menitDetik(Math.floor((Date.now() - mulaiPada) / 1000));
+  }, 1000);
+
+  isi(
+    akar,
+    el(
+      'main',
+      { class: 'tl-bicara' },
+      el('div', { class: 'tl-kepala' }, el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup dan batalkan aduan', onclick: () => keluar('/', true) }, ikon('tutup', 20)), pil, el('div', { class: 'tl-kepala__kanan' })),
+      video,
+      el('div', { class: 'tl-bicara__tengah' }, maskot.elemen, status),
+      wadahWarga,
+      ucapanTabe,
+      wadahGalat,
+      kartu.elemen,
+      el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolSelesai, tombolKetik),
+    ),
+  );
+
+  return () => {
+    aktif = false;
+    maskot.hancurkan();
+    clearInterval(detak);
+    lepas.forEach((l) => l());
+  };
+}
