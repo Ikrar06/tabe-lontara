@@ -27,6 +27,13 @@ button, input, textarea { font: inherit; color: inherit; }
 .tl-kepala { display: grid; grid-template-columns: var(--tl-sentuh-min) 1fr auto; align-items: center; gap: var(--tl-spasi-8); min-height: var(--tl-sentuh-min); }
 .tl-kepala__judul { text-align: center; font: 600 15px/22px var(--tl-huruf); }
 .tl-kepala__kanan { min-width: var(--tl-sentuh-min); display: flex; justify-content: flex-end; }
+/* Chip status atau waktu di samping judul kartu tetap satu baris; judulnya yang mengalah. */
+.tl-kartu__kepala > .tl-chip { flex-shrink: 0; white-space: nowrap; }
+/* Layar sangat sempit: tombol di kepala tinggal ikon supaya judul layar tidak patah. Label tetap terbaca pembaca layar. */
+@media (max-width: 359px) {
+  .tl-kepala__kanan .tl-tombol { width: var(--tl-tombol-sedang); padding: 0; }
+  .tl-kepala__kanan .tl-tombol__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .tl-kaki { margin-top: auto; display: flex; gap: var(--tl-spasi-12); padding-top: var(--tl-spasi-16); }
 .tl-kaki > .tl-tombol { flex: 1; }
 .tl-kaki__ikon { flex: none; align-self: center; width: var(--tl-tombol-besar); height: var(--tl-tombol-besar); }
@@ -220,7 +227,7 @@ button.tl-butir { cursor: pointer; }
 .tl-bukti__tanda--sesudah { background: var(--tl-status-selesai); }
 .tl-bukti figcaption { font: 400 13px/18px var(--tl-huruf); color: var(--tl-teks-sekunder); }
 .tl-kartu__kepala { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-8); }
-.tl-kartu__kepala-kiri { display: flex; align-items: center; gap: var(--tl-spasi-8); }
+.tl-kartu__kepala-kiri { display: flex; align-items: center; gap: var(--tl-spasi-8); min-width: 0; }
 
 /* Darurat */
 .tl-telepon { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--tl-spasi-16); padding: var(--tl-spasi-12) var(--tl-spasi-20) var(--tl-spasi-12) var(--tl-spasi-12); border-radius: var(--tl-radius-besar); background: var(--tl-kartu); color: var(--tl-darurat); }

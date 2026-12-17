@@ -100,7 +100,7 @@ function tombolBacakan(): { tombol: HTMLButtonElement; henti: () => void } {
   let membaca = false;
   const pembaca = buatPembaca((sedang) => {
     membaca = sedang;
-    isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20), sedang ? 'Berhenti' : 'Bacakan');
+    isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20), el('span', { class: 'tl-tombol__label' }, sedang ? 'Berhenti' : 'Bacakan'));
   });
   tombol.addEventListener('click', () => (membaca ? pembaca.henti() : pembaca.mulai(naskahKartu(ambilKartu()))));
   pembaca.henti();
