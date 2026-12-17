@@ -30,7 +30,7 @@ export function tampil(akar: HTMLElement): () => void {
   const hero = el(
     'header',
     { class: 'tl-hero' },
-    el('div', { class: 'tl-hero__baris' }, el('img', { class: 'tl-hero__logo', src: wordmark, alt: "Tabe'", width: '296', height: '79' })),
+    el('div', { class: 'tl-hero__baris' }, el('img', { class: 'tl-hero__logo', src: wordmark, alt: "Tabe'", width: '296', height: '79' }), el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/setelan', 'aria-label': 'Setelan' }, ikon('setelan', 24))),
     el('div', { class: 'tl-hero__baris' }, el('h1', { class: 'tl-teks-judul-1 tl-hero__sapa' }, `${sapaan()}, ada yang bisa dibantu?`), maskotLayar('diam').elemen),
     el(
       'section',

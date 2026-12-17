@@ -59,7 +59,7 @@ export function ringkasIzin(keadaan: readonly { label: string; keadaan: KeadaanI
   return 'Ditanya saat tombolnya ditekan';
 }
 
-function baris(gambar: NamaIkon, judul: string, isiBaris: HTMLElement | string | null, ujung: HTMLElement | null): HTMLElement[] {
+function baris(gambar: NamaIkon, judul: string, isiBaris: HTMLElement | string | null, ujung: Element | null): Element[] {
   return [
     el('span', { class: 'tl-butir__ikon tl-butir__ikon--abu', 'aria-hidden': 'true' }, ikon(gambar, 24)),
     el('span', { class: 'tl-setelan__teks' }, el('span', { class: 'tl-butir__judul' }, judul), isiBaris ? el('span', { class: 'tl-butir__isi' }, isiBaris) : null),
@@ -94,13 +94,13 @@ function pilihUkuran(): HTMLElement {
 
 /** Baris yang bisa dibuka untuk menampilkan keterangan di bawahnya. */
 function barisBuka(gambar: NamaIkon, judul: string, ringkas: HTMLElement, rincian: HTMLElement): HTMLElement {
-  const tanda = ikon('kanan', 20);
-  const tombol = el('button', { type: 'button', class: 'tl-butir tl-setelan__baris', 'aria-expanded': 'false' }, ...baris(gambar, judul, ringkas, tanda));
+  const tombol = el('button', { type: 'button', class: 'tl-butir tl-setelan__baris', 'aria-expanded': 'false' }, ...baris(gambar, judul, ringkas, ikon('kanan', 20)));
   rincian.hidden = true;
   tombol.addEventListener('click', () => {
     const buka = tombol.getAttribute('aria-expanded') !== 'true';
     tombol.setAttribute('aria-expanded', String(buka));
     rincian.hidden = !buka;
+    tombol.lastElementChild?.replaceWith(ikon(buka ? 'bawah' : 'kanan', 20));
   });
   return el('div', {}, tombol, rincian);
 }

@@ -30,6 +30,7 @@ const RUTE: readonly Rute[] = [
   { pola: /^\/aduan$/, muat: () => import('./layar/aduan-saya'), dok: 'aduan' },
   { pola: /^\/aduan\/(TL-\d{4,6})$/, muat: () => import('./layar/detail'), dok: 'aduan' },
   { pola: /^\/darurat$/, muat: () => import('./layar/darurat') },
+  { pola: /^\/setelan$/, muat: () => import('./layar/setelan') },
 ];
 
 const POLA_BUKTI = /^\/bukti\/([A-Za-z0-9_-]{6,64})\/?$/;

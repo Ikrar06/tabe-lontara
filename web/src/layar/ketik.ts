@@ -3,11 +3,14 @@ import { cariLokasi, nilaiFoto, percakapan, pesanGalat } from '../api';
 import { el, isi } from '../alat/elemen';
 import { kompresBerkas } from '../alat/foto';
 import { lokasiHp, ringkasTempat } from '../alat/lokasi';
+import { BISA_MEMBACA, buatPembaca } from '../alat/pembaca';
+import { naskahBacaan } from '../alat/ucapan';
 import { ikon } from '../komponen/ikon';
 import { maskotLayar } from '../komponen/maskot';
 import { ambilKartu, kelengkapan, kosongkanKartu, pantauKartu, perluLayarDarurat, setelKanal, setelLokasi, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
 import { samarkan } from '../keadaan/samarkan';
 import { gantiAlamat, pindah } from '../router';
+import { ambilSetelan } from '../simpan/setelan';
 import { buatRingkasan } from './ketik-ringkasan';
 
 /**
@@ -40,9 +43,12 @@ export function tampil(akar: HTMLElement): () => void {
     gulir();
     return elemen;
   };
+  // Setelan "Bacakan jawaban Tabe'": jawaban dibacakan dengan suara, teksnya tetap tampil di layar.
+  const pembaca = BISA_MEMBACA && ambilSetelan().bacakan_jawaban ? buatPembaca(() => undefined) : undefined;
   const tabeBilang = (teks: string): void => {
     riwayat = [...riwayat, { peran: 'tabe' as const, teks }].slice(-RIWAYAT_PALING_BANYAK);
     gelembung('tabe', teks);
+    pembaca?.mulai(naskahBacaan({ detail: teks }));
   };
   const setelMenunggu = (nilai: boolean): void => {
     menunggu = nilai;
@@ -197,6 +203,7 @@ export function tampil(akar: HTMLElement): () => void {
 
   return () => {
     aktif = false;
+    pembaca?.henti();
     lepasKartu();
   };
 }
