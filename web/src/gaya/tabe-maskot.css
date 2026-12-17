@@ -1,0 +1,16 @@
+/* Maskot Tabe': titik tumpu dan pergantian mulut serta mata. Geraknya dihitung di web/src/maskot/maskot.ts.
+   Hanya transform dan opacity. */
+:root { --tl-gerak-mulut: 40ms; --tl-gerak-pindah: 200ms; --tl-gerak-keluar: cubic-bezier(0.23, 1, 0.32, 1); }
+
+.tl-maskot__gambar { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; }
+.tl-maskot__gambar :is(#passapu, #mata, #mata-senang, #mulut > g) { transform-box: fill-box; }
+.tl-maskot__gambar #passapu { transform-origin: 50% 100%; }
+.tl-maskot__gambar :is(#mata, #mata-senang, #mulut > g) { transform-origin: 50% 50%; }
+
+.tl-maskot__gambar #mulut > g { opacity: 0; transition: opacity var(--tl-gerak-mulut) linear; }
+.tl-maskot__gambar #mulut > g[data-tampil] { opacity: 1; }
+
+.tl-maskot__gambar :is(#mata, #mata-senang) { transition: opacity var(--tl-gerak-pindah) var(--tl-gerak-keluar); }
+.tl-maskot__gambar #mata-senang { opacity: 0; }
+.tl-maskot__gambar[data-mata="senang"] #mata { opacity: 0; }
+.tl-maskot__gambar[data-mata="senang"] #mata-senang { opacity: 1; }
