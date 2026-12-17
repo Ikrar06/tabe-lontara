@@ -2,7 +2,7 @@ import maskot from '@maskot/maskot.svg';
 import type { Kasus, Ringkasan } from '@kontrak/tipe';
 import { perbaruiRingkasan } from '../api';
 import type { Pantauan } from '../data/kait';
-import { Keadaan, Kerangka, LABEL_TINGKAT, LabelAI, PitaGalat } from '../komponen/dasar';
+import { Keadaan, Kerangka, LABEL_TINGKAT, LabelAI, LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import { hashRute } from '../navigasi';
@@ -78,8 +78,10 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
         </div>
         <div className="pt-ringkas__aksi">
           <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk || !daring} onClick={perbarui}>
-            <Ikon nama="muatUlang" />
-            {aksi.sibuk ? 'Memperbarui...' : 'Perbarui'}
+            <span className={aksi.sibuk ? 'pt-putar' : undefined} aria-hidden="true">
+              <Ikon nama="muatUlang" />
+            </span>
+            <LabelSibuk sibuk={aksi.sibuk} biasa="Perbarui" proses="Memperbarui..." />
           </button>
           <a className="tl-tombol tl-tombol--sedang tl-tombol--kedua" href={hashRute({ menu: 'peta', id: null })}>
             <Ikon nama="lokasi" />

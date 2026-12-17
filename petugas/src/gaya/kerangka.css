@@ -109,3 +109,8 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pt-melayang { position: fixed; top: var(--tl-spasi-16); left: 50%; z-index: 25; width: calc(var(--tl-spasi-48) * 10); max-width: calc(100% - var(--tl-spasi-32)); transform: translateX(-50%); box-shadow: var(--tl-bayangan-melayang); border-radius: var(--tl-radius-kartu); }
 .pt-ubin__nama { flex: 1; min-width: 0; }
 .pt-ubin__panah { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--tl-kaca-isi); }
+
+/* Label tombol saat sibuk: dua teks bertumpuk, lebar tetap (lihat LabelSibuk di komponen/dasar.tsx) */
+.pt-label-sibuk { display: inline-grid; }
+.pt-label-sibuk > * { grid-area: 1 / 1; text-align: center; }
+.pt-label-sibuk__mati { visibility: hidden; }

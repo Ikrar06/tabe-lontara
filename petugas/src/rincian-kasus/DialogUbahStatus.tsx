@@ -3,7 +3,7 @@ import { LABEL_STATUS } from '@kontrak/tipe';
 import type { Kasus } from '@kontrak/tipe';
 import { ubahStatus } from '../api';
 import type { StatusManual } from '../api';
-import { PitaGalat } from '../komponen/dasar';
+import { LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Dialog } from '../komponen/Dialog';
 import { useAksi } from '../utilitas/kait';
 
@@ -72,7 +72,7 @@ export function DialogUbahStatus({ kasus, daring, padaTutup }: PropDialog) {
           Batal
         </button>
         <button type="button" className="tl-tombol tl-tombol--sedang" disabled={aksi.sibuk || !daring || !pilihan} onClick={() => void simpan()}>
-          {aksi.sibuk ? 'Menyimpan...' : 'Simpan status'}
+          <LabelSibuk sibuk={aksi.sibuk} biasa="Simpan status" proses="Menyimpan..." />
         </button>
       </div>
     </Dialog>

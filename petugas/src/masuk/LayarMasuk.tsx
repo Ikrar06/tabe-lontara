@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import maskot from '@maskot/maskot.svg';
 import wordmark from '../aset/wordmark-gelap.svg';
-import { PitaGalat } from '../komponen/dasar';
+import { LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { MODE_TIRUAN } from '../lingkungan';
 import { useSesi } from '../sesi/KonteksSesi';
 import { GalatMasuk } from '../sesi/tipe';
@@ -81,7 +81,7 @@ export function LayarMasuk({ pesan }: { pesan?: string }) {
         </label>
 
         <button type="submit" className="tl-tombol tl-tombol--penuh" disabled={sibuk || !daring || email.trim() === '' || kataSandi === ''}>
-          {sibuk ? 'Memeriksa...' : 'Masuk'}
+          <LabelSibuk sibuk={sibuk} biasa="Masuk" proses="Memeriksa..." />
         </button>
         {daring ? null : <p className="tl-teks-label pt-redup pt-rapat">Sambungan terputus. Sambungkan internet untuk masuk.</p>}
         {MODE_TIRUAN ? (

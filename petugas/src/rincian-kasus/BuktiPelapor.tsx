@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { Aduan, Kasus } from '@kontrak/tipe';
 import { pisahAduan } from '../api';
 import type { Pantauan } from '../data/kait';
-import { Kerangka, PitaGalat } from '../komponen/dasar';
+import { Kerangka, LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Dialog } from '../komponen/Dialog';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
@@ -123,7 +123,7 @@ export function BuktiPelapor({ kasus, aduan, daring, padaBuka }: PropBukti) {
               Batal
             </button>
             <button type="button" className="tl-tombol tl-tombol--sedang" disabled={aksi.sibuk || !daring} onClick={() => void pisahkan(konfirmasi)}>
-              {aksi.sibuk ? 'Memisahkan...' : 'Pisahkan'}
+              <LabelSibuk sibuk={aksi.sibuk} biasa="Pisahkan" proses="Memisahkan..." />
             </button>
           </div>
         </Dialog>

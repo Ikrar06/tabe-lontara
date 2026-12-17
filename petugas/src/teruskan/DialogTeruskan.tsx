@@ -3,7 +3,7 @@ import maskot from '@maskot/maskot.svg';
 import type { HasilTeruskan, Kasus } from '@kontrak/tipe';
 import { tandaiDiteruskan, teruskan } from '../api';
 import type { CaraTeruskan, UbahanTeruskan } from '../api';
-import { Kerangka, PitaGalat } from '../komponen/dasar';
+import { Kerangka, LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Dialog } from '../komponen/Dialog';
 import { Ikon } from '../komponen/Ikon';
 import { pesanGalat } from '../utilitas/galat';
@@ -120,7 +120,7 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
             Batalkan
           </button>
           <button type="button" className="tl-tombol tl-tombol--sedang" disabled={aksi.sibuk || !daring} onClick={() => void tandai(hasil, 'salin')}>
-            {aksi.sibuk ? 'Menyimpan...' : 'Sudah saya teruskan'}
+            <LabelSibuk sibuk={aksi.sibuk} biasa="Sudah saya teruskan" proses="Menyimpan..." />
           </button>
         </div>
       </Dialog>
@@ -138,7 +138,7 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
           Belum berhasil
         </button>
         <button type="button" className="tl-tombol tl-tombol--sedang" disabled={aksi.sibuk || !daring || !tersalin} onClick={() => void tandai(hasil, 'adaptor')}>
-          {aksi.sibuk ? 'Menyimpan...' : 'Draf sudah tersimpan'}
+          <LabelSibuk sibuk={aksi.sibuk} biasa="Draf sudah tersimpan" proses="Menyimpan..." />
         </button>
       </div>
       <div className="pt-dialog__bawah">

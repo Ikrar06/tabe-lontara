@@ -92,3 +92,27 @@ export function Keterangan({ ikon, children }: { ikon: NamaIkon; children: React
     </span>
   );
 }
+
+interface PropLabelSibuk {
+  sibuk: boolean;
+  biasa: string;
+  proses: string;
+}
+
+/**
+ * Label tombol yang berganti saat permintaan berjalan tanpa mengubah lebar tombol:
+ * kedua teks ditumpuk di satu sel grid, yang tidak aktif disembunyikan, jadi tombol
+ * selalu selebar teks terpanjang dan tata letak di sekitarnya tidak bergeser.
+ */
+export function LabelSibuk({ sibuk, biasa, proses }: PropLabelSibuk) {
+  return (
+    <span className="pt-label-sibuk">
+      <span className={sibuk ? 'pt-label-sibuk__mati' : undefined} aria-hidden={sibuk}>
+        {biasa}
+      </span>
+      <span className={sibuk ? undefined : 'pt-label-sibuk__mati'} aria-hidden={!sibuk}>
+        {proses}
+      </span>
+    </span>
+  );
+}

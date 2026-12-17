@@ -1,6 +1,6 @@
 import type { Bukti, HasilCek, Kasus } from '@kontrak/tipe';
 import { putuskanBukti, ubahStatus } from '../api';
-import { Keterangan, LabelAI, PitaGalat } from '../komponen/dasar';
+import { Keterangan, LabelAI, LabelSibuk, PitaGalat } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import type { NamaIkon } from '../komponen/Ikon';
@@ -116,7 +116,7 @@ export function RincianBukti({ bukti, kasus, daring }: PropRincian) {
             <span className="pt-rincian__renggang" />
             <button type="button" className="tl-tombol" disabled={terkunci} onClick={setujui}>
               <Ikon nama="centangBulat" />
-              {aksi.sibuk ? 'Menyimpan...' : 'Setujui, tandai Selesai'}
+              <LabelSibuk sibuk={aksi.sibuk} biasa="Setujui, tandai Selesai" proses="Menyimpan..." />
             </button>
           </>
         ) : null}
@@ -124,7 +124,7 @@ export function RincianBukti({ bukti, kasus, daring }: PropRincian) {
           <>
             <span className="pt-rincian__renggang" />
             <button type="button" className="tl-tombol" disabled={terkunci} onClick={selesaikan}>
-              {aksi.sibuk ? 'Menyimpan...' : 'Tandai Selesai'}
+              <LabelSibuk sibuk={aksi.sibuk} biasa="Tandai Selesai" proses="Menyimpan..." />
             </button>
           </>
         ) : null}

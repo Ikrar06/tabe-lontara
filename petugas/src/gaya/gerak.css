@@ -81,3 +81,8 @@
   .pt-pilah__butir:active,
   .pt-ubin:hover .pt-ubin__panah { transform: none; }
 }
+
+/* Ikon muat ulang berputar selama ringkasan diperbarui */
+@keyframes pt-putar { to { transform: rotate(360deg); } }
+.pt-putar { display: grid; place-items: center; animation: pt-putar 900ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .pt-putar { animation: none; } }
