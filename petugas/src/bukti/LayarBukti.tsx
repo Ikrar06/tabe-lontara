@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { Bukti, Kasus } from '@kontrak/tipe';
 import type { Pantauan } from '../data/kait';
+import { BATAS_BUKTI } from '../data/tipe';
 import { Keadaan, Kerangka, LabelAI } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
@@ -115,6 +116,11 @@ export function LayarBukti({ bukti, kasus, daring, padaUlang }: PropLayar) {
                   <ButirBukti key={b.id_bukti} bukti={b} kasus={cariKasus(b.id_kasus)} terpilih={b.id_bukti === terpilih?.id_bukti} kini={kini} padaPilih={() => setIdPilih(b.id_bukti)} />
                 ))}
               </ul>
+              {semua.length >= BATAS_BUKTI ? (
+                <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
+                  Menampilkan {BATAS_BUKTI} bukti terbaru. Bukti yang lebih lama tidak ikut terhitung di sini.
+                </p>
+              ) : null}
             </>
           ) : null}
         </section>

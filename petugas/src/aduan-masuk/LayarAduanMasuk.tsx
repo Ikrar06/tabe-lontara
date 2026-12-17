@@ -91,12 +91,19 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
               Menampilkan {BATAS_KASUS} kasus yang terakhir berubah. Kasus yang lebih lama tidak ikut terhitung di sini.
             </p>
           ) : null}
-          {kasus.keadaan === 'siap' && tampil.length === 0 ? (
+          {kasus.keadaan === 'siap' && tampil.length === 0 && tab === 'diterima' && cari.trim() === '' ? (
+            <Keadaan ikon="centangBulat" nada="baik" judul="Semua aduan baru sudah diperiksa" isi="Aduan baru muncul di sini begitu warga mengirim.">
+              <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" onClick={() => gantiTab('diperiksa')}>
+                Lihat yang sedang diperiksa
+              </button>
+            </Keadaan>
+          ) : null}
+          {kasus.keadaan === 'siap' && tampil.length === 0 && !(tab === 'diterima' && cari.trim() === '') ? (
             <Keadaan
               ikon="centangBulat"
               nada="baik"
               judul={cari.trim() === '' ? `Tidak ada kasus berstatus ${LABEL_STATUS[tab]}` : 'Tidak ada yang cocok'}
-              isi={cari.trim() === '' ? 'Aduan baru muncul di sini begitu warga mengirim.' : 'Coba kata lain, atau hapus kata cari.'}
+              isi={cari.trim() === '' ? 'Kasus pindah ke sini setelah statusnya diubah.' : 'Coba kata lain, atau hapus kata cari.'}
             />
           ) : null}
         </section>

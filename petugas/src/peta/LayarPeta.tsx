@@ -1,7 +1,7 @@
 import { Suspense, lazy, useState } from 'react';
 import type { Kasus } from '@kontrak/tipe';
 import type { Pantauan } from '../data/kait';
-import { Keadaan, Kerangka } from '../komponen/dasar';
+import { Keadaan, Kerangka, LabelAI } from '../komponen/dasar';
 import { KepalaHalaman } from '../kerangka/KepalaHalaman';
 import { PETA_TERSEDIA } from '../lingkungan';
 import { pesanGalat } from '../utilitas/galat';
@@ -71,6 +71,11 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length === 0 ? (
             <Keadaan ikon="peta" judul="Tidak ada kasus di saringan ini" isi="Pilih saringan lain di atas untuk melihat kasus lainnya." />
+          ) : null}
+          {kasus.keadaan === 'siap' && tampil.length > 0 && saringan === 'mendesak' ? (
+            <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
+              Tingkat mendesak dinilai Tabe' <LabelAI />
+            </p>
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length > 0 && pakaiPeta ? (
             <Suspense fallback={<div className="tl-kerangka pt-peta__kerangka" role="status" aria-label="Memuat peta" />}>

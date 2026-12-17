@@ -80,6 +80,11 @@ export function DaftarKasus({ kasus, idTerpilih, kini, urutan, padaUrutan, padaP
           ))}
         </div>
       </div>
+      {urutan === 'mendesak' ? (
+        <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">
+          Diurutkan menurut tingkat mendesak <LabelAI />
+        </p>
+      ) : null}
       <ul className="pt-daftar">
         {kasus.map((isi) => (
           <ButirKasus key={isi.id_kasus} kasus={isi} terpilih={isi.id_kasus === idTerpilih} kini={kini} padaPilih={padaPilih} />
