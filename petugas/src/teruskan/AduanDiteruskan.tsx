@@ -12,11 +12,11 @@ interface PropSelesai {
   padaTutup(): void;
 }
 
-/** Hanya alamat https atau http yang boleh dibuka dari tautan buatan server. */
+/** Hanya alamat https yang boleh dibuka dari tautan buatan server (docs/KEAMANAN.md). */
 function alamatAman(tautan: string): string | null {
   try {
     const alamat = new URL(tautan);
-    return alamat.protocol === 'https:' || alamat.protocol === 'http:' ? alamat.href : null;
+    return alamat.protocol === 'https:' ? alamat.href : null;
   } catch {
     return null;
   }
