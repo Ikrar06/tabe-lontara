@@ -87,15 +87,18 @@ button, input, textarea { font: inherit; color: inherit; }
 .tl-lacak__foto { width: 64px; height: 64px; border-radius: var(--tl-radius-kecil); object-fit: cover; }
 .tl-lacak__foto--kosong { display: grid; place-items: center; background: var(--tl-abu-100); color: var(--tl-teks-sekunder); }
 .tl-lacak__isi { display: flex; flex-direction: column; gap: var(--tl-spasi-4); min-width: 0; }
-.tl-lacak__baris { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-8); }
-.tl-lacak__kode { font: 700 13px/18px var(--tl-huruf); color: var(--tl-teks-sekunder); letter-spacing: .3px; }
+.tl-lacak__baris { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--tl-spasi-4) var(--tl-spasi-8); }
+.tl-lacak__kode { font: 700 13px/18px var(--tl-huruf); color: var(--tl-teks-sekunder); letter-spacing: .3px; white-space: nowrap; }
 .tl-lacak__judul { font: 600 16px/24px var(--tl-huruf); overflow-wrap: anywhere; }
 .tl-lacak__bawah { display: flex; align-items: center; gap: var(--tl-spasi-8); padding-top: var(--tl-spasi-12); border-top: 1px solid var(--tl-garis); }
 .tl-lacak__redup { display: inline-flex; align-items: center; gap: 6px; color: var(--tl-teks-sekunder); font: 400 13px/18px var(--tl-huruf); }
 .tl-lacak__lihat { margin-left: auto; display: inline-flex; align-items: center; gap: var(--tl-spasi-4); font: 600 15px/22px var(--tl-huruf); }
 
 /* Progres empat tahap */
-.tl-progres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); }
+.tl-progres { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 2px; container-type: inline-size; }
+/* Kartu sempit (layar 320 px atau huruf Besar): label tahap mengecil supaya tidak saling menempel. */
+@container (max-width: 280px) { .tl-progres .tl-progres__tahap { font-size: 11px; line-height: 15px; } }
+@container (max-width: 236px) { .tl-progres .tl-progres__tahap { font-size: 10px; letter-spacing: -.1px; } }
 .tl-progres__tahap { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; color: var(--tl-teks-sekunder); font: 400 13px/18px var(--tl-huruf); }
 .tl-progres__tahap::before { content: ''; position: absolute; top: 11px; right: calc(50% + 16px); width: calc(100% - 32px); height: 2px; background: var(--tl-garis); }
 .tl-progres__tahap:first-child::before { display: none; }
