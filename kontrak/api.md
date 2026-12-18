@@ -54,8 +54,9 @@ Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal tidak menetapkan na
 | 14 | `POST /api/bukti/{id_bukti}/keputusan` | Dashboard, **Petugas** | B6 | J1 |
 | 15 | `POST /api/ringkasan/perbarui` | Dashboard, **Petugas** | B5 | J1, isi oleh J2 |
 | 16 | `GET /api/sehat` | Uji asap, deploy | A10 | J1 |
+| 17 | `GET /api/lacak/{kode}/foto` | Web warga (Detail aduan) | B7 | J1 |
 
-Yang dibaca langsung dari Firestore (tanpa API): `lacak/{kode_lacak}` oleh HP warga; `kasus`, `kasus/{id}/jejak`, `aduan`, `bukti`, `ringkasan_pagi` oleh dashboard setelah login; `kasus_publik` oleh siapa pun (Lapis C).
+Yang dibaca langsung dari Firestore (tanpa API): `lacak/{kode_lacak}` oleh HP warga, tanpa foto dan alamat foto (foto sesudah lewat alamat 17); `kasus`, `kasus/{id}/jejak`, `aduan`, `bukti`, `ringkasan_pagi` oleh dashboard setelah login; `kasus_publik` oleh siapa pun (Lapis C).
 
 ## 1. POST /api/token-live
 
@@ -187,7 +188,7 @@ Untuk `selesai`, boleh menyertakan kabar ke pelapor:
 
 Keluaran: `{ "id_kasus": "K-031", "status": "diperiksa", "waktu": "2026-12-20T14:20:00+08:00" }`
 
-Saat status menjadi `selesai`, server mengisi `kabar_selesai` di semua dokumen `lacak` kasus itu. `pesan` diambil dari masukan, atau kalimat bawaan "Aduan sudah selesai ditangani petugas." bila kosong. Bila kasus punya bukti yang sudah disetujui (alamat 14), `cek_bukti` disalin dari `cek` bukti itu untuk kartu "Diperiksa Tabe'" di Detail aduan; bila tidak ada, `cek_bukti` dibiarkan kosong. `cek_bukti` tidak memuat koordinat.
+Saat status menjadi `selesai`, server mengisi `kabar_selesai` di semua dokumen `lacak` kasus itu. `pesan` diambil dari masukan, atau kalimat bawaan "Aduan sudah selesai ditangani petugas." bila kosong. Bila kasus punya bukti yang sudah disetujui (alamat 14), `cek_bukti` disalin dari `cek` bukti itu untuk kartu "Diperiksa Tabe'" di Detail aduan dan `ada_foto_sesudah` menjadi `true`; bila tidak ada, keduanya dibiarkan kosong. `cek_bukti` tidak memuat koordinat. Server tidak menulis alamat foto apa pun ke `lacak` (`foto_sebelum` dan `kabar_selesai.foto_sesudah` tidak diisi); foto sesudah diambil layar lewat alamat 17.
 
 ## 9. POST /api/kasus/{id}/teruskan (Petugas)
 
@@ -304,6 +305,22 @@ Keluaran: `Sehat`. Tidak menyentuh Firestore atau model. Tanpa App Check, supaya
 
 `versi` adalah tujuh huruf pertama hash commit. `lingkungan` bernilai `pengembangan`, `staging`, atau `produksi` (`docs/LINGKUNGAN.md`).
 
+## 17. GET /api/lacak/{kode}/foto
+
+Alamat foto sesudah (foto pekerjaan petugas dari bukti yang sudah disetujui) untuk kotak "Sesudah" di Detail aduan. Tanpa login; App Check wajib dan ada batas laju seperti rute tanpa login lain. Keluaran: `FotoLacak`.
+
+```json
+{ "foto_sesudah": "https://storage.googleapis.com/...", "berlaku_sampai": "2026-12-20T16:15:00+08:00" }
+```
+
+Aturan:
+
+- Hanya foto petugas. Foto warga tidak pernah diberikan lewat alamat ini atau lewat `lacak`, karena kode lacak pendek dan bisa ditebak berurutan (`docs/KEAMANAN.md` bagian "Kode lacak dan tautan bukti"). Foto warga hanya terlihat petugas di dashboard.
+- `foto_sesudah` adalah alamat bertanda tangan yang berlaku 15 menit. Browser tidak menyimpannya; bila gambar gagal dimuat atau `berlaku_sampai` sudah lewat, minta lagi.
+- Layar memanggil alamat ini hanya bila `lacak.kabar_selesai.ada_foto_sesudah` bernilai `true`.
+- Kode lacak yang tidak ada dijawab 404 `tidak_ditemukan`. Kasus yang belum selesai atau tanpa bukti yang disetujui dijawab 200 dengan `{ "foto_sesudah": null, "berlaku_sampai": null }`.
+- Server memeriksa bentuk kode (`TL-` diikuti angka) sebelum membaca Firestore.
+
 ## Penyamaran data pribadi
 
 Berlaku di browser (tiap `isi_aduan`, juga di jalur ketik) dan diulang di server (`POST /api/aduan`, `POST /api/percakapan`). Teks yang disamarkan: `judul`, `detail`, `detail_alamat`, dan `sejak`; juga `pesan` di alamat 8 dan `catatan_pekerjaan` di alamat 13. Teks yang cocok diganti penanda, bukan ditolak, supaya aduan tetap terkirim.
@@ -340,6 +357,7 @@ Ketentuan:
 | 8, 9, 10, 11 | `ubahStatus(id, status, pesan?)`, `teruskan(id, ubahan?)`, `tandaiDiteruskan(id, cara)`, `pisahAduan(id, idAduan)` |
 | 12, 13, 14 | `acuanBukti(kode)`, `kirimBukti(kode, bukti)`, `putuskanBukti(idBukti, keputusan)` |
 | 15 | `perbaruiRingkasan()` |
+| 17 | `fotoLacak(kode)` |
 
 ## Riwayat kontrak
 
@@ -349,3 +367,4 @@ Ketentuan:
 | 17 Des 2026 | Tambah penyamaran data pribadi, isian `kontak_pelapor` dan `disamarkan` (arahan Ikrar) | Disiapkan sebelum sprint |
 | 17 Des 2026 | Pengetatan untuk uji penetrasi: klaim `petugas`, kepala `X-Firebase-AppCheck`, batas badan 2 MB, masa token Live, kode bukti 128 bit, foto lewat alamat bertanda tangan. Bentuk data tidak berubah | Usulan, disepakati bersama kontrak |
 | 18 Des 2026 | Versi awal disepakati (K0). Hanya menambah, tidak ada pemakai yang terputus: isian `sejak` di `KartuAduan`, `AduanBaru`, `Aduan` (PR #9); `catatan_pekerjaan` di `BuktiBaru` dan `Bukti` (PR #10); `kabar_selesai.cek_bukti` di `Lacak` untuk kartu "Diperiksa Tabe'" (PR #9); `lingkungan` di `GET /api/sehat` (`docs/LINGKUNGAN.md`); jawaban alamat 14; batas panjang semua teks dan daftar masukan di `BATAS`; nama tipe untuk tiap masukan dan keluaran (`CariLokasi`, `HasilCariLokasi`, `PermintaanNilaiFoto`, `PermintaanKasusSekitar`, `HasilKasusSekitar`, `UbahStatus`, `StatusManual`, `HasilStatus`, `UbahanTeruskan`, `CaraTeruskan`, `TandaiDiteruskan`, `PisahAduan`, `HasilPisah`, `PutuskanBukti`, `HasilKeputusanBukti`, `CekBukti`, `Sehat`, `Lingkungan`) | Deryl |
+| 18 Des 2026 | Foto tidak lagi lewat `lacak`. Tambah alamat 17 `GET /api/lacak/{kode}/foto` (`FotoLacak`, hanya foto petugas, alamat bertanda tangan 15 menit) dan `kabar_selesai.ada_foto_sesudah` di `Lacak`. `Lacak.foto_sebelum` dan `kabar_selesai.foto_sesudah` ditandai usang: server tidak mengisinya, dan keduanya dihapus (perubahan memutus) setelah `web/` pindah. Alasan: kode lacak bisa ditebak sehingga foto warga di `lacak` bisa dipanen, dan `storage.rules` hanya mengizinkan petugas sehingga alamat foto di dokumen kedaluwarsa atau membuka lubang | Deryl |

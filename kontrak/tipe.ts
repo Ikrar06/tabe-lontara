@@ -240,7 +240,11 @@ export interface Jejak {
 // Lacak (yang dibaca HP warga, tanpa login)
 // ---------------------------------------------------------------------------
 
-/** Dokumen koleksi `lacak`, id dokumen = kode_lacak. Tanpa data pribadi. */
+/**
+ * Dokumen koleksi `lacak`, id dokumen = kode_lacak. Bisa dibaca siapa pun yang tahu
+ * atau menebak kodenya, jadi tanpa data pribadi, tanpa koordinat, dan tanpa foto
+ * atau alamat foto. Foto sesudah diambil lewat GET /api/lacak/{kode}/foto (FotoLacak).
+ */
 export interface Lacak {
   kode_lacak: string;
   status: Status;
@@ -254,6 +258,15 @@ export interface Lacak {
   /** Diisi saat Selesai. */
   kabar_selesai?: {
     pesan: string;
+    /**
+     * true bila kasus punya foto bukti yang sudah disetujui petugas. Layar lalu
+     * meminta alamatnya lewat GET /api/lacak/{kode}/foto.
+     */
+    ada_foto_sesudah?: boolean;
+    /**
+     * @deprecated Tidak diisi server. Alamat foto tidak disimpan di `lacak`;
+     * pakai `ada_foto_sesudah` dan GET /api/lacak/{kode}/foto. Dihapus setelah web/ pindah.
+     */
     foto_sesudah?: string;
     /**
      * Hasil cek bukti yang sudah disetujui petugas, untuk kartu "Diperiksa Tabe'"
@@ -263,7 +276,22 @@ export interface Lacak {
     cek_bukti?: CekBukti;
     waktu: Waktu;
   };
+  /**
+   * @deprecated Tidak diisi server. Foto warga tidak dibagikan lewat kode lacak
+   * (docs/KEAMANAN.md bagian "Kode lacak dan tautan bukti"). Dihapus setelah web/ pindah.
+   */
   foto_sebelum?: string;
+}
+
+/**
+ * Jawaban GET /api/lacak/{kode}/foto. Hanya foto pekerjaan petugas, tidak pernah foto warga.
+ * Alamat bertanda tangan yang berlaku singkat; minta lagi bila sudah lewat `berlaku_sampai`.
+ */
+export interface FotoLacak {
+  /** null bila kasus belum selesai atau tidak punya bukti yang disetujui. */
+  foto_sesudah: string | null;
+  /** Kapan alamat foto berhenti berlaku. null bila foto_sesudah null. */
+  berlaku_sampai: Waktu | null;
 }
 
 /** Yang disimpan di localStorage HP warga, kunci "tabe.aduan_saya". Tanpa data pribadi. */
