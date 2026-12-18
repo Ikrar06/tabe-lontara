@@ -16,7 +16,7 @@ const JUMLAH_TERAKHIR = 3;
 function kartuUntuk(entri: AduanSaya, daftar: ReturnType<typeof pantauDaftar>): HTMLElement {
   const hasil = daftar.hasil(entri.kode_lacak);
   if (!hasil) return kartuLacakMemuat(entri.kode_lacak);
-  if (hasil.jenis === 'ada') return kartuLacak(hasil.lacak, entri);
+  if (hasil.jenis === 'ada') return kartuLacak(hasil.lacak, entri, true);
   return kartuLacakTidakAda(entri.kode_lacak, hasil.jenis === 'tidak_ada' ? 'Aduan ini belum bisa ditampilkan.' : 'Belum bisa memuat. Periksa internet Anda.');
 }
 

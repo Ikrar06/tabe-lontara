@@ -81,7 +81,7 @@ button, input, textarea { font: inherit; color: inherit; }
 .tl-angka--kiri > div:last-child { padding-left: var(--tl-spasi-20); }
 
 /* Beranda */
-.tl-ajak { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--tl-spasi-16); padding: var(--tl-spasi-20); border-radius: var(--tl-radius-besar); background: var(--tl-gradasi-hero); color: var(--tl-teks-di-oranye); box-shadow: var(--tl-bayangan-melayang); }
+.tl-ajak { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--tl-spasi-16); padding: var(--tl-spasi-20) var(--tl-spasi-16); border-radius: var(--tl-radius-besar); background: var(--tl-gradasi-hero); color: var(--tl-teks-di-oranye); box-shadow: var(--tl-bayangan-melayang); }
 .tl-ajak__mik { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: var(--tl-kartu); color: var(--tl-teks-utama); box-shadow: 0 0 0 6px var(--tl-kaca-pembatas); }
 .tl-ajak__panah { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--tl-kaca-isi); box-shadow: inset 0 0 0 1px var(--tl-kaca-garis); }
 .tl-daftar { display: flex; flex-direction: column; gap: var(--tl-spasi-12); }
