@@ -117,7 +117,8 @@ Sesuai ketentuan orisinalitas, berikut semua yang bukan kode tulisan tangan tim 
 | Bahan | Asal | Dipakai untuk |
 | --- | --- | --- |
 | Gemini API, Agent Development Kit, Firebase, Google Cloud, Maps Platform | Google | Lihat tabel arsitektur |
-| `@google/genai`, `firebase`, `vite`, `vite-plugin-pwa`, `react`, `@vis.gl/react-google-maps`, `geofire-common`, `fastapi`, `google-adk`, `firebase-admin` | Sumber terbuka | Pustaka |
+| `@google/genai`, `firebase`, `vite`, `vite-plugin-pwa`, `react`, `@vis.gl/react-google-maps`, `geofire-common`, `fastapi`, `uvicorn`, `pydantic`, `python-dotenv`, `google-adk`, `firebase-admin` | Sumber terbuka | Pustaka |
+| `pytest`, `httpx2` | Sumber terbuka | Uji server di laptop, tidak masuk image produksi |
 | Huruf Inter | Sumber terbuka (OFL) | Tipografi |
 | Antigravity | Google | Lingkungan pengembangan dan agen pengembang. <!-- sebutkan bagian yang dikerjakan agen Antigravity, misalnya kerangka proyek dan sesi Live --> |
 | <!-- Claude Code, bila dipakai --> | Anthropic | Agen pengembang untuk <!-- sebutkan jalurnya -->, atas arahan dan tinjauan tim |
