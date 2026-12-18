@@ -13,9 +13,9 @@ import { ikon } from './ikon';
 const CONTOH = 'misalnya TL nol empat satu delapan';
 
 const PESAN_GALAT: Readonly<Record<GalatDikte, string>> = {
-  izin: 'Mikrofon belum diizinkan. Ketuk ikon gembok di samping alamat situs, pilih Izin, lalu nyalakan Mikrofon. Anda juga bisa mengetik nomornya.',
+  izin: 'Mikrofon belum diizinkan. Ketik nomornya, atau izinkan lewat ikon gembok di alamat situs.',
   sunyi: `Tidak terdengar suara. Tekan mikrofon lalu sebut nomor aduan, ${CONTOH}.`,
-  internet: 'Pengenal suara butuh internet. Ketik nomornya, atau coba lagi saat sinyal ada.',
+  internet: 'Cari dengan suara butuh internet. Ketik nomornya saja.',
   lain: 'Suara belum bisa dikenali di HP ini. Ketik nomornya saja.',
 };
 

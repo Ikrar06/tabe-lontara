@@ -46,7 +46,7 @@ export function tampil(akar: HTMLElement): () => void {
     } else if (jenis === 'belum_ada') {
       tampilKendala(akar, 'tanpaSinyal', 'Percakapan suara belum bisa dipakai', 'Anda tetap bisa melapor dengan mengetik.', [ketik, ulang], ringkasKartu());
     } else {
-      tampilKendala(akar, 'tanpaSinyal', 'Sambungan kurang stabil', 'Yang sudah Anda sampaikan tetap tersimpan. Pilih cara melanjutkan:', [ketik, ulang], ringkasKartu());
+      tampilKendala(akar, 'tanpaSinyal', 'Sambungan kurang stabil', 'Cerita Anda tetap tersimpan. Pilih cara lanjut:', [ketik, ulang], ringkasKartu());
     }
   };
 

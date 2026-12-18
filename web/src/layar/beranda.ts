@@ -62,7 +62,7 @@ export function tampil(akar: HTMLElement): () => void {
   });
 
   if (terakhir.length === 0) {
-    isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', "Aduan yang Anda kirim dari HP ini muncul di sini. Mulai dengan bercerita ke Tabe'."));
+    isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', "Aduan dari HP ini akan muncul di sini."));
   } else {
     isi(wadahDaftar, ...terakhir.map((satu) => kartuLacakMemuat(satu.kode_lacak)));
   }

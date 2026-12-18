@@ -85,7 +85,7 @@ function kartuSerupa(kasus: KasusSekitar, gambarUlang: () => void): HTMLElement 
     'section',
     { class: 'tl-kartu' },
     el('div', { class: 'tl-kartu__kepala-kiri' }, ikon('warga', 20), el('h2', { class: 'tl-teks-isi-sedang-tebal' }, 'Sudah ada laporan serupa di dekat sini')),
-    el('p', { class: 'tl-redup' }, `${kasus.judul}. ${kasus.jumlah_pelapor} warga sudah melapor, sekitar ${Math.round(kasus.jarak_m)} m dari titik Anda.`),
+    el('p', { class: 'tl-redup' }, `${kasus.judul}, ${Math.round(kasus.jarak_m)} m dari Anda. ${kasus.jumlah_pelapor} warga sudah melapor.`),
     ikut ? el('span', { class: 'tl-chip tl-chip--hijau' }, ikon('centang', 16), 'Aduan Anda akan digabung') : el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang tl-tombol--kedua', onclick: pilih }, 'Gabungkan dengan laporan itu'),
   );
 }
@@ -137,7 +137,7 @@ export function tampil(akar: HTMLElement): () => void {
     const kartu = ambilKartu();
     const kurang = kelengkapan(kartu).kurang;
     if (kurang.length > 0) {
-      const pesan = `Masih kurang: ${kurang.map((k) => NAMA_KURANG[k]).join(', ')}. Lanjutkan ceritanya supaya bisa dikirim.`;
+      const pesan = `Masih kurang: ${kurang.map((k) => NAMA_KURANG[k]).join(', ')}. Lengkapi dulu supaya bisa dikirim.`;
       isi(akar, el('main', { class: 'tl-layar' }, kepala(), keadaan('daftar', 'Aduan belum lengkap', pesan, el('a', { class: 'tl-tombol', href: '#/ketik' }, 'Lengkapi dengan mengetik'))));
       return;
     }

@@ -16,7 +16,7 @@ const PRIVASI = [
   'Cerita, foto, dan lokasi aduan dikirim ke petugas Kota Makassar untuk ditangani.',
   'Nomor HP yang Anda berikan hanya dilihat petugas, tidak ikut ke halaman lacak.',
   'Halaman lacak tidak memuat cerita, foto, nama, atau titik lokasi persis.',
-  'NIK, nomor rekening, dan data pribadi sejenis disamarkan otomatis. Percakapan mentah tidak disimpan.',
+  'NIK dan nomor rekening disamarkan otomatis. Percakapan tidak disimpan.',
 ] as const;
 
 type NamaIzin = 'microphone' | 'geolocation' | 'camera';

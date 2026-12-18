@@ -95,7 +95,7 @@ function badan(lacak: Lacak, simpan: () => void): HTMLElement {
           { class: 'tl-kartu' },
           el('div', { class: 'tl-kartu__kepala-kiri' }, maskotLayar('diam', 'tl-maskot--kecil').elemen, el('h2', { class: 'tl-teks-judul-4' }, "Yang dikerjakan Tabe'")),
           el('ol', { class: 'tl-jejak' }, ...lacak.ringkasan_jejak.map((baris) => barisJejak(baris, ''))),
-          el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Kategori dan urgensi ditaksir otomatis, lalu diperiksa petugas.'),
+          el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Dicek ulang petugas.'),
         )
       : null;
   const tahap = el('section', { class: 'tl-kartu' }, el('h2', { class: 'tl-teks-judul-4' }, 'Tahap aduan'), buatProgres(lacak.status, lacak.waktu_status, true));
@@ -108,7 +108,7 @@ function tampilTanpaData(akar: HTMLElement, hasil: Exclude<HasilLacak, { jenis: 
     ? keadaan('jam', 'Memuat aduan', `Mengambil kabar terbaru untuk ${kode}.`)
     : hasil.jenis === 'tidak_ada'
       ? keadaan('cari', 'Nomor aduan tidak ditemukan', `Periksa lagi nomor ${kode}. Bentuknya TL- diikuti angka.`, el('a', { class: 'tl-tombol', href: '#/aduan' }, 'Kembali ke Aduan saya'))
-      : keadaan('tanpaSinyal', 'Belum bisa memuat', 'Periksa internet Anda. Halaman ini memperbarui sendiri saat tersambung.', el('a', { class: 'tl-tombol', href: '#/aduan' }, 'Kembali ke Aduan saya'));
+      : keadaan('tanpaSinyal', 'Belum bisa memuat', 'Periksa internet. Halaman ini memuat ulang sendiri.', el('a', { class: 'tl-tombol', href: '#/aduan' }, 'Kembali ke Aduan saya'));
   isi(akar, el('main', { class: 'tl-layar tl-layar--tengah' }, isiTengah));
 }
 

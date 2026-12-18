@@ -71,7 +71,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
     { class: 'tl-kartu' },
     el('div', { class: 'tl-kartu__kepala' }, el('div', { class: 'tl-kartu__kepala-kiri' }, maskotLayar('diam', 'tl-maskot--kecil').elemen, el('h2', { class: 'tl-teks-isi-sedang-tebal' }, "Yang sudah dikerjakan Tabe'")), lama),
     daftar,
-    el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Kategori dan urgensi ditaksir otomatis, lalu diperiksa petugas.'),
+    el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Dicek ulang petugas.'),
   );
 
   isi(
@@ -80,7 +80,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       'main',
       { class: 'tl-layar tl-layar--darurat' },
       hero,
-      el('div', { class: 'tl-isi' }, jejak, adaDiAduanSaya(kode) ? el('p', { class: 'tl-redup tl-teks-label-reguler' }, 'Simpan nomor ini. Nomor aduan juga tersimpan di menu Aduan pada HP ini.') : el('p', { class: 'tl-catatan' }, 'Catat nomor ini sekarang. Nomor aduan tidak bisa disimpan di HP ini.')),
+      el('div', { class: 'tl-isi' }, jejak, adaDiAduanSaya(kode) ? el('p', { class: 'tl-redup tl-teks-label-reguler' }, 'Nomor ini juga tersimpan di menu Aduan.') : el('p', { class: 'tl-catatan' }, 'Catat nomor ini sekarang. Nomor aduan tidak bisa disimpan di HP ini.')),
       el('div', { class: 'tl-kaki tl-isi' }, el('a', { class: 'tl-tombol', href: `#/aduan/${kode}` }, 'Lihat status aduan'), el('a', { class: 'tl-tombol-ikon tl-kaki__ikon', href: '#/', 'aria-label': 'Ke Beranda' }, ikon('rumah', 20))),
     ),
   );

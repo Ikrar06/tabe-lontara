@@ -39,7 +39,7 @@ function kartuBaca(kartu: KartuAduan, taksiran: Taksiran, ubahKategori: () => vo
     taksiran.keadaan === 'memuat'
       ? [el('div', { class: 'tl-kerangka tl-kerangka--baris', role: 'status', 'aria-label': "Tabe' sedang membaca foto" }), el('div', { class: 'tl-kerangka tl-kerangka--baris tl-kerangka--pendek' })]
       : taksiran.keadaan === 'gagal'
-        ? [el('p', { class: 'tl-redup' }, "Tabe' belum bisa membaca foto ini. Tidak apa-apa, aduan tetap bisa dikirim. Petugas akan melihat fotonya langsung.")]
+        ? [el('p', { class: 'tl-redup' }, "Foto belum terbaca. Aduan tetap bisa dikirim.")]
         : [batangKerusakan(taksiran.nilai.tingkat_kerusakan), el('p', { class: 'tl-redup' }, taksiran.nilai.alasan)];
   return el(
     'section',
@@ -71,7 +71,7 @@ function kartuSerupa(kasus: KasusSekitar): HTMLElement {
     'section',
     { class: 'tl-kartu tl-hasil-foto__serupa', 'aria-label': 'Sudah dilaporkan warga lain' },
     el('div', { class: 'tl-hasil-foto__jumlah' }, el('span', { class: 'tl-teks-angka-besar' }, kasus.jumlah_pelapor), el('span', {}, 'warga')),
-    el('div', {}, el('div', { class: 'tl-teks-isi-tebal' }, 'Sudah dilaporkan warga lain'), el('p', { class: 'tl-hero__redup' }, `Sekitar ${Math.round(kasus.jarak_m)} m dari titik Anda. Di langkah berikutnya Anda bisa menggabungkan aduan supaya lebih cepat ditangani.`)),
+    el('div', {}, el('div', { class: 'tl-teks-isi-tebal' }, 'Sudah dilaporkan warga lain'), el('p', { class: 'tl-hero__redup' }, `${Math.round(kasus.jarak_m)} m dari Anda. Bisa digabung di langkah berikutnya.`)),
   );
 }
 

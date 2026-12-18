@@ -73,7 +73,7 @@ export function tampil(akar: HTMLElement): () => void {
     const hasil = await lokasiHp();
     if (!aktif) return;
     if (hasil.jenis === 'ada') pakaiLokasi(hasil.lokasi, 'gps');
-    else tabeBilang(hasil.jenis === 'ditolak' ? 'Lokasi HP tidak diizinkan. Tidak apa-apa, sebutkan saja nama jalan atau patokannya.' : 'Lokasi HP belum terbaca. Sebutkan saja nama jalan atau patokannya.');
+    else tabeBilang(hasil.jenis === 'ditolak' ? 'Lokasi HP tidak diizinkan. Sebutkan saja nama jalan atau patokannya.' : 'Lokasi HP belum terbaca. Sebutkan saja nama jalan atau patokannya.');
   };
 
   const tawarkanLokasi = (calon: readonly HasilLokasi[]): void => {
@@ -120,7 +120,7 @@ export function tampil(akar: HTMLElement): () => void {
       try {
         await jalankan(jawab.panggilan.slice(0, 6));
       } catch {
-        if (aktif) tabeBilang('Saya belum berhasil mencari lokasinya. Sebutkan lagi nama jalannya, atau pakai lokasi HP.');
+        if (aktif) tabeBilang('Lokasinya belum ketemu. Sebutkan nama jalannya lagi, atau pakai lokasi HP.');
       }
     } catch (sebab) {
       tunggu.remove();

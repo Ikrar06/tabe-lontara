@@ -81,7 +81,7 @@ export function tampil(akar: HTMLElement): () => void {
       { class: 'tl-keadaan' },
       maskotLayar('diam', 'tl-maskot--sedang').elemen,
       el('div', { class: 'tl-keadaan__judul' }, 'Belum ada aduan dari HP ini'),
-      el('div', { class: 'tl-keadaan__isi' }, 'Aduan yang Anda kirim akan muncul di sini, lengkap dengan kabar terbarunya.'),
+      el('div', { class: 'tl-keadaan__isi' }, 'Aduan yang Anda kirim akan muncul di sini.'),
       el('a', { class: 'tl-tombol tl-tombol--sedang', href: '#/lapor' }, ikon('mikrofon', 20), 'Laporkan masalah'),
     ),
     el(

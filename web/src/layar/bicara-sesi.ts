@@ -167,7 +167,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     sesi.pada('kartuBerubah', (baru) => terapkanIsianModel({ ...baru }, true)),
     sesi.pada('gambarDiambil', (dataUrl) => void kompresDataUrl(dataUrl).then(simpanFoto)),
     sesi.pada('diam', () => {
-      ucapanTabe.textContent = 'Saya masih di sini. Silakan lanjutkan, atau tekan Selesai bila sudah cukup.';
+      ucapanTabe.textContent = 'Saya masih di sini. Lanjutkan, atau tekan Selesai.';
     }),
     sesi.pada('galat', (sebab) => galat('Ada kendala', typeof sebab.pesan === 'string' ? sebab.pesan.slice(0, 200) : 'Coba lagi sebentar.')),
     pantauKartu((terkini, berubah) => {
