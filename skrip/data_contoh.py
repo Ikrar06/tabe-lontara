@@ -336,8 +336,11 @@ def pastikan_produksi(project: str) -> None:
         sys.exit("Dibatalkan. Tidak ada yang diubah.")
 
 
-def buka_firestore(project: str):
-    """Klien Firestore dengan Application Default Credentials. Kunci tidak pernah ditulis di kode."""
+def buka_aplikasi(project: str):
+    """Aplikasi Firebase Admin dengan Application Default Credentials. Kunci tidak pernah ditulis di kode.
+
+    Menolak bila berkas kunci di GOOGLE_APPLICATION_CREDENTIALS milik project lain.
+    """
     berkas_kunci = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS", "").strip()
     if berkas_kunci:
         try:
@@ -348,8 +351,14 @@ def buka_firestore(project: str):
             sys.exit(f"Kunci akun layanan milik project lain ({pemilik}), bukan {project}. Dibatalkan.")
     try:
         import firebase_admin
-        from firebase_admin import credentials, firestore
+        from firebase_admin import credentials
     except ImportError:
         sys.exit("Pustaka firebase-admin belum terpasang: python -m pip install -r skrip/requirements.txt")
-    aplikasi = firebase_admin.initialize_app(credentials.ApplicationDefault(), {"projectId": project}, name=f"data-contoh-{project}")
-    return firestore.client(aplikasi)
+    return firebase_admin.initialize_app(credentials.ApplicationDefault(), {"projectId": project}, name=f"tabe-skrip-{project}")
+
+
+def buka_firestore(project: str):
+    """Klien Firestore untuk project tujuan (lihat buka_aplikasi)."""
+    from firebase_admin import firestore
+
+    return firestore.client(buka_aplikasi(project))
