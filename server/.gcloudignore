@@ -1,0 +1,29 @@
+# Yang tidak diunggah gcloud saat skrip/deploy.sh menjalankan `gcloud run deploy --source server`.
+# Tanpa berkas ini gcloud hanya membuang .git dan .gitignore, sehingga server/.env dan .venv
+# ikut terunggah ke Cloud Storage. Bagian "Rahasia" harus sama dengan di .dockerignore.
+# Dockerfile dan .dockerignore sengaja tetap diunggah karena dipakai Cloud Build.
+.gcloudignore
+.git
+.gitignore
+
+# Rahasia
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+*firebase-adminsdk*.json
+credentials*.json
+
+# Lingkungan Python dan cache
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Uji dan pustaka uji
+uji/
+conftest.py
+requirements-dev.txt
