@@ -23,9 +23,9 @@ export function buatTombolBacakan(ambilNaskah: () => string[], bentuk: 'pil' | '
     if (bentuk === 'ikon') {
       tombol.setAttribute('aria-label', sedang ? 'Berhenti membacakan' : 'Bacakan aduan');
       tombol.setAttribute('aria-pressed', String(sedang));
-      isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20));
+      isi(tombol, ikon(sedang ? 'tutup' : 'pengeras', 20));
     } else {
-      isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20), el('span', { class: 'tl-tombol__label' }, label));
+      isi(tombol, ikon(sedang ? 'tutup' : 'pengeras', 20), el('span', { class: 'tl-tombol__label' }, label));
     }
   });
   tombol.addEventListener('click', () => (membaca ? pembaca.henti() : pembaca.mulai(ambilNaskah())));

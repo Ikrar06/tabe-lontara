@@ -1,3 +1,4 @@
+import maskot from '../maskot/maskot.svg';
 import type { HasilLokasi, PanggilanFungsi, PesanPercakapan } from '@kontrak/tipe';
 import { cariLokasi, nilaiFoto, percakapan, pesanGalat } from '../api';
 import { el, isi } from '../alat/elemen';
@@ -39,9 +40,11 @@ export function tampil(akar: HTMLElement): () => void {
   };
   const gelembung = (peran: 'tabe' | 'warga', teks: string, kelas = ''): HTMLElement => {
     const elemen = el('div', { class: `tl-gelembung tl-gelembung--${peran} ${kelas}`.trim() }, teks);
-    obrolan.append(elemen);
+    // Acuan w04: maskot kecil di kiri setiap gelembung Tabe'. Yang dikembalikan baris utuh, supaya remove() ikut menghapus maskotnya.
+    const baris = peran === 'tabe' ? el('div', { class: 'tl-obrolan__tabe' }, el('img', { class: 'tl-maskot--kecil', src: maskot, alt: '' }), elemen) : elemen;
+    obrolan.append(baris);
     gulir();
-    return elemen;
+    return baris;
   };
   // Setelan "Bacakan jawaban Tabe'": jawaban dibacakan dengan suara, teksnya tetap tampil di layar.
   const pembaca = BISA_MEMBACA && ambilSetelan().bacakan_jawaban ? buatPembaca(() => undefined) : undefined;

@@ -36,7 +36,7 @@ export function tampil(akar: HTMLElement): void {
       'div',
       { class: 'tl-hero__baris' },
       el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup', onclick: tutup }, ikon('tutup', 20)),
-      el('span', { class: 'tl-chip tl-chip--darurat' }, ikon('peringatan', 16), 'Darurat'),
+      el('span', { class: 'tl-chip tl-chip--putih tl-chip--darurat' }, ikon('peringatan', 16), 'Darurat'),
     ),
     el('div', {}, el('h1', { class: 'tl-teks-judul-1' }, 'Ini terdengar darurat'), el('p', { class: 'tl-hero__redup' }, `${sebut}Jangan menunggu antrean aduan, telepon sekarang.`)),
     el('a', { class: 'tl-telepon', href: 'tel:112', 'aria-label': 'Telepon 112 sekarang' }, el('span', { class: 'tl-telepon__ikon' }, ikon('telepon', 28)), el('span', { class: 'tl-teks-angka-besar' }, '112'), ikon('kanan', 24)),
@@ -46,7 +46,7 @@ export function tampil(akar: HTMLElement): void {
     'section',
     { class: 'tl-kartu' },
     el('h2', { class: 'tl-teks-isi-sedang-tebal' }, '112 melayani keadaan ini'),
-    el('div', { class: 'tl-pilihan' }, ...LAYANAN.map(([nama, cocok]) => el('span', { class: kategori && kategori.toLowerCase().includes(cocok.toLowerCase()) ? 'tl-chip tl-chip--merah' : 'tl-chip tl-chip--abu' }, nama))),
+    el('div', { class: 'tl-pilihan tl-pilihan--kisi' }, ...LAYANAN.map(([nama, cocok]) => el('span', { class: kategori && kategori.toLowerCase().includes(cocok.toLowerCase()) ? 'tl-chip tl-chip--merah' : 'tl-chip tl-chip--abu' }, nama))),
   );
   const langkah = el(
     'section',

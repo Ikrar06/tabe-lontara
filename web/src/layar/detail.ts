@@ -18,6 +18,13 @@ import { adaDiAduanSaya, simpanAduanSaya } from '../simpan/aduan-saya';
  * tanpa cerita, nama, nomor HP, atau koordinat. Saat Selesai, kabar dan foto sesudah muncul sendiri.
  */
 
+/** Acuan w13: bilangan besar diikuti satuan kecil, misalnya "2" lalu "hari 5 jam". Teks tanpa bilangan di depan tampil utuh. */
+function angkaBesar(teks: string): HTMLElement {
+  const cocok = /^(\d+)\s+(.+)$/.exec(teks);
+  if (!cocok?.[1] || !cocok[2]) return el('div', { class: 'tl-teks-judul-2' }, teks);
+  return el('div', { class: 'tl-angka__nilai' }, el('span', { class: 'tl-teks-angka-besar' }, cocok[1]), el('span', { class: 'tl-teks-judul-4' }, cocok[2]));
+}
+
 function kepala(judul: string, kanan?: HTMLElement): HTMLElement {
   return el('div', { class: 'tl-kepala' }, el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/aduan', 'aria-label': 'Kembali ke Aduan saya' }, ikon('kiri', 20)), el('div', { class: 'tl-kepala__judul' }, judul), el('div', { class: 'tl-kepala__kanan' }, kanan ?? null));
 }
@@ -32,8 +39,12 @@ function gambarBukti(alamat: string | undefined, tanda: string, kelasTanda: stri
   return el(
     'figure',
     { class: 'tl-bukti__butir' },
-    aman ? el('img', { src: aman, alt: keterangan, loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div', { class: 'tl-bukti__kosong' }, ikon('gambar', 24)),
-    el('span', { class: `tl-bukti__tanda ${kelasTanda}`.trim() }, tanda),
+    el(
+      'div',
+      { class: 'tl-bukti__bingkai' },
+      aman ? el('img', { src: aman, alt: keterangan, loading: 'lazy', referrerpolicy: 'no-referrer' }) : el('div', { class: 'tl-bukti__kosong' }, ikon('gambar', 24)),
+      el('span', { class: `tl-bukti__tanda ${kelasTanda}`.trim() }, tanda),
+    ),
     el('figcaption', {}, keterangan),
   );
 }
@@ -61,16 +72,16 @@ function hero(lacak: Lacak, bacakan?: HTMLElement): HTMLElement {
     kepala('Detail aduan', bacakan),
     el('div', {}, selesai ? el('span', { class: 'tl-chip tl-chip--putih' }, ikon('centangBulat', 16), 'Selesai ditangani') : el('span', { class: 'tl-chip tl-chip--kaca' }, el('span', { class: 'tl-chip__titik' }), LABEL_STATUS[lacak.status])),
     el('h1', { class: 'tl-teks-judul-1' }, lacak.judul || lacak.kategori),
-    el('div', { class: 'tl-pilihan' }, el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('daftar', 16), lacak.kode_lacak), el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('label', 16), lacak.kategori), lacak.nama_jalan ? el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('pin', 16), lacak.nama_jalan) : null),
+    el('div', { class: 'tl-pilihan' }, el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('daftar', 16), lacak.kode_lacak), el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('label', 16), lacak.kategori)),
     el(
       'div',
       { class: 'tl-kartu tl-kartu--kaca' },
       el(
         'div',
         { class: 'tl-angka tl-angka--kiri' },
-        el('div', {}, el('div', { class: 'tl-teks-judul-2' }, diterima ? lamaAntara(diterima, akhir) : 'Baru saja'), el('div', { class: 'tl-hero__redup' }, selesai ? 'Lama penanganan' : 'Sejak dikirim')),
+        el('div', {}, angkaBesar(diterima ? lamaAntara(diterima, akhir) : 'Baru saja'), el('div', { class: 'tl-hero__redup' }, selesai ? 'Lama penanganan' : 'Sejak dikirim')),
         el('div', { class: 'tl-angka__garis' }),
-        el('div', {}, el('div', { class: 'tl-teks-judul-2' }, `${lacak.jumlah_pelapor} warga`), el('div', { class: 'tl-hero__redup' }, selesai ? 'Dikabari otomatis' : 'Melaporkan hal ini')),
+        el('div', {}, angkaBesar(`${lacak.jumlah_pelapor} warga`), el('div', { class: 'tl-hero__redup' }, selesai ? 'Dikabari otomatis' : 'Melaporkan hal ini')),
       ),
     ),
   );
