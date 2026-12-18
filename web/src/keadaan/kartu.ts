@@ -115,6 +115,11 @@ export function terapkanIsianModel(masuk: Record<string, unknown>, denganLokasi 
   terapkanIsian(Object.fromEntries(Object.entries(masuk).filter(([nama]) => kunci.includes(nama))));
 }
 
+/** Setelah aduan tersusun: lewat Hasil foto (w05) bila ada foto, selain itu langsung Periksa. */
+export function alamatSetelahSusun(k: KartuAduan = kartu): '/hasil-foto' | '/periksa' {
+  return k.foto.length > 0 ? '/hasil-foto' : '/periksa';
+}
+
 export function kanalSekarang(): Kanal {
   return kanal;
 }

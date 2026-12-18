@@ -20,7 +20,11 @@ export function kartuLacakTidakAda(kode: string, pesan: string): HTMLElement {
   return el('div', { class: 'tl-kartu tl-lacak' }, el('div', { class: 'tl-lacak__kode' }, kode), el('div', { class: 'tl-lacak__redup' }, pesan));
 }
 
-export function kartuLacak(lacak: Lacak, entri?: AduanSaya): HTMLElement {
+/**
+ * `ringkas` untuk Beranda (w01): chip kanan memuat jumlah warga lain, tanpa baris bawah,
+ * karena tahap sudah tampil di garis progres. Bentuk lengkap untuk Aduan saya (w08).
+ */
+export function kartuLacak(lacak: Lacak, entri?: AduanSaya, ringkas = false): HTMLElement {
   const foto = alamatFotoAman(lacak.foto_sebelum);
   const gambar = foto
     ? el('img', { class: 'tl-lacak__foto', src: foto, alt: 'Foto aduan', loading: 'lazy', referrerpolicy: 'no-referrer' })
@@ -32,15 +36,17 @@ export function kartuLacak(lacak: Lacak, entri?: AduanSaya): HTMLElement {
       'div',
       { class: 'tl-lacak__atas' },
       gambar,
-      el('div', { class: 'tl-lacak__isi' }, el('div', { class: 'tl-lacak__baris' }, el('span', { class: 'tl-lacak__kode' }, lacak.kode_lacak), chipStatus(lacak.status)), el('div', { class: 'tl-lacak__judul' }, lacak.judul || lacak.kategori)),
+      el('div', { class: 'tl-lacak__isi' }, el('div', { class: 'tl-lacak__baris' }, el('span', { class: 'tl-lacak__kode' }, lacak.kode_lacak), ringkas ? chipPelapor(lacak.jumlah_pelapor) : chipStatus(lacak.status)), el('div', { class: 'tl-lacak__judul' }, lacak.judul || lacak.kategori)),
     ),
     buatProgres(lacak.status),
-    el(
-      'div',
-      { class: 'tl-lacak__bawah' },
-      el('span', { class: 'tl-lacak__redup' }, ikon('jam', 16), entri ? jarakWaktu(entri.waktu) : lacak.nama_jalan),
-      chipPelapor(lacak.jumlah_pelapor),
-      el('span', { class: 'tl-lacak__lihat' }, 'Lihat', ikon('kanan', 16)),
-    ),
+    ringkas
+      ? null
+      : el(
+          'div',
+          { class: 'tl-lacak__bawah' },
+          el('span', { class: 'tl-lacak__redup' }, ikon('jam', 16), entri ? jarakWaktu(entri.waktu) : lacak.nama_jalan),
+          chipPelapor(lacak.jumlah_pelapor),
+          el('span', { class: 'tl-lacak__lihat' }, 'Lihat', ikon('kanan', 16)),
+        ),
   );
 }

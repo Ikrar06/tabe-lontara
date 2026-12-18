@@ -6,9 +6,10 @@ import { menitDetik } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import type { NamaIkon } from '../komponen/ikon';
 import { buatKartuSusun } from '../komponen/kartu-aduan';
+import { bukaKameraDitolak } from '../komponen/lapis-kamera-ditolak';
 import { pitaGalat } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
-import { ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
+import { alamatSetelahSusun, ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
 import { samarkan } from '../keadaan/samarkan';
 import { gantiAlamat, pindah } from '../router';
 
@@ -28,8 +29,14 @@ function aksi(gambar: NamaIkon, label: string, utama = false): HTMLButtonElement
   return el('button', { type: 'button', class: utama ? 'tl-aksi tl-aksi--utama' : 'tl-aksi' }, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
 }
 
+function gantiAksi(tombol: HTMLButtonElement, gambar: NamaIkon, label: string): void {
+  isi(tombol, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
+}
+
 export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: PenanganSesi): () => void {
-  const mulaiPada = Date.now();
+  const utama = el('main', { class: 'tl-bicara', 'data-keadaan': 'menyambung' });
+  /** Pewaktu baru berjalan setelah tersambung (acuan w15: layar menyambung tanpa pewaktu). */
+  let mulaiPada = 0;
   const maskot = maskotLayar('berpikir', 'tl-maskot--bicara');
   const pil = el('span', { class: 'tl-waktu-pil', role: 'timer', 'aria-label': 'Lama percakapan' }, '0:00');
   const status = el('span', { class: 'tl-chip tl-chip--kaca', role: 'status' }, ikon('suara', 16), el('span', {}, KETERANGAN.menyambung));
@@ -43,6 +50,9 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   const tombolKamera = aksi('kamera', 'Kamera');
   const tombolSelesai = aksi('centang', 'Selesai', true);
   const tombolKetik = aksi('papanKetik', 'Ketik');
+  // Acuan w03: selama kamera menyala, Ketik diganti Potret manual.
+  const tombolPotret = aksi('bidik', 'Potret manual');
+  tombolPotret.hidden = true;
   let ucapanWarga: string[] = [];
   let kameraNyala = false;
   let aktif = true;
@@ -68,9 +78,21 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     }
   };
 
+  const aturKamera = (nyala: boolean): void => {
+    kameraNyala = nyala;
+    video.hidden = !nyala;
+    utama.toggleAttribute('data-kamera', nyala);
+    tombolKetik.hidden = nyala;
+    tombolPotret.hidden = !nyala;
+    gantiAksi(tombolKamera, 'kamera', nyala ? 'Kamera mati' : 'Kamera');
+    tombolKamera.setAttribute('aria-pressed', String(nyala));
+  };
+
+  let tutupLapis: (() => void) | undefined;
   const tekanKamera = async (): Promise<void> => {
     if (kameraNyala) {
-      await simpanFoto(kompresBingkai(video));
+      sesi.matikanKamera();
+      aturKamera(false);
       return;
     }
     tombolKamera.disabled = true;
@@ -80,14 +102,10 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
         sesi.matikanKamera();
         return;
       }
-      kameraNyala = true;
-      video.hidden = false;
-      tombolKamera.lastChild?.remove();
-      tombolKamera.append('Potret');
-      tombolKamera.setAttribute('aria-pressed', 'true');
+      aturKamera(true);
     } catch {
-      // Acuan w21: kamera ditolak, foto tetap bisa dari galeri, atau lanjut tanpa foto.
-      if (aktif) isi(wadahGalat, pitaGalat('Kamera belum diizinkan', 'Pilih foto dari galeri, atau lanjut tanpa foto.', { label: 'Pilih foto', jalankan: () => pilihGaleri.click() }));
+      // Acuan w21: lapisan menggantikan jendela kamera; percakapan suara tetap berjalan.
+      if (aktif) tutupLapis = bukaKameraDitolak(utama, { galeri: () => pilihGaleri.click(), cobaLagi: () => void tekanKamera(), fokusKembali: tombolKamera });
     } finally {
       tombolKamera.disabled = false;
     }
@@ -101,6 +119,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   };
 
   tombolKamera.addEventListener('click', () => void tekanKamera());
+  tombolPotret.addEventListener('click', () => void simpanFoto(kompresBingkai(video)));
   pilihGaleri.addEventListener('change', () => {
     const berkas = pilihGaleri.files?.[0];
     pilihGaleri.value = '';
@@ -121,13 +140,15 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       ),
     );
   }, SAMBUNG_LAMBAT_MS);
-  tombolSelesai.addEventListener('click', () => keluar('/periksa', false));
+  tombolSelesai.addEventListener('click', () => keluar(alamatSetelahSusun(), false));
   tombolKetik.addEventListener('click', () => keluar('/ketik', false));
 
   const lepas = [
     sesi.pada('keadaan', (keadaan) => {
       status.lastChild?.remove();
       status.append(el('span', {}, KETERANGAN[keadaan]));
+      utama.dataset.keadaan = keadaan;
+      if (keadaan !== 'menyambung' && mulaiPada === 0) mulaiPada = Date.now();
       maskot.setelKeadaan(keadaan === 'bicara' ? 'bicara' : keadaan === 'mendengar' ? 'mendengar' : 'berpikir');
       if (keadaan !== 'menyambung') {
         clearTimeout(lambat);
@@ -148,7 +169,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     sesi.pada('kartuBerubah', (baru) => terapkanIsianModel({ ...baru }, true)),
     sesi.pada('gambarDiambil', (dataUrl) => void kompresDataUrl(dataUrl).then(simpanFoto)),
     sesi.pada('diam', () => {
-      ucapanTabe.textContent = 'Saya masih di sini. Silakan lanjutkan, atau tekan Selesai bila sudah cukup.';
+      ucapanTabe.textContent = 'Saya masih di sini. Lanjutkan, atau tekan Selesai.';
     }),
     sesi.pada('galat', (sebab) => galat('Ada kendala', typeof sebab.pesan === 'string' ? sebab.pesan.slice(0, 200) : 'Coba lagi sebentar.')),
     pantauKartu((terkini, berubah) => {
@@ -160,28 +181,26 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     }),
   ];
   const detak = setInterval(() => {
-    pil.textContent = menitDetik(Math.floor((Date.now() - mulaiPada) / 1000));
+    if (mulaiPada > 0) pil.textContent = menitDetik(Math.floor((Date.now() - mulaiPada) / 1000));
   }, 1000);
 
   isi(
-    akar,
-    el(
-      'main',
-      { class: 'tl-bicara' },
-      el('div', { class: 'tl-kepala' }, el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup dan batalkan aduan', onclick: () => keluar('/', true) }, ikon('tutup', 20)), pil, el('div', { class: 'tl-kepala__kanan' })),
-      video,
-      el('div', { class: 'tl-bicara__tengah' }, maskot.elemen, status),
-      wadahWarga,
-      ucapanTabe,
-      wadahGalat,
-      kartu.elemen,
-      el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolSelesai, tombolKetik),
-      pilihGaleri,
-    ),
+    utama,
+    el('div', { class: 'tl-kepala' }, el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup dan batalkan aduan', onclick: () => keluar('/', true) }, ikon('tutup', 20)), pil, el('div', { class: 'tl-kepala__kanan' })),
+    video,
+    el('div', { class: 'tl-bicara__tengah' }, maskot.elemen, status),
+    wadahWarga,
+    ucapanTabe,
+    wadahGalat,
+    kartu.elemen,
+    el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolSelesai, tombolKetik, tombolPotret),
+    pilihGaleri,
   );
+  isi(akar, utama);
 
   return () => {
     aktif = false;
+    tutupLapis?.();
     maskot.hancurkan();
     clearInterval(detak);
     clearTimeout(lambat);

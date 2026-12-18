@@ -4,6 +4,7 @@ import { ikon } from '../komponen/ikon';
 import { kartuLacak, kartuLacakMemuat, kartuLacakTidakAda } from '../komponen/kartu-lacak';
 import { keadaan } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
+import { buatTombolCariSuara } from '../komponen/tombol-cari-suara';
 import { pindah } from '../router';
 import { daftarAduanSaya, rapikanKode } from '../simpan/aduan-saya';
 import { pantauDaftar, sedangDiproses } from './pantau-daftar';
@@ -80,7 +81,7 @@ export function tampil(akar: HTMLElement): () => void {
       { class: 'tl-keadaan' },
       maskotLayar('diam', 'tl-maskot--sedang').elemen,
       el('div', { class: 'tl-keadaan__judul' }, 'Belum ada aduan dari HP ini'),
-      el('div', { class: 'tl-keadaan__isi' }, 'Aduan yang Anda kirim akan muncul di sini, lengkap dengan kabar terbarunya.'),
+      el('div', { class: 'tl-keadaan__isi' }, 'Aduan yang Anda kirim akan muncul di sini.'),
       el('a', { class: 'tl-tombol tl-tombol--sedang', href: '#/lapor' }, ikon('mikrofon', 20), 'Laporkan masalah'),
     ),
     el(
@@ -102,16 +103,20 @@ export function tampil(akar: HTMLElement): () => void {
     pindah(`/aduan/${kode}`);
   };
 
+  const cariSuara = buatTombolCariSuara({ isian: isianCari, pesan: pesanCari, padaKode: (kode) => pindah(`/aduan/${kode}`) });
   const daftar = pantauDaftar(entri, gambar);
   const hero = el(
     'header',
     { class: 'tl-hero' },
     el('h1', { class: 'tl-teks-judul-1' }, 'Aduan saya'),
     wadahSaring,
-    el('form', { class: 'tl-cari', role: 'search', onsubmit: cari }, ikon('cari', 20), isianCari, el('button', { type: 'submit', class: 'tl-tombol-ikon', 'aria-label': 'Cari nomor aduan' }, ikon('kanan', 20))),
+    el('form', { class: 'tl-cari', role: 'search', onsubmit: cari }, ikon('cari', 20), isianCari, cariSuara.tombol),
     pesanCari,
   );
   gambar();
   isi(akar, hero, el('main', { class: 'tl-isi' }, wadahDaftar));
-  return () => daftar.henti();
+  return () => {
+    cariSuara.henti();
+    daftar.henti();
+  };
 }

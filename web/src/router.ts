@@ -26,10 +26,12 @@ const RUTE: readonly Rute[] = [
   { pola: /^\/lapor$/, muat: () => import('./layar/bicara') },
   { pola: /^\/ketik$/, muat: () => import('./layar/ketik') },
   { pola: /^\/periksa$/, muat: () => import('./layar/periksa') },
+  { pola: /^\/hasil-foto$/, muat: () => import('./layar/hasil-foto') },
   { pola: /^\/terkirim\/(TL-\d{4,6})$/, muat: () => import('./layar/terkirim') },
   { pola: /^\/aduan$/, muat: () => import('./layar/aduan-saya'), dok: 'aduan' },
   { pola: /^\/aduan\/(TL-\d{4,6})$/, muat: () => import('./layar/detail'), dok: 'aduan' },
   { pola: /^\/darurat$/, muat: () => import('./layar/darurat') },
+  { pola: /^\/setelan$/, muat: () => import('./layar/setelan') },
 ];
 
 const POLA_BUKTI = /^\/bukti\/([A-Za-z0-9_-]{6,64})\/?$/;

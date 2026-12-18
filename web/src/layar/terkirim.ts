@@ -10,6 +10,13 @@ import { adaDiAduanSaya } from '../simpan/aduan-saya';
 
 /** Terkirim (acuan docs/layar/w07-terkirim.png). Jejak muncul baris demi baris saat agen bekerja. */
 
+/** "TL-0418" tampil sebagai "TL-" putih dan "0418" peach seperti acuan w07. */
+function bagiKode(kode: string): Array<string | HTMLElement> {
+  const pisah = kode.indexOf('-');
+  if (pisah < 0) return [kode];
+  return [kode.slice(0, pisah + 1), el('span', { class: 'tl-kode__nomor' }, kode.slice(pisah + 1))];
+}
+
 export function tampil(akar: HTMLElement, kode: string): () => void {
   const tibaIso = isoWita();
   const chipWaktu = el('span', { class: 'tl-chip tl-chip--kaca' }, ikon('centangBulat', 16), `Terkirim ${jamMenit(tibaIso)}`);
@@ -55,7 +62,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       'div',
       { class: 'tl-kartu tl-kartu--kaca' },
       el('div', { class: 'tl-hero__redup tl-teks-label' }, 'Nomor aduan'),
-      el('div', { class: 'tl-kode' }, el('span', { class: 'tl-teks-angka-besar tl-kode__angka' }, kode), tombolSalin),
+      el('div', { class: 'tl-kode' }, el('span', { class: 'tl-teks-angka-besar tl-kode__angka' }, ...bagiKode(kode)), tombolSalin),
     ),
   );
 
@@ -64,7 +71,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
     { class: 'tl-kartu' },
     el('div', { class: 'tl-kartu__kepala' }, el('div', { class: 'tl-kartu__kepala-kiri' }, maskotLayar('diam', 'tl-maskot--kecil').elemen, el('h2', { class: 'tl-teks-isi-sedang-tebal' }, "Yang sudah dikerjakan Tabe'")), lama),
     daftar,
-    el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Kategori dan urgensi ditaksir otomatis, lalu diperiksa petugas.'),
+    el('div', { class: 'tl-redup tl-teks-label-reguler' }, labelPerkiraan(), ' Dicek ulang petugas.'),
   );
 
   isi(
@@ -73,7 +80,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       'main',
       { class: 'tl-layar tl-layar--darurat' },
       hero,
-      el('div', { class: 'tl-isi' }, jejak, adaDiAduanSaya(kode) ? el('p', { class: 'tl-redup tl-teks-label-reguler' }, 'Simpan nomor ini. Nomor aduan juga tersimpan di menu Aduan pada HP ini.') : el('p', { class: 'tl-catatan' }, 'Catat nomor ini sekarang. Nomor aduan tidak bisa disimpan di HP ini.')),
+      el('div', { class: 'tl-isi' }, jejak, adaDiAduanSaya(kode) ? el('p', { class: 'tl-redup tl-teks-label-reguler' }, 'Nomor ini juga tersimpan di menu Aduan.') : el('p', { class: 'tl-catatan' }, 'Catat nomor ini sekarang. Nomor aduan tidak bisa disimpan di HP ini.')),
       el('div', { class: 'tl-kaki tl-isi' }, el('a', { class: 'tl-tombol', href: `#/aduan/${kode}` }, 'Lihat status aduan'), el('a', { class: 'tl-tombol-ikon tl-kaki__ikon', href: '#/', 'aria-label': 'Ke Beranda' }, ikon('rumah', 20))),
     ),
   );

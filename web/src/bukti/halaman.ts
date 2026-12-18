@@ -6,7 +6,6 @@ import { isoWita, jamMenit, tanggalLengkap } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import type { NamaIkon } from '../komponen/ikon';
 import { pitaGalat } from '../komponen/label';
-import { maskotLayar } from '../komponen/maskot';
 import { alamatFotoAman } from '../lacak';
 import { tampilanTautan, tampilanTerkirim } from './hasil';
 import { buatKamera, titikPerangkat } from './kamera';
@@ -36,6 +35,14 @@ function kartuAcuan(acuan: AcuanBukti): HTMLElement {
     foto ? el('img', { class: 'tl-lacak__foto', src: foto, alt: 'Foto dari warga', referrerpolicy: 'no-referrer' }) : el('div', { class: 'tl-lacak__foto tl-lacak__foto--kosong' }, ikon('gambar', 24)),
     el('div', { class: 'tl-lacak__isi' }, el('div', { class: 'tl-lacak__judul' }, acuan.judul.slice(0, 120)), el('div', { class: 'tl-lacak__redup' }, ikon('pin', 16), acuan.nama_jalan.slice(0, 120) || acuan.kategori)),
   );
+}
+
+/** Kalimat layar untuk tiap sebab kamera gagal; izin ditolak bukan satu-satunya sebab. */
+function pesanKamera(sebab: unknown): string {
+  const nama = sebab instanceof DOMException ? sebab.name : '';
+  if (nama === 'NotFoundError' || nama === 'OverconstrainedError') return 'Kamera tidak ditemukan di HP ini. Coba buka tautan di HP lain.';
+  if (nama === 'NotReadableError') return 'Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, lalu coba lagi.';
+  return 'Kamera belum diizinkan. Izinkan lewat ikon gembok di alamat situs, lalu coba lagi.';
 }
 
 export function tampil(akar: HTMLElement, kode: string): () => void {
@@ -73,7 +80,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
     } catch (sebab) {
       kameraNyala = false;
       if (sebab instanceof DOMException && sebab.name === 'AbortError') return;
-      galat = 'Kamera belum diizinkan. Izinkan kamera di setelan browser, lalu coba lagi. Foto bukti harus diambil langsung, tidak bisa dari galeri.';
+      galat = pesanKamera(sebab);
     }
     if (aktif) gambar();
   };
@@ -128,7 +135,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
   };
 
   const teksLokasi = (): string => {
-    if (lokasi.jenis === 'ada') return `Terbaca dari HP, ketepatan sekitar ${lokasi.titik.ketepatan_m} m`;
+    if (lokasi.jenis === 'ada') return `Terbaca, ketepatan sekitar ${lokasi.titik.ketepatan_m} m`;
     if (lokasi.jenis === 'mencari') return 'Sedang membaca lokasi HP...';
     if (lokasi.jenis === 'gagal') return 'Lokasi belum terbaca. Izinkan lokasi, lalu tekan Coba lagi.';
     return 'Dibaca saat kamera dibuka';
@@ -144,7 +151,7 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
       el(
         'main',
         { class: 'tl-layar' },
-        el('div', { class: 'tl-kartu__kepala-kiri' }, maskotLayar('diam', 'tl-maskot--kecil').elemen, el('div', {}, el('h1', { class: 'tl-teks-judul-4' }, 'Bukti penanganan'), el('div', { class: 'tl-redup tl-teks-label-reguler' }, acuan.kategori))),
+        el('div', { class: 'tl-kartu__kepala-kiri' }, el('img', { class: 'tl-bukti__logo', src: `${import.meta.env.BASE_URL}ikon/icon-192.png`, alt: '', width: '40', height: '40' }), el('div', {}, el('h1', { class: 'tl-teks-judul-4' }, 'Bukti penanganan'), el('div', { class: 'tl-redup tl-teks-label-reguler' }, acuan.kategori))),
         kartuAcuan(acuan),
         areaKamera(),
         el(

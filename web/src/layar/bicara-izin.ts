@@ -27,7 +27,7 @@ export function tampilIzin(akar: HTMLElement, izinkan: () => void): void {
         { class: 'tl-izin__lembar' },
         el('h2', { class: 'tl-teks-judul-3' }, "Boleh Tabe' memakai mikrofon dan lokasi?"),
         butir('mikrofon', 'Mikrofon', 'Untuk mendengar cerita Anda. Rekaman hanya dipakai menyusun aduan.'),
-        butir('pin', 'Lokasi', "Untuk mengisi kelurahan dan titik aduan. Kalau ditolak, Tabe' menanyakan nama jalannya."),
+        butir('pin', 'Lokasi', 'Untuk titik aduan. Kalau ditolak, cukup sebut nama jalan.'),
         el('div', { class: 'tl-kaki tl-kaki--susun' }, tombol, el('a', { class: 'tl-tombol tl-tombol--kedua tl-tombol--penuh', href: '#/ketik' }, ikon('papanKetik', 20), 'Tolak, ketik saja')),
       ),
     ),

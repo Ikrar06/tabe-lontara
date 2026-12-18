@@ -5,11 +5,11 @@
 body { margin: 0; background: var(--tl-latar); color: var(--tl-teks-utama); font: 400 15px/22px var(--tl-huruf); -webkit-font-smoothing: antialiased; }
 
 /* Tombol: Jenis = Utama, Kedua, Darurat, Di oranye; Ukuran = Besar 56, Sedang 44 */
-.tl-tombol { display: inline-flex; align-items: center; justify-content: center; gap: var(--tl-spasi-8); height: var(--tl-tombol-besar); padding: 0 var(--tl-spasi-24); border: 0; border-radius: var(--tl-radius-pil); background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); font: 600 16px/20px var(--tl-huruf); cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
+.tl-tombol { display: inline-flex; align-items: center; justify-content: center; gap: var(--tl-spasi-8); min-height: var(--tl-tombol-besar); padding: var(--tl-spasi-8) var(--tl-spasi-24); text-align: center; border: 0; border-radius: var(--tl-radius-pil); background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); font: 600 16px/20px var(--tl-huruf); cursor: pointer; transition: transform .12s ease, opacity .12s ease; }
 .tl-tombol:active { transform: scale(.98); }
 .tl-tombol:disabled { opacity: .4; cursor: default; }
 .tl-tombol:focus-visible { outline: 3px solid var(--tl-aksen); outline-offset: 2px; }
-.tl-tombol--sedang { height: var(--tl-tombol-sedang); padding: 0 var(--tl-spasi-20); }
+.tl-tombol--sedang { min-height: var(--tl-tombol-sedang); padding: var(--tl-spasi-4) var(--tl-spasi-20); }
 .tl-tombol--kedua { background: var(--tl-kartu); color: var(--tl-teks-utama); box-shadow: inset 0 0 0 1.5px var(--tl-garis); }
 .tl-tombol--darurat { background: var(--tl-darurat); }
 .tl-tombol--di-oranye { background: var(--tl-kartu); color: var(--tl-aksen-teks-kecil); }

@@ -16,7 +16,7 @@ const JUMLAH_TERAKHIR = 3;
 function kartuUntuk(entri: AduanSaya, daftar: ReturnType<typeof pantauDaftar>): HTMLElement {
   const hasil = daftar.hasil(entri.kode_lacak);
   if (!hasil) return kartuLacakMemuat(entri.kode_lacak);
-  if (hasil.jenis === 'ada') return kartuLacak(hasil.lacak, entri);
+  if (hasil.jenis === 'ada') return kartuLacak(hasil.lacak, entri, true);
   return kartuLacakTidakAda(entri.kode_lacak, hasil.jenis === 'tidak_ada' ? 'Aduan ini belum bisa ditampilkan.' : 'Belum bisa memuat. Periksa internet Anda.');
 }
 
@@ -30,7 +30,7 @@ export function tampil(akar: HTMLElement): () => void {
   const hero = el(
     'header',
     { class: 'tl-hero' },
-    el('div', { class: 'tl-hero__baris' }, el('img', { class: 'tl-hero__logo', src: wordmark, alt: "Tabe'", width: '296', height: '79' })),
+    el('div', { class: 'tl-hero__baris' }, el('img', { class: 'tl-hero__logo', src: wordmark, alt: "Tabe'", width: '296', height: '79' }), el('a', { class: 'tl-tombol-ikon tl-tombol-ikon--kaca', href: '#/setelan', 'aria-label': 'Setelan' }, ikon('setelan', 24))),
     el('div', { class: 'tl-hero__baris' }, el('h1', { class: 'tl-teks-judul-1 tl-hero__sapa' }, `${sapaan()}, ada yang bisa dibantu?`), maskotLayar('diam').elemen),
     el(
       'section',
@@ -62,7 +62,7 @@ export function tampil(akar: HTMLElement): () => void {
   });
 
   if (terakhir.length === 0) {
-    isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', "Aduan yang Anda kirim dari HP ini muncul di sini. Mulai dengan bercerita ke Tabe'."));
+    isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', "Aduan dari HP ini akan muncul di sini."));
   } else {
     isi(wadahDaftar, ...terakhir.map((satu) => kartuLacakMemuat(satu.kode_lacak)));
   }

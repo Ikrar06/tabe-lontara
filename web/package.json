@@ -10,7 +10,7 @@
     "build:produksi": "vite build --mode production",
     "pratinjau": "vite preview --port 5173",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "uji": "node --test src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/alat/ucapan.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts"
+    "uji": "node --test src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/alat/ucapan.uji.ts src/alat/pembaca.uji.ts src/simpan/setelan.uji.ts src/alat/kode-ucapan.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts"
   },
   "dependencies": {
     "firebase": "^13.5.1"
