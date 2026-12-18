@@ -145,6 +145,17 @@ Tanpa baris atribusi agen. Hook `commit-msg` menolak baris pertama yang tidak me
 
 Hanya Deryl. Yang lain meminta di grup dengan satu kalimat: "minta tambah isian `x` di `Kasus` untuk layar rincian". Deryl mengubah `kontrak/tipe.ts` dan `kontrak/api.md`, menambah baris di bagian "Riwayat kontrak" di akhir `api.md`, commit berlingkup `kontrak` (misalnya `feat(kontrak): tambah isian x di Kasus`), lalu mengabari. Perubahan kontrak juga masuk lewat PR, dan digabung lebih dulu daripada PR yang memakainya. Semua menarik `main` sebelum lanjut.
 
+## Mengubah variabel lingkungan
+
+`.env` tidak ada di repositori, jadi perubahan isinya tidak terlihat dari `git pull`. Setiap kali variabel lingkungan ditambah, diganti nama, dihapus, atau aturannya berubah (misalnya server menolak menyala tanpa variabel itu):
+
+1. `.env.example` dan tabel "Variabel lingkungan" di `ARCHITECTURE.md` diperbarui: nama, contoh bentuk, dan kegunaannya, tanpa nilai asli. Keduanya berkas akar milik Deryl; dari jalur lain, minta di grup seperti mengubah kontrak.
+2. Deskripsi PR menyebut perubahannya.
+3. Setelah PR digabung, pemilik PR mengabari grup, misalnya: "Info .env: `server/.env` sekarang wajib berisi `LINGKUNGAN=pengembangan`, server menolak menyala tanpanya." Sebut folder yang perlu disesuaikan (`server/`, `web/`, `petugas/`).
+4. Nilai rahasia (kunci API, kunci akun layanan, token) tidak pernah ditulis di grup, PR, atau issue. Bila harus dibagi, pakai pengelola sandi. Lebih baik tiap anggota membuat kuncinya sendiri di project yang sama.
+
+Nilai untuk staging dan produksi (`server/env.*.yaml`, Secret Manager, `.env.staging`) diatur Deryl saat deploy (`docs/LINGKUNGAN.md`).
+
 ## Bila bentrok
 
 Bentrok saat `rebase` berarti ada yang menyunting di luar jalurnya. Berhenti, lihat berkas siapa (`git status`), selesaikan bersama pemiliknya. Jangan menyuruh agen "selesaikan saja" pada berkas jalur lain. Bila ragu: `git rebase --abort`, lalu tanya.
