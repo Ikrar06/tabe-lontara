@@ -1,6 +1,6 @@
 {
   "projects": {
-    "staging": "tabe-lontara-stg",
-    "produksi": "tabe-lontara"
+    "staging": "tabe-lontara",
+    "produksi": "tabe-lontara-main"
   }
 }
