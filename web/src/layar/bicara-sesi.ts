@@ -8,7 +8,7 @@ import type { NamaIkon } from '../komponen/ikon';
 import { buatKartuSusun } from '../komponen/kartu-aduan';
 import { pitaGalat } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
-import { ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
+import { alamatSetelahSusun, ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
 import { samarkan } from '../keadaan/samarkan';
 import { gantiAlamat, pindah } from '../router';
 
@@ -138,7 +138,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       ),
     );
   }, SAMBUNG_LAMBAT_MS);
-  tombolSelesai.addEventListener('click', () => keluar('/periksa', false));
+  tombolSelesai.addEventListener('click', () => keluar(alamatSetelahSusun(), false));
   tombolKetik.addEventListener('click', () => keluar('/ketik', false));
 
   const lepas = [

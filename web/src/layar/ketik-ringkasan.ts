@@ -1,7 +1,7 @@
 import type { KartuAduan } from '@kontrak/tipe';
 import { el, isi } from '../alat/elemen';
 import { ikon } from '../komponen/ikon';
-import { hapusFoto, kelengkapan } from '../keadaan/kartu';
+import { alamatSetelahSusun, hapusFoto, kelengkapan } from '../keadaan/kartu';
 
 /** Kartu ringkas "Aduan sedang disusun" di layar Ketik, dengan tombol Periksa saat sudah lengkap. */
 
@@ -60,7 +60,7 @@ export function buatRingkasan(awal: KartuAduan): Ringkasan {
         ),
       ),
       foto,
-      lengkap.kurang.length === 0 ? el('a', { class: 'tl-tombol tl-tombol--penuh', href: '#/periksa' }, 'Periksa aduan', ikon('kanan', 20)) : null,
+      lengkap.kurang.length === 0 ? el('a', { class: 'tl-tombol tl-tombol--penuh', href: `#${alamatSetelahSusun(kartu)}` }, 'Periksa aduan', ikon('kanan', 20)) : null,
     );
   };
 
