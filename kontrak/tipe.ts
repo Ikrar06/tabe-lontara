@@ -5,9 +5,10 @@
  * server/ dalam model Pydantic (server/model.py). Hanya jalur J0 (Deryl) yang
  * mengubah berkas ini, dengan commit berlingkup "kontrak", misalnya "feat(kontrak): ...".
  *
- * Versi awal ini usulan pra-sprint. Dokumen formal (TL-DOK-02, TL-DOK-03)
- * menetapkan isi data, bukan nama persis tiap isian; nama di sini disepakati
- * tim pada blok 0.
+ * Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal (TL-DOK-02,
+ * TL-DOK-03) menetapkan isi data, bukan nama persis tiap isian. Perubahan
+ * berikutnya bersifat menambah bila mungkin dan dicatat di "Riwayat kontrak"
+ * di akhir kontrak/api.md.
  *
  * Aturan: nama isian memakai bahasa Indonesia dengan garis bawah, sama persis
  * dengan nama di Firestore dan di JSON API. Waktu selalu ISO 8601 dengan zona
@@ -30,6 +31,12 @@ export const LABEL_STATUS: Record<Status, string> = {
 
 export const URUTAN_STATUS: Status[] = ['diterima', 'diperiksa', 'diteruskan', 'selesai'];
 
+/** Status yang boleh disetel lewat POST /api/kasus/{id}/status. `diteruskan` hanya lewat alamat 10. */
+export type StatusManual = Exclude<Status, 'diteruskan'>;
+
+/** Nilai LINGKUNGAN di server dan VITE_LINGKUNGAN di web (docs/LINGKUNGAN.md). */
+export type Lingkungan = 'pengembangan' | 'staging' | 'produksi';
+
 export type Kanal = 'suara' | 'ketik';
 export type SumberLokasi = 'gps' | 'disebut_warga' | 'foto';
 export type Tingkat = 'rendah' | 'sedang' | 'tinggi';
@@ -37,14 +44,35 @@ export type Tingkat = 'rendah' | 'sedang' | 'tinggi';
 /** Salah satu dari 47 nama di data/kategori-lontara.json. Diperiksa saat jalan, bukan oleh tipe. */
 export type Kategori = string;
 
+/**
+ * Batas yang diperiksa browser dan diulang server. Teks dalam karakter.
+ * Server menolak masukan yang melewati batas (400 teks_terlalu_panjang atau
+ * masukan_tidak_sah), browser memotong atau menahan sebelum mengirim.
+ */
 export const BATAS = {
   judul: 80,
   detail: 1000,
   detail_alamat: 200,
+  /** Sejak kapan masalahnya ada, dengan kata warga, misalnya "Sepekan lalu". */
+  sejak: 60,
+  /** Nomor HP di kontak_pelapor, termasuk spasi, tanda hubung, dan awalan +. */
+  kontak_pelapor: 20,
   foto_per_aduan: 3,
   /** Ukuran satu foto setelah dikompres di HP, dalam byte (sekitar 400 KB). */
   foto_byte: 400_000,
   ambil_gambar_per_aduan: 3,
+  /** Teks pencarian di POST /api/lokasi/cari. */
+  alamat_cari: 200,
+  /** Jumlah pesan di riwayat POST /api/percakapan. */
+  riwayat_percakapan: 30,
+  /** Panjang satu pesan di riwayat POST /api/percakapan. */
+  teks_percakapan: 1000,
+  /** Kabar ke pelapor saat status menjadi Selesai. */
+  pesan_selesai: 300,
+  /** Nomor tiket dari Lontara+, bila petugas mengisinya. */
+  nomor_tiket_lontara: 40,
+  /** Catatan pekerjaan dari petugas lapangan di halaman Kirim bukti. */
+  catatan_pekerjaan: 200,
 } as const;
 
 /**
@@ -89,6 +117,8 @@ export interface KartuAduan {
   detail?: string;
   kategori?: Kategori;
   detail_alamat?: string;
+  /** Sejak kapan masalahnya ada, dengan kata warga ("Sepekan lalu"). Paling banyak BATAS.sejak. */
+  sejak?: string;
   lokasi?: Lokasi;
   /** Data URL JPEG hasil kompres di HP. Paling banyak BATAS.foto_per_aduan. */
   foto: string[];
@@ -118,6 +148,8 @@ export interface AduanBaru {
   detail: string;
   kategori: Kategori;
   detail_alamat?: string;
+  /** Lihat KartuAduan.sejak. Disamarkan seperti judul dan detail. */
+  sejak?: string;
   lokasi: Lokasi;
   foto: string[];
   kanal: Kanal;
@@ -141,6 +173,7 @@ export interface Aduan {
   detail: string;
   kategori: Kategori;
   detail_alamat: string;
+  sejak?: string;
   lokasi: Lokasi;
   geohash: string;
   /** Alamat berkas di Cloud Storage, bukan data URL. */
@@ -222,6 +255,12 @@ export interface Lacak {
   kabar_selesai?: {
     pesan: string;
     foto_sesudah?: string;
+    /**
+     * Hasil cek bukti yang sudah disetujui petugas, untuk kartu "Diperiksa Tabe'"
+     * di Detail aduan. Perkiraan AI. Kosong bila kasus selesai tanpa bukti.
+     * Tidak memuat koordinat; jarak hanya relatif terhadap titik aduan.
+     */
+    cek_bukti?: CekBukti;
     waktu: Waktu;
   };
   foto_sebelum?: string;
@@ -243,6 +282,33 @@ export interface KasusPublik {
   kelurahan: string;
   status: Status;
   jumlah_pelapor: number;
+}
+
+// ---------------------------------------------------------------------------
+// API: kasus (Petugas)
+// ---------------------------------------------------------------------------
+
+/** Badan POST /api/kasus/{id}/status. `pesan` hanya untuk `selesai`, paling banyak BATAS.pesan_selesai. */
+export interface UbahStatus {
+  status: StatusManual;
+  pesan?: string;
+}
+
+/** Jawaban POST /api/kasus/{id}/status dan POST /api/kasus/{id}/diteruskan. */
+export interface HasilStatus {
+  id_kasus: string;
+  status: Status;
+  waktu: Waktu;
+}
+
+/** Badan POST /api/kasus/{id}/pisah. */
+export interface PisahAduan {
+  id_aduan: string;
+}
+
+/** Jawaban POST /api/kasus/{id}/pisah. */
+export interface HasilPisah {
+  id_kasus_baru: string;
 }
 
 // ---------------------------------------------------------------------------
@@ -272,9 +338,24 @@ export interface PaketLontara {
   foto: Array<{ url: string; nama: string }>;
 }
 
+/** Badan POST /api/kasus/{id}/teruskan (Petugas). Judul dan kategori yang sudah dibetulkan petugas, bila ada. */
+export interface UbahanTeruskan {
+  judul?: string;
+  kategori?: Kategori;
+}
+
 export interface HasilTeruskan {
   paket: PaketLontara;
   tautan_bukti: string;
+}
+
+export type CaraTeruskan = 'adaptor' | 'salin';
+
+/** Badan POST /api/kasus/{id}/diteruskan (Petugas). Jawabannya HasilStatus. */
+export interface TandaiDiteruskan {
+  cara: CaraTeruskan;
+  /** Paling banyak BATAS.nomor_tiket_lontara. null atau tidak ada bila belum diketahui. */
+  nomor_tiket_lontara?: string | null;
 }
 
 // ---------------------------------------------------------------------------
@@ -297,11 +378,21 @@ export interface BuktiBaru {
   bujur: number;
   ketepatan_m?: number;
   waktu_perangkat: Waktu;
+  /** Isian "Catatan pekerjaan" (opsional), misalnya "Lampu diganti baru". Paling banyak BATAS.catatan_pekerjaan. */
+  catatan_pekerjaan?: string;
 }
 
 export interface HasilCek {
   lulus: boolean;
   keterangan: string;
+}
+
+/** Tiga cek atas foto bukti. Perkiraan AI, diputuskan petugas. */
+export interface CekBukti {
+  lokasi: HasilCek & { jarak_m: number };
+  waktu: HasilCek;
+  /** null bila cek kemiripan belum dibangun atau gagal. */
+  kemiripan: (HasilCek & { skor: number }) | null;
 }
 
 /** Dokumen koleksi `bukti`. Hasil cek adalah perkiraan AI, diputuskan petugas. */
@@ -311,13 +402,22 @@ export interface Bukti {
   foto: string;
   titik: Titik;
   waktu: Waktu;
-  cek: {
-    lokasi: HasilCek & { jarak_m: number };
-    waktu: HasilCek;
-    /** null bila cek kemiripan belum dibangun atau gagal. */
-    kemiripan: (HasilCek & { skor: number }) | null;
-  };
+  cek: CekBukti;
+  /** Salinan BuktiBaru.catatan_pekerjaan setelah disamarkan server. */
+  catatan_pekerjaan?: string;
   keputusan: 'menunggu' | 'disetujui' | 'ditolak';
+}
+
+/** Badan POST /api/bukti/{id_bukti}/keputusan (Petugas). */
+export interface PutuskanBukti {
+  keputusan: Exclude<Bukti['keputusan'], 'menunggu'>;
+}
+
+/** Jawaban POST /api/bukti/{id_bukti}/keputusan. */
+export interface HasilKeputusanBukti {
+  id_bukti: string;
+  keputusan: Exclude<Bukti['keputusan'], 'menunggu'>;
+  waktu: Waktu;
 }
 
 // ---------------------------------------------------------------------------
@@ -335,13 +435,34 @@ export interface Ringkasan {
 }
 
 // ---------------------------------------------------------------------------
-// API: token Live, lokasi, percakapan ketik
+// API: token Live, lokasi, foto, kasus sekitar, percakapan ketik, sehat
 // ---------------------------------------------------------------------------
 
+/** Jawaban POST /api/token-live. Badannya `{}`. */
 export interface TokenLive {
   token: string;
   model: string;
   berlaku_sampai: Waktu;
+}
+
+/** Badan POST /api/lokasi/cari. Paling banyak BATAS.alamat_cari. Badan /api/lokasi/balik adalah Titik. */
+export interface CariLokasi {
+  alamat: string;
+}
+
+/** Jawaban POST /api/lokasi/cari. Paling banyak tiga hasil; kosong bila tidak ada. */
+export interface HasilCariLokasi {
+  hasil: HasilLokasi[];
+}
+
+/** Badan POST /api/foto/nilai. Jawabannya NilaiFoto. */
+export interface PermintaanNilaiFoto {
+  foto: string;
+}
+
+/** Badan POST /api/kasus-sekitar. Titik dan kategori diambil browser dari kartu, bukan dari model. */
+export interface PermintaanKasusSekitar extends Titik {
+  kategori: Kategori;
 }
 
 export interface KasusSekitar {
@@ -350,6 +471,19 @@ export interface KasusSekitar {
   status: Status;
   jumlah_pelapor: number;
   jarak_m: number;
+}
+
+/** Jawaban POST /api/kasus-sekitar. Paling banyak tiga hasil. */
+export interface HasilKasusSekitar {
+  hasil: KasusSekitar[];
+}
+
+/** Jawaban GET /api/sehat. */
+export interface Sehat {
+  sehat: true;
+  /** Tujuh huruf pertama hash commit yang sedang jalan. */
+  versi: string;
+  lingkungan: Lingkungan;
 }
 
 export interface PesanPercakapan {
@@ -371,7 +505,10 @@ export interface PanggilanFungsi {
   argumen: Record<string, unknown>;
 }
 
-/** Badan POST /api/percakapan. */
+/**
+ * Badan POST /api/percakapan. Riwayat paling banyak BATAS.riwayat_percakapan pesan,
+ * tiap pesan paling banyak BATAS.teks_percakapan karakter, sudah disamarkan browser.
+ */
 export interface PermintaanPercakapan {
   riwayat: PesanPercakapan[];
   kartu: KartuAduan;

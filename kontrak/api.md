@@ -2,7 +2,7 @@
 
 Daftar alamat API server Tabe' Lontara dengan contoh masukan dan keluaran. Bentuk data ada di `kontrak/tipe.ts`; nama tipe disebut di tiap alamat. Hanya jalur J0 (Deryl) yang mengubah berkas ini, dengan commit berlingkup `kontrak`, misalnya `feat(kontrak): ...`.
 
-Versi awal ini usulan pra-sprint dan disepakati tim pada blok 0. Dokumen formal tidak menetapkan nama alamat.
+Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal tidak menetapkan nama alamat. Perubahan berikutnya bersifat menambah bila mungkin dan dicatat di "Riwayat kontrak" di akhir berkas ini.
 
 ## Ketentuan umum
 
@@ -15,6 +15,7 @@ Versi awal ini usulan pra-sprint dan disepakati tim pada blok 0. Dokumen formal 
 - Badan permintaan paling besar 2 MB. Isian yang tidak dikenal ditolak (400 `masukan_tidak_sah`).
 - Batas laju per alamat IP dan rute ada di `docs/KEAMANAN.md`. Bila terlampaui dijawab 429 `terlalu_sering`.
 - Server memeriksa ulang semua masukan. Kategori harus salah satu dari 47 nama di `data/kategori-lontara.json`.
+- Batas panjang setiap teks dan daftar masukan ada di `BATAS` di `kontrak/tipe.ts`. Browser memotong atau menahan sebelum mengirim; server menolak yang melewati batas.
 - Jawaban gagal selalu berbentuk di bawah, dengan status HTTP yang sesuai. `pesan` boleh ditampilkan di layar.
 
 ```json
@@ -86,7 +87,7 @@ Titik di luar Makassar tetap dijawab 200 dengan `di_makassar: false`; layar yang
 
 ## 3. POST /api/lokasi/cari
 
-Alamat atau patokan menjadi titik, dibatasi Kota Makassar. Paling banyak tiga hasil.
+Alamat atau patokan menjadi titik, dibatasi Kota Makassar. Paling banyak tiga hasil. Masukan: `CariLokasi` (`alamat` paling banyak 200 karakter). Keluaran: `HasilCariLokasi`.
 
 ```json
 { "alamat": "Jalan Veteran Selatan dekat pasar" }
@@ -110,6 +111,7 @@ Masukan: `AduanBaru`. Keluaran: `AduanDiterima` dengan status 201.
   "detail": "Ada lubang besar di jalan depan minimarket, tadi ada motor hampir jatuh.",
   "kategori": "Jalan Bolong",
   "detail_alamat": "Depan minimarket, sebelum lampu merah",
+  "sejak": "Sepekan lalu",
   "lokasi": { "lintang": -5.1611, "bujur": 119.4362, "sumber": "gps", "nama_jalan": "Jl. Sultan Alauddin", "kelurahan": "Gunung Sari", "kecamatan": "Rappocini" },
   "foto": ["data:image/jpeg;base64,/9j/4AAQ..."],
   "kanal": "suara"
@@ -120,15 +122,17 @@ Masukan: `AduanBaru`. Keluaran: `AduanDiterima` dengan status 201.
 { "id_aduan": "a_8f3k2", "kode_lacak": "TL-0157", "waktu": "2026-12-20T14:05:00+08:00" }
 ```
 
-Data pribadi: sebelum disimpan, server menyamarkan pola data pribadi di `judul`, `detail`, dan `detail_alamat` (aturan di bagian "Penyamaran data pribadi"). `kontak_pelapor` bersifat pilihan, hanya nomor HP, dan disimpan di dokumen `aduan` saja.
+Data pribadi: sebelum disimpan, server menyamarkan pola data pribadi di `judul`, `detail`, `detail_alamat`, dan `sejak` (aturan di bagian "Penyamaran data pribadi"). `kontak_pelapor` bersifat pilihan, hanya nomor HP, dan disimpan di dokumen `aduan` saja.
 
-Pemeriksaan: `judul` 1 sampai 80 karakter, `detail` 1 sampai 1.000, `detail_alamat` paling banyak 200, kategori dalam daftar, titik masuk akal (bukan 0,0), foto 0 sampai 3. Lokasi di luar Makassar tetap diterima dan ditandai untuk petugas, tidak ditolak. Bila `dukung_id_kasus` diisi dan kasus itu masih aktif, aduan langsung digabung ke kasus tersebut.
+`sejak` bersifat pilihan: sejak kapan masalahnya ada, dengan kata warga ("Sepekan lalu", "Sejak kemarin malam"). Diisi Tabe' lewat `isi_aduan` dan tampil di kartu aduan. Disimpan di dokumen `aduan`.
+
+Pemeriksaan: `judul` 1 sampai 80 karakter, `detail` 1 sampai 1.000, `detail_alamat` paling banyak 200, `sejak` paling banyak 60, `kontak_pelapor` paling banyak 20 dan berbentuk nomor HP, kategori dalam daftar, titik masuk akal (bukan 0,0), foto 0 sampai 3. Lokasi di luar Makassar tetap diterima dan ditandai untuk petugas, tidak ditolak. Bila `dukung_id_kasus` diisi dan kasus itu masih aktif, aduan langsung digabung ke kasus tersebut.
 
 ## 5. POST /api/percakapan
 
 Jalur ketik tanpa streaming. Server memanggil `balas_percakapan(riwayat, kartu)`. Jawaban memuat teks Tabe' dan daftar panggilan fungsi yang dijalankan browser dengan penangan yang sama seperti sesi Live.
 
-Masukan: `PermintaanPercakapan`. Keluaran: `JawabanPercakapan`.
+Masukan: `PermintaanPercakapan` (`riwayat` paling banyak 30 pesan, tiap `teks` paling banyak 1.000 karakter). Keluaran: `JawabanPercakapan`.
 
 ```json
 { "riwayat": [ { "peran": "warga", "teks": "lampu jalan mati sudah seminggu" } ], "kartu": { "foto": [] } }
@@ -143,7 +147,7 @@ Masukan: `PermintaanPercakapan`. Keluaran: `JawabanPercakapan`.
 
 ## 6. POST /api/foto/nilai
 
-Foto menjadi usulan kategori dan tingkat kerusakan. Hasil adalah perkiraan AI.
+Foto menjadi usulan kategori dan tingkat kerusakan. Hasil adalah perkiraan AI. Masukan: `PermintaanNilaiFoto`. Keluaran: `NilaiFoto`.
 
 ```json
 { "foto": "data:image/jpeg;base64,/9j/4AAQ..." }
@@ -155,7 +159,7 @@ Foto menjadi usulan kategori dan tingkat kerusakan. Hasil adalah perkiraan AI.
 
 ## 7. POST /api/kasus-sekitar
 
-Paling banyak tiga kasus aktif berkategori sama dalam 100 m. Titik dan kategori dikirim browser dari kartu, bukan dari model.
+Paling banyak tiga kasus aktif berkategori sama dalam 100 m. Titik dan kategori dikirim browser dari kartu, bukan dari model. Masukan: `PermintaanKasusSekitar`. Keluaran: `HasilKasusSekitar`.
 
 ```json
 { "lintang": -5.1611, "bujur": 119.4362, "kategori": "Jalan Bolong" }
@@ -167,7 +171,7 @@ Paling banyak tiga kasus aktif berkategori sama dalam 100 m. Titik dan kategori 
 
 ## 8. POST /api/kasus/{id}/status (Petugas)
 
-Mengubah status kasus dan memperbarui semua dokumen `lacak` milik aduan di dalamnya dalam satu transaksi. Status `diteruskan` tidak boleh disetel lewat alamat ini; pakai alamat 10.
+Mengubah status kasus dan memperbarui semua dokumen `lacak` milik aduan di dalamnya dalam satu transaksi. Status `diteruskan` tidak boleh disetel lewat alamat ini; pakai alamat 10. Masukan: `UbahStatus`. Keluaran: `HasilStatus`.
 
 ```json
 { "status": "diperiksa" }
@@ -179,11 +183,15 @@ Untuk `selesai`, boleh menyertakan kabar ke pelapor:
 { "status": "selesai", "pesan": "Lubang sudah ditambal petugas lapangan." }
 ```
 
+`pesan` paling banyak 300 karakter dan disamarkan seperti teks aduan.
+
 Keluaran: `{ "id_kasus": "K-031", "status": "diperiksa", "waktu": "2026-12-20T14:20:00+08:00" }`
+
+Saat status menjadi `selesai`, server mengisi `kabar_selesai` di semua dokumen `lacak` kasus itu. `pesan` diambil dari masukan, atau kalimat bawaan "Aduan sudah selesai ditangani petugas." bila kosong. Bila kasus punya bukti yang sudah disetujui (alamat 14), `cek_bukti` disalin dari `cek` bukti itu untuk kartu "Diperiksa Tabe'" di Detail aduan; bila tidak ada, `cek_bukti` dibiarkan kosong. `cek_bukti` tidak memuat koordinat.
 
 ## 9. POST /api/kasus/{id}/teruskan (Petugas)
 
-Menyusun paket Lontara+ dan membuat tautan kirim bukti. Belum mengubah status. Masukan boleh memuat judul dan kategori yang sudah dibetulkan petugas.
+Menyusun paket Lontara+ dan membuat tautan kirim bukti. Belum mengubah status. Masukan: `UbahanTeruskan`, boleh memuat judul (paling banyak 80 karakter) dan kategori yang sudah dibetulkan petugas, atau `{}`.
 
 ```json
 { "judul": "3 warga melapor: jalan berlubang di Jl. Sultan Alauddin", "kategori": "Jalan Bolong" }
@@ -217,11 +225,11 @@ Dipanggil dashboard setelah adaptor melaporkan draf tersimpan di Lontara+, atau 
 { "cara": "adaptor", "nomor_tiket_lontara": null }
 ```
 
-`cara` bernilai `adaptor` atau `salin`. Keluaran sama dengan alamat 8.
+Masukan: `TandaiDiteruskan`. `cara` bernilai `adaptor` atau `salin`. `nomor_tiket_lontara` boleh `null` atau tidak ada, paling banyak 40 karakter. Keluaran: `HasilStatus`, sama dengan alamat 8.
 
 ## 11. POST /api/kasus/{id}/pisah (Petugas)
 
-Memisahkan satu aduan dari kasus gabungan menjadi kasus sendiri.
+Memisahkan satu aduan dari kasus gabungan menjadi kasus sendiri. Masukan: `PisahAduan`. Keluaran: `HasilPisah`.
 
 ```json
 { "id_aduan": "a_8f3k2" }
@@ -242,8 +250,10 @@ Ringkasan kasus dan foto warga sebagai acuan untuk petugas lapangan. Tanpa login
 Menerima foto bukti dari kamera langsung beserta lokasi dan waktu, lalu menjalankan pemeriksaan. Masukan: `BuktiBaru`. Keluaran: `Bukti` (tanpa `id_kasus` tidak masalah untuk HP lapangan).
 
 ```json
-{ "foto": "data:image/jpeg;base64,/9j/4AAQ...", "lintang": -5.1612, "bujur": 119.4361, "ketepatan_m": 12, "waktu_perangkat": "2026-12-20T15:40:00+08:00" }
+{ "foto": "data:image/jpeg;base64,/9j/4AAQ...", "lintang": -5.1612, "bujur": 119.4361, "ketepatan_m": 12, "waktu_perangkat": "2026-12-20T15:40:00+08:00", "catatan_pekerjaan": "Lubang sudah ditambal" }
 ```
+
+`catatan_pekerjaan` bersifat pilihan (isian "Catatan pekerjaan" di halaman Kirim bukti), paling banyak 200 karakter. Server menyamarkannya seperti teks aduan dan menyimpannya di dokumen `bukti` untuk dibaca petugas. Isian ini tidak disalin otomatis ke `lacak`.
 
 ```json
 {
@@ -257,6 +267,7 @@ Menerima foto bukti dari kamera langsung beserta lokasi dan waktu, lalu menjalan
     "waktu": { "lulus": true, "keterangan": "Diambil setelah aduan diteruskan" },
     "kemiripan": { "lulus": true, "skor": 0.81, "keterangan": "Tempat yang sama, lubang sudah tertutup" }
   },
+  "catatan_pekerjaan": "Lubang sudah ditambal",
   "keputusan": "menunggu"
 }
 ```
@@ -265,10 +276,14 @@ Waktu yang dicatat adalah waktu server; `waktu_perangkat` hanya pembanding. `kem
 
 ## 14. POST /api/bukti/{id_bukti}/keputusan (Petugas)
 
-Petugas menyetujui atau menolak bukti. Menyetujui tidak otomatis mengubah status kasus; dashboard memanggil alamat 8 dengan `selesai` setelahnya.
+Petugas menyetujui atau menolak bukti. Menyetujui tidak otomatis mengubah status kasus; dashboard memanggil alamat 8 dengan `selesai` setelahnya. Masukan: `PutuskanBukti`. Keluaran: `HasilKeputusanBukti`.
 
 ```json
 { "keputusan": "disetujui" }
+```
+
+```json
+{ "id_bukti": "b_22x", "keputusan": "disetujui", "waktu": "2026-12-20T15:45:00+08:00" }
 ```
 
 ## 15. POST /api/ringkasan/perbarui (Petugas)
@@ -281,11 +296,17 @@ Menyusun ulang Ringkasan dari Tabe' (lima kasus yang paling perlu perhatian bese
 
 ## 16. GET /api/sehat
 
-Keluaran: `{ "sehat": true, "versi": "<hash commit pendek>" }`. Tidak menyentuh Firestore atau model.
+Keluaran: `Sehat`. Tidak menyentuh Firestore atau model. Tanpa App Check, supaya uji asap dan deploy bisa memanggilnya.
+
+```json
+{ "sehat": true, "versi": "a1b2c3d", "lingkungan": "staging" }
+```
+
+`versi` adalah tujuh huruf pertama hash commit. `lingkungan` bernilai `pengembangan`, `staging`, atau `produksi` (`docs/LINGKUNGAN.md`).
 
 ## Penyamaran data pribadi
 
-Berlaku di browser (tiap `isi_aduan`, juga di jalur ketik) dan diulang di server (`POST /api/aduan`, `POST /api/percakapan`). Teks yang cocok diganti penanda, bukan ditolak, supaya aduan tetap terkirim.
+Berlaku di browser (tiap `isi_aduan`, juga di jalur ketik) dan diulang di server (`POST /api/aduan`, `POST /api/percakapan`). Teks yang disamarkan: `judul`, `detail`, `detail_alamat`, dan `sejak`; juga `pesan` di alamat 8 dan `catatan_pekerjaan` di alamat 13. Teks yang cocok diganti penanda, bukan ditolak, supaya aduan tetap terkirim.
 
 | Jenis | Pola (usulan sprint, setel saat uji) | Penanda |
 | --- | --- | --- |
@@ -327,3 +348,4 @@ Ketentuan:
 | 17 Des 2026 | Versi awal usulan pra-sprint | Disiapkan sebelum sprint, disepakati pada blok 0 |
 | 17 Des 2026 | Tambah penyamaran data pribadi, isian `kontak_pelapor` dan `disamarkan` (arahan Ikrar) | Disiapkan sebelum sprint |
 | 17 Des 2026 | Pengetatan untuk uji penetrasi: klaim `petugas`, kepala `X-Firebase-AppCheck`, batas badan 2 MB, masa token Live, kode bukti 128 bit, foto lewat alamat bertanda tangan. Bentuk data tidak berubah | Usulan, disepakati bersama kontrak |
+| 18 Des 2026 | Versi awal disepakati (K0). Hanya menambah, tidak ada pemakai yang terputus: isian `sejak` di `KartuAduan`, `AduanBaru`, `Aduan` (PR #9); `catatan_pekerjaan` di `BuktiBaru` dan `Bukti` (PR #10); `kabar_selesai.cek_bukti` di `Lacak` untuk kartu "Diperiksa Tabe'" (PR #9); `lingkungan` di `GET /api/sehat` (`docs/LINGKUNGAN.md`); jawaban alamat 14; batas panjang semua teks dan daftar masukan di `BATAS`; nama tipe untuk tiap masukan dan keluaran (`CariLokasi`, `HasilCariLokasi`, `PermintaanNilaiFoto`, `PermintaanKasusSekitar`, `HasilKasusSekitar`, `UbahStatus`, `StatusManual`, `HasilStatus`, `UbahanTeruskan`, `CaraTeruskan`, `TandaiDiteruskan`, `PisahAduan`, `HasilPisah`, `PutuskanBukti`, `HasilKeputusanBukti`, `CekBukti`, `Sehat`, `Lingkungan`) | Deryl |
