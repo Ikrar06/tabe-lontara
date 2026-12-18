@@ -3,6 +3,8 @@ import type { KartuAduan, KasusSekitar } from '@kontrak/tipe';
 import { kasusSekitar, kirimAduan, pesanGalat } from '../api';
 import { el, isi } from '../alat/elemen';
 import { ringkasTempat } from '../alat/lokasi';
+import { BISA_MEMBACA, buatPembaca } from '../alat/pembaca';
+import { naskahBacaan } from '../alat/ucapan';
 import { isoWita, tanggalLengkap } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import { keadaan, labelPerkiraan, pitaGalat } from '../komponen/label';
@@ -88,13 +90,21 @@ function kartuSerupa(kasus: KasusSekitar, gambarUlang: () => void): HTMLElement 
   );
 }
 
-function bacakan(kartu: KartuAduan): void {
-  if (!('speechSynthesis' in window)) return;
-  const tempat = kartu.lokasi ? ringkasTempat(kartu.lokasi) : '';
-  const ucapan = new SpeechSynthesisUtterance([kartu.judul, kartu.detail, tempat && `Alamat: ${tempat}`].filter(Boolean).join('. '));
-  ucapan.lang = 'id-ID';
-  window.speechSynthesis.cancel();
-  window.speechSynthesis.speak(ucapan);
+function naskahKartu(kartu: KartuAduan): string[] {
+  return naskahBacaan({ judul: kartu.judul, kategori: kartu.kategori, detail: kartu.detail, tempat: kartu.lokasi ? ringkasTempat(kartu.lokasi) : '', detailAlamat: kartu.detail_alamat });
+}
+
+/** Satu tombol yang bertahan antar gambar ulang, supaya keadaan Bacakan/Berhenti tidak hilang. */
+function tombolBacakan(): { tombol: HTMLButtonElement; henti: () => void } {
+  const tombol = el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang tl-tombol--kedua' });
+  let membaca = false;
+  const pembaca = buatPembaca((sedang) => {
+    membaca = sedang;
+    isi(tombol, ikon(sedang ? 'tutup' : 'suara', 20), el('span', { class: 'tl-tombol__label' }, sedang ? 'Berhenti' : 'Bacakan'));
+  });
+  tombol.addEventListener('click', () => (membaca ? pembaca.henti() : pembaca.mulai(naskahKartu(ambilKartu()))));
+  pembaca.henti();
+  return { tombol, henti: pembaca.henti };
 }
 
 export function tampil(akar: HTMLElement): () => void {
@@ -104,6 +114,7 @@ export function tampil(akar: HTMLElement): () => void {
   let sedangUbah = false;
   let galat: string | undefined;
   const alamatKembali = kanalSekarang() === 'ketik' ? '#/ketik' : '#/lapor';
+  const bacaan = BISA_MEMBACA ? tombolBacakan() : undefined;
 
   const kirim = async (): Promise<void> => {
     const aduan = keAduanBaru();
@@ -132,7 +143,7 @@ export function tampil(akar: HTMLElement): () => void {
       { class: 'tl-kepala' },
       el('a', { class: 'tl-tombol-ikon', href: alamatKembali, 'aria-label': 'Kembali' }, ikon('kiri', 20)),
       el('div', { class: 'tl-kepala__judul' }, 'Periksa aduan'),
-      el('div', { class: 'tl-kepala__kanan' }, 'speechSynthesis' in window ? el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang tl-tombol--kedua', onclick: () => bacakan(ambilKartu()) }, ikon('suara', 20), 'Bacakan') : null),
+      el('div', { class: 'tl-kepala__kanan' }, bacaan?.tombol ?? null),
     );
 
   function gambar(): void {
@@ -183,6 +194,6 @@ export function tampil(akar: HTMLElement): () => void {
   }
   return () => {
     aktif = false;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    bacaan?.henti();
   };
 }
