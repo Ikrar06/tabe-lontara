@@ -226,6 +226,10 @@ button.tl-butir { cursor: pointer; }
 .tl-cari input::placeholder { color: var(--tl-kaca-teks-redup); }
 .tl-cari input:focus { outline: none; }
 .tl-cari .tl-tombol-ikon { box-shadow: none; }
+.tl-cari__aksi--dengar { position: relative; background: var(--tl-aksen); color: var(--tl-teks-di-oranye); }
+.tl-cari__aksi--dengar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--tl-kaca-garis); pointer-events: none; animation: tl-dengar 1.4s var(--tl-gerak-keluar) infinite; }
+@keyframes tl-dengar { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) { .tl-cari__aksi--dengar::after { animation: none; transform: scale(1.15); } }
 .tl-cari__pesan { color: var(--tl-teks-di-oranye); font: 500 13px/18px var(--tl-huruf); min-height: 18px; }
 
 /* Detail */
