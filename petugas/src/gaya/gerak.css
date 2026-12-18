@@ -42,7 +42,9 @@
 .pt-akun__panah { display: grid; place-items: center; transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 180ms var(--pt-lengkung-keluar) 90ms; }
 .pt-menu--ciut .pt-akun__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 100ms var(--pt-lengkung-pergi); }
 .pt-akun__tombol[aria-expanded="true"] .pt-akun__panah { transform: rotate(180deg); }
-.pt-akun__tombol:hover { background: var(--tl-kaca-pembatas); }
+/* Tombol akun tanpa latar saat diam; latar muncul saat disorot atau menunya terbuka. */
+.pt-akun__tombol:hover,
+.pt-akun__tombol[aria-expanded="true"] { background: var(--tl-kaca-isi); }
 
 /* Ubin angka di beranda: panah bergeser sedikit saat ditunjuk */
 .pt-ubin { transition: background-color var(--pt-gerak-cepat) ease, transform var(--pt-gerak-cepat) var(--pt-lengkung-keluar); }
