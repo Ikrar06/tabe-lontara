@@ -1,0 +1,113 @@
+/* Gerak dasbor petugas. Hanya transform dan opacity (plus warna latar singkat untuk hover),
+   supaya tiap frame cukup dikerjakan compositor. Semua mati saat pengguna memilih kurangi gerak. */
+
+:root {
+  --pt-gerak-cepat: 150ms;
+  --pt-gerak-dasar: 220ms;
+  --pt-gerak-laci: 280ms;
+  --pt-lengkung-keluar: cubic-bezier(0.23, 1, 0.32, 1);
+  --pt-lengkung-laci: cubic-bezier(0.32, 0.72, 0, 1);
+  --pt-lengkung-pergi: cubic-bezier(0.4, 0.14, 1, 1);
+}
+
+/* Buka-tutup menu samping: hanya kolom grid yang bergerak, susunan menu tidak berganti.
+   Teks memudar keluar cepat saat menutup dan masuk sedikit terlambat saat membuka,
+   supaya tidak terlihat terpotong di tengah jalan. */
+.pt-menu { position: relative; z-index: 2; }
+.pt-dasbor { transition: grid-template-columns var(--pt-gerak-laci) var(--pt-lengkung-laci); }
+.pt-menu__sembunyi { transition: opacity 180ms var(--pt-lengkung-keluar) 90ms; }
+.pt-menu--ciut .pt-menu__sembunyi { opacity: 0; pointer-events: none; transition: opacity 100ms var(--pt-lengkung-pergi); }
+.pt-menu__lencana { transition: transform var(--pt-gerak-laci) var(--pt-lengkung-laci); }
+
+/* Butir menu, tab, tombol pilah: warna berganti halus, bukan meloncat */
+.pt-menu__butir,
+.pt-menu__ciut,
+.pt-akun__tombol,
+.pt-akun__keluar,
+.pt-tab__butir,
+.pt-pilah__butir,
+.pt-pilihan__butir { transition: background-color var(--pt-gerak-cepat) ease, color var(--pt-gerak-cepat) ease, border-color var(--pt-gerak-cepat) ease; }
+.pt-menu__ciut:hover { background: var(--tl-kaca-pembatas); }
+.pt-tab__butir:active,
+.pt-pilah__butir:active { transform: scale(0.96); }
+.pt-menu__ciut { transition: background-color var(--pt-gerak-cepat) ease, transform var(--pt-gerak-laci) var(--pt-lengkung-laci); }
+.pt-tab__butir,
+.pt-pilah__butir { transition-property: background-color, color, border-color, transform; }
+
+/* Lembar akun: muncul dari tombolnya, bisa disela di tengah jalan (transition, bukan keyframes) */
+.pt-akun__lembar { transform-origin: bottom left; opacity: 0; transform: translateY(6px) scale(0.97); visibility: hidden; pointer-events: none;
+  transition: opacity 120ms var(--pt-lengkung-pergi), transform 120ms var(--pt-lengkung-pergi), visibility 0s linear 120ms; }
+.pt-akun__lembar--buka { opacity: 1; transform: none; visibility: visible; pointer-events: auto;
+  transition: opacity var(--pt-gerak-dasar) var(--pt-lengkung-keluar), transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), visibility 0s; }
+.pt-akun__panah { display: grid; place-items: center; transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 180ms var(--pt-lengkung-keluar) 90ms; }
+.pt-menu--ciut .pt-akun__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar), opacity 100ms var(--pt-lengkung-pergi); }
+.pt-akun__tombol[aria-expanded="true"] .pt-akun__panah { transform: rotate(180deg); }
+.pt-akun__tombol:hover { background: var(--tl-kaca-pembatas); }
+
+/* Ubin angka di beranda: panah bergeser sedikit saat ditunjuk */
+.pt-ubin { transition: background-color var(--pt-gerak-cepat) ease, transform var(--pt-gerak-cepat) var(--pt-lengkung-keluar); }
+.pt-ubin:active { transform: scale(0.98); }
+.pt-ubin__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+@media (hover: hover) and (pointer: fine) {
+  .pt-ubin:hover .pt-ubin__panah { transform: translateX(3px); }
+}
+
+/* Dialog: tirai memudar, kotak naik sedikit dari 96% */
+@keyframes pt-pudar-masuk { from { opacity: 0; } }
+@keyframes pt-naik-masuk { from { opacity: 0; transform: translateY(8px) scale(0.96); } }
+.pt-tirai { animation: pt-pudar-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+.pt-dialog { animation: pt-naik-masuk var(--pt-gerak-laci) var(--pt-lengkung-keluar) both; }
+
+/* Panel rincian berganti kasus: isi baru muncul pelan, bukan meloncat */
+.pt-rincian__gulung { animation: pt-naik-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+
+/* Pemberitahuan melayang di atas layar */
+@keyframes pt-turun-masuk { from { opacity: 0; transform: translate(-50%, -8px); } }
+.pt-melayang { animation: pt-turun-masuk var(--pt-gerak-dasar) var(--pt-lengkung-keluar) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-dasbor,
+  .pt-menu__sembunyi,
+  .pt-menu--ciut .pt-menu__sembunyi,
+  .pt-menu__lencana { transition: none; }
+  .pt-tirai,
+  .pt-dialog,
+  .pt-rincian__gulung,
+  .pt-melayang { animation-name: pt-pudar-masuk; animation-duration: 150ms; }
+  .pt-akun__lembar,
+  .pt-akun__lembar--buka { transform: none; }
+  .pt-ubin:active,
+  .pt-tab__butir:active,
+  .pt-pilah__butir:active,
+  .pt-ubin:hover .pt-ubin__panah { transform: none; }
+}
+
+/* Ikon muat ulang berputar selama ringkasan diperbarui */
+@keyframes pt-putar { to { transform: rotate(360deg); } }
+.pt-putar { display: grid; place-items: center; animation: pt-putar 900ms linear infinite; }
+@media (prefers-reduced-motion: reduce) { .pt-putar { animation: none; } }
+
+/* Pilihan: lembar muncul dari tombolnya, panah berputar, radio mengisi */
+@keyframes pt-pilih-turun { from { opacity: 0; transform: translateY(-4px) scale(0.98); } }
+@keyframes pt-pilih-naik { from { opacity: 0; transform: translateY(4px) scale(0.98); } }
+.pt-pilih__lembar { animation: pt-pilih-turun 180ms var(--pt-lengkung-keluar) both; }
+.pt-pilih__lembar--atas { animation-name: pt-pilih-naik; }
+.pt-pilih__panah { transition: transform var(--pt-gerak-dasar) var(--pt-lengkung-keluar); }
+.pt-pilih__tombol { transition: border-color var(--pt-gerak-cepat) ease; }
+.pt-pilihan__butir input[type="radio"],
+.pt-pilihan__butir input[type="radio"]::before { transition: border-color var(--pt-gerak-cepat) ease, transform 180ms var(--pt-lengkung-keluar); }
+
+/* Toast: naik dari bawah, keluar sedikit lebih cepat */
+@keyframes pt-toast-masuk { from { opacity: 0; transform: translateY(12px) scale(0.96); } }
+@keyframes pt-toast-keluar { to { opacity: 0; transform: translateY(8px) scale(0.98); } }
+.pt-toast { animation: pt-toast-masuk 260ms var(--pt-lengkung-keluar) both; }
+.pt-toast--keluar { animation: pt-toast-keluar 160ms var(--pt-lengkung-pergi) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-pilih__lembar,
+  .pt-pilih__lembar--atas,
+  .pt-toast { animation-name: pt-pudar-masuk; animation-duration: 150ms; }
+  .pt-toast--keluar { animation: pt-toast-pudar 120ms linear both; }
+  .pt-pilih__panah { transition: none; }
+}
+@keyframes pt-toast-pudar { to { opacity: 0; } }

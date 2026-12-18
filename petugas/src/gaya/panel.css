@@ -1,0 +1,127 @@
+/* Panel putih, daftar kasus, keadaan, dan bagian bersama */
+
+.pt-dua-kolom { display: grid; grid-template-columns: calc(var(--tl-spasi-40) * 10) minmax(0, 1fr); gap: var(--tl-spasi-16); flex: 1; min-height: 0; }
+.pt-dua-kolom--beranda { grid-template-columns: minmax(0, 1fr) calc(var(--tl-spasi-48) * 8); }
+.pt-dua-kolom--peta { grid-template-columns: minmax(0, 1fr) calc(var(--tl-spasi-40) * 9); }
+
+.pt-panel { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; border-radius: var(--tl-radius-besar); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }
+.pt-panel--daftar { padding: var(--tl-spasi-12); gap: var(--tl-spasi-8); }
+.pt-panel--isi { padding: var(--tl-spasi-24); gap: var(--tl-spasi-16); overflow-y: auto; }
+.pt-panel--samping { align-self: start; }
+.pt-panel--peta { position: relative; }
+.pt-panel__kepala { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-12); padding: var(--tl-spasi-8) var(--tl-spasi-8) var(--tl-spasi-4); flex-wrap: wrap; }
+
+.pt-pilah { display: flex; gap: var(--tl-spasi-8); }
+.pt-pilah__butir { height: var(--tl-spasi-32); padding: 0 var(--tl-spasi-12); border: 0; border-radius: var(--tl-radius-pil); background: var(--tl-garis); color: var(--tl-teks-utama); cursor: pointer; }
+.pt-pilah__butir[aria-pressed="true"] { background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
+
+.pt-daftar { display: flex; flex-direction: column; gap: var(--tl-spasi-4); flex: 1; min-height: 0; margin: 0; padding: 0; overflow-y: auto; list-style: none; }
+.pt-daftar--kerangka { gap: var(--tl-spasi-12); padding: var(--tl-spasi-8); }
+.pt-butir { display: grid; grid-template-columns: var(--tl-spasi-64) minmax(0, 1fr); gap: var(--tl-spasi-12); align-items: start; width: 100%; padding: var(--tl-spasi-12); border: 1.5px solid transparent; border-radius: var(--tl-radius-kartu); background: none; text-align: left; cursor: pointer; }
+.pt-butir:hover { background: var(--tl-latar); }
+.pt-butir[aria-current="true"] { border-color: var(--tl-aksen); background: var(--tl-aksen-lembut); }
+.pt-butir--kerangka { cursor: default; }
+.pt-butir__isi { display: flex; flex-direction: column; gap: var(--tl-spasi-4); min-width: 0; }
+.pt-butir__atas { display: flex; justify-content: space-between; gap: var(--tl-spasi-8); }
+.pt-butir__judul { overflow-wrap: anywhere; }
+.pt-butir__chip { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-spasi-4); margin-top: var(--tl-spasi-4); }
+.pt-butir__chip .tl-chip { padding: var(--tl-spasi-4) var(--tl-spasi-8); }
+
+/* Foto */
+.pt-foto { display: block; object-fit: cover; background: var(--tl-abu-100); }
+.pt-foto--kecil { width: var(--tl-spasi-64); height: var(--tl-spasi-64); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); }
+.pt-foto--sedang { width: 100%; aspect-ratio: 4 / 3; border-radius: var(--tl-radius-sedang); }
+.pt-foto--utama { width: 100%; aspect-ratio: 16 / 10; border-radius: var(--tl-radius-kartu); }
+.pt-foto--kosong { display: grid; place-items: center; color: var(--tl-teks-sekunder); }
+
+/* Label, batang tingkat, keterangan */
+.pt-label-ai { display: inline-flex; align-items: center; padding: var(--tl-spasi-4) var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-aksen-teks-kecil); color: var(--tl-putih); white-space: nowrap; }
+.pt-label-ai--lembut { background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
+.pt-batang { display: inline-flex; gap: var(--tl-spasi-4); }
+.pt-batang__isi { width: var(--tl-spasi-24); height: var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-abu-100); }
+.pt-batang__isi--nyala { background: var(--tl-aksen); }
+.pt-keterangan { display: inline-flex; align-items: center; gap: var(--tl-spasi-4); color: var(--tl-teks-sekunder); }
+.pt-chip--cocok { background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
+
+/* Keadaan kosong, galat, dan memuat */
+.pt-keadaan { flex: 1; justify-content: center; }
+.pt-keadaan__ikon--baik { background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
+.pt-keadaan .tl-keadaan__judul, .pt-keadaan .tl-keadaan__isi { margin: 0; }
+.pt-pita { align-items: flex-start; }
+.pt-pita__ikon { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); background: var(--tl-kartu); color: var(--tl-darurat); }
+.pt-pita__teks { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pt-kerangka { display: block; height: var(--tl-spasi-16); }
+.pt-kerangka--judul { height: var(--tl-spasi-24); }
+.pt-kerangka--kotak { height: var(--tl-spasi-64); border-radius: calc(var(--tl-radius-kartu) - var(--tl-spasi-12)); }
+.pt-kerangka--foto { height: calc(var(--tl-spasi-64) * 3); border-radius: var(--tl-radius-kartu); }
+.pt-kerangka--tombol { height: var(--tl-tombol-sedang); border-radius: var(--tl-radius-pil); }
+.pt-kerangka--penuh { width: 100%; }
+.pt-kerangka--separuh { width: 60%; }
+.pt-kerangka--pendek { width: 30%; }
+.pt-butir--kerangka .pt-kerangka--kotak { width: var(--tl-spasi-64); }
+
+.pt-bagian { display: flex; flex-direction: column; gap: var(--tl-spasi-12); }
+.pt-bagian__kepala { display: flex; align-items: center; justify-content: space-between; gap: var(--tl-spasi-8); flex-wrap: wrap; margin-bottom: var(--tl-spasi-8); }
+.pt-bagian__kepala--rapat { justify-content: flex-start; margin-bottom: 0; }
+.pt-catatan { display: flex; align-items: flex-start; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); color: var(--tl-teks-sekunder); }
+
+/* Beranda: Ringkasan dari Tabe' dan kasus per tahap */
+.pt-ringkas__kepala { display: flex; align-items: center; gap: var(--tl-spasi-12); flex-wrap: wrap; }
+.pt-ringkas__judul { display: flex; flex-direction: column; gap: var(--tl-spasi-4); flex: 1; min-width: 0; }
+.pt-ringkas__daftar { display: flex; flex-direction: column; margin: 0; padding: 0; border: 1px solid var(--tl-garis); border-radius: var(--tl-radius-kartu); list-style: none; }
+.pt-ringkas__daftar[role="status"] { gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); }
+.pt-ringkas__butir { display: flex; align-items: center; gap: var(--tl-spasi-16); padding: var(--tl-spasi-16); }
+.pt-ringkas__butir + .pt-ringkas__butir { border-top: 1px solid var(--tl-garis); }
+.pt-ringkas__nomor { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border-radius: 50%; background: var(--tl-abu-100); }
+.pt-ringkas__nomor--utama { background: var(--tl-aksen); color: var(--tl-putih); }
+.pt-ringkas__teks { display: flex; flex-direction: column; gap: var(--tl-spasi-4); flex: 1; min-width: 0; }
+.pt-ringkas__alasan { color: var(--tl-aksen-teks-kecil); }
+.pt-tahap { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+.pt-tahap__butir { display: flex; align-items: center; justify-content: space-between; padding: var(--tl-spasi-12) 0; border-bottom: 1px solid var(--tl-garis); }
+
+/* Peta kasus dan daftar per kecamatan */
+.pt-kecamatan { display: flex; flex-direction: column; gap: var(--tl-spasi-20); flex: 1; min-height: 0; padding: var(--tl-spasi-24); overflow-y: auto; }
+.pt-kecamatan__daftar { display: flex; flex-direction: column; gap: var(--tl-spasi-4); margin: 0; padding: 0; list-style: none; }
+.pt-kecamatan__butir { display: flex; align-items: center; gap: var(--tl-spasi-12); width: 100%; padding: var(--tl-spasi-12); border: 1.5px solid transparent; border-radius: var(--tl-radius-kartu); background: var(--tl-latar); text-align: left; cursor: pointer; }
+.pt-kecamatan__butir[aria-current="true"] { border-color: var(--tl-aksen); background: var(--tl-aksen-lembut); }
+.pt-kecamatan__teks { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.pt-peta { position: relative; flex: 1; min-height: 0; }
+.pt-peta__kanvas, .pt-peta__kerangka { width: 100%; height: 100%; }
+.pt-peta__legenda { position: absolute; top: var(--tl-spasi-16); left: var(--tl-spasi-16); z-index: 2; margin: 0; padding: var(--tl-spasi-8) var(--tl-spasi-16); border-radius: var(--tl-radius-pil); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }
+.pt-titik { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border: 2px solid var(--tl-putih); border-radius: 50%; background: var(--tl-hitam-hangat); color: var(--tl-putih); box-shadow: var(--tl-bayangan-melayang); }
+.pt-titik--2 { width: var(--tl-spasi-40); height: var(--tl-spasi-40); }
+.pt-titik--3 { width: var(--tl-spasi-48); height: var(--tl-spasi-48); }
+.pt-titik--4 { width: calc(var(--tl-spasi-48) + var(--tl-spasi-8)); height: calc(var(--tl-spasi-48) + var(--tl-spasi-8)); }
+.pt-titik--5 { width: var(--tl-spasi-64); height: var(--tl-spasi-64); }
+.pt-titik--dipilih { background: var(--tl-aksen); }
+.pt-titik--selesai { background: var(--tl-status-selesai); }
+.pt-titik--diam { box-shadow: none; border: 0; }
+
+@media (max-width: 1100px) {
+  .pt-dasbor { height: auto; min-height: 100%; }
+  .pt-dua-kolom, .pt-dua-kolom--beranda, .pt-dua-kolom--peta { grid-template-columns: minmax(0, 1fr); }
+  .pt-panel { overflow: visible; }
+}
+
+/* Catatan di bawah daftar saat batas jumlah dokumen tercapai. */
+.pt-daftar__catatan { margin: 0; padding: var(--tl-spasi-12) var(--tl-spasi-16); }
+
+/* Ringkasan beranda (p01): dua tombol di kepala, chip tingkat bertitik */
+.pt-ringkas__aksi { display: flex; flex-wrap: wrap; gap: var(--tl-spasi-8); }
+.pt-chip-tingkat { flex: none; white-space: nowrap; }
+.pt-chip-tingkat__titik { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.pt-chip-tingkat--tinggi { background: var(--tl-aksen-teks-kecil); color: var(--tl-putih); }
+/* Judul ringkasan dan label PERKIRAAN AI selalu satu baris; yang turun lebih dulu adalah tombol. */
+.pt-ringkas__judul .pt-bagian__kepala--rapat { flex-wrap: nowrap; }
+.pt-ringkas__judul .pt-bagian__kepala--rapat > h2 { white-space: nowrap; }
+.pt-ringkas__judul .pt-bagian__kepala--rapat > :last-child { flex: none; }
+.pt-ringkas__judul { min-width: auto; }
+
+/* Judul bagian yang diawali maskot Tabe' (acuan p02: Hasil pemeriksaan Tabe') */
+.pt-judul-maskot { display: inline-flex; align-items: center; gap: var(--tl-spasi-8); }
+.pt-maskot--kecil { width: 26px; height: 26px; }
+/* Kepala bagian yang labelnya harus tetap di kanan judul, tidak turun baris */
+.pt-bagian__kepala--sebaris { gap: 6px; }
+.pt-bagian__kepala--sebaris > h3 { white-space: nowrap; gap: 6px; }
+.pt-bagian__kepala--sebaris > .pt-label-ai { flex: none; }
+.pt-maskot--kecil { width: 24px; height: 24px; flex: none; }

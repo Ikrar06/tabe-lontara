@@ -1,0 +1,42 @@
+/* Dialog: lebar 480, isi dalam 28, bayangan melayang, sudut 28 (spesifikasi-developer.png) */
+
+.pt-tirai { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: var(--tl-spasi-16); background: color-mix(in srgb, var(--tl-hitam-hangat) 45%, transparent); }
+.pt-dialog { display: flex; flex-direction: column; gap: var(--tl-spasi-16); width: 100%; max-width: calc(var(--tl-spasi-48) * 10); max-height: 100%; padding: calc(var(--tl-spasi-24) + var(--tl-spasi-4)); overflow-y: auto; border-radius: var(--tl-radius-besar); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-melayang); }
+.pt-dialog:focus { outline: none; }
+.pt-dialog__kepala { display: flex; align-items: center; gap: var(--tl-spasi-12); }
+.pt-dialog__lambang { display: grid; place-items: center; flex: none; width: var(--tl-spasi-48); height: var(--tl-spasi-48); border-radius: var(--tl-radius-sedang); }
+.pt-dialog__lambang--baik { border-radius: 50%; background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
+.pt-dialog__aksi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--tl-spasi-12); }
+.pt-dialog__aksi > :only-child { grid-column: 1 / -1; }
+.pt-dialog__aksi .tl-tombol { padding: 0 var(--tl-spasi-12); text-decoration: none; }
+.pt-dialog__bawah { display: flex; justify-content: space-between; gap: var(--tl-spasi-12); }
+
+/* Daftar langkah meneruskan */
+.pt-langkah-daftar { display: flex; flex-direction: column; margin: 0; padding: var(--tl-spasi-8) var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); list-style: none; }
+.pt-langkah-daftar[role="status"] { gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); }
+.pt-langkah { display: grid; grid-template-columns: var(--tl-spasi-24) minmax(0, auto) minmax(0, 1fr); align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) 0; }
+.pt-langkah__isi { text-align: right; color: var(--tl-teks-sekunder); }
+.pt-langkah__tanda { display: grid; place-items: center; width: var(--tl-spasi-24); height: var(--tl-spasi-24); border: 2px solid var(--tl-teks-sekunder); border-radius: 50%; }
+.pt-langkah--selesai .pt-langkah__tanda { border-color: var(--tl-status-selesai-lembut); background: var(--tl-status-selesai-lembut); color: var(--tl-status-selesai); }
+.pt-langkah--sekarang .pt-langkah__tanda { border-color: var(--tl-aksen); background: var(--tl-aksen); box-shadow: inset 0 0 0 var(--tl-spasi-4) var(--tl-abu-100); }
+.pt-langkah--sekarang .pt-langkah__isi { color: var(--tl-aksen-teks-kecil); }
+.pt-langkah--menunggu { color: var(--tl-teks-sekunder); }
+
+/* Salin paket per isian */
+.pt-paket { display: flex; flex-direction: column; gap: var(--tl-spasi-8); }
+.pt-paket__daftar { display: flex; flex-direction: column; margin: 0; padding: 0 var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); list-style: none; }
+.pt-paket__butir { display: flex; align-items: flex-start; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) 0; }
+.pt-paket__butir + .pt-paket__butir { border-top: 1px solid var(--tl-abu-300); }
+.pt-paket__teks { display: flex; flex-direction: column; gap: var(--tl-spasi-4); flex: 1; min-width: 0; }
+.pt-paket__nilai { max-height: calc(var(--tl-spasi-24) * 4); overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; }
+.pt-paket__salin { flex: none; padding: 0 var(--tl-spasi-16); }
+
+/* Tautan kirim bukti di dialog Aduan diteruskan */
+.pt-tautan-bukti { display: flex; flex-direction: column; align-items: flex-start; gap: var(--tl-spasi-8); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-abu-100); }
+.pt-tautan-bukti__alamat { overflow-wrap: anywhere; user-select: all; }
+
+/* Pilihan status */
+.pt-pilihan { display: flex; flex-direction: column; gap: var(--tl-spasi-8); margin: 0; padding: 0; border: 0; }
+.pt-pilihan__butir { display: flex; align-items: flex-start; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) var(--tl-spasi-16); border: 1.5px solid var(--tl-garis); border-radius: var(--tl-radius-kartu); cursor: pointer; }
+.pt-pilihan__butir:has(input:checked) { border-color: var(--tl-aksen); background: var(--tl-aksen-lembut); }
+.pt-pilihan__butir input { width: var(--tl-spasi-20); height: var(--tl-spasi-20); margin: 0; accent-color: var(--tl-aksen); }
