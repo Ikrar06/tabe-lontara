@@ -7,8 +7,8 @@ Tiga lingkungan yang terpisah, supaya yang dicoba-coba tidak pernah merusak yang
 | | Dev (lokal) | Staging | Produksi |
 | --- | --- | --- | --- |
 | Untuk apa | Menulis dan mencoba kode di laptop | Mencoba gabungan semua jalur di HP sungguhan, latihan uji keamanan, latihan demo | Yang dibuka juri, penguji penetrasi, dan warga |
-| Alamat | `http://localhost:5173` (warga), `http://localhost:5174/petugas/` (dashboard), `http://localhost:8080` (server) | `https://tabe-lontara-stg.web.app` | `https://tabe-lontara.web.app` |
-| Project Google Cloud dan Firebase | Tidak punya sendiri. Memakai mode tiruan, atau menyambung ke project staging | `tabe-lontara-stg` | `tabe-lontara` |
+| Alamat | `http://localhost:5173` (warga), `http://localhost:5174/petugas/` (dashboard), `http://localhost:8080` (server) | `https://tabe-lontara.web.app` | `https://tabe-lontara-main.web.app` |
+| Project Google Cloud dan Firebase | Tidak punya sendiri. Memakai mode tiruan, atau menyambung ke project staging | `tabe-lontara` (nama tampilan "tabe-lontara-dev") | `tabe-lontara-main` |
 | Layanan Cloud Run | `uvicorn` di laptop | `tabe-server` di project staging | `tabe-server` di project produksi |
 | Nilai `LINGKUNGAN` (server) dan `VITE_LINGKUNGAN` (web) | `pengembangan` | `staging` | `produksi` |
 | Data | Tiruan atau data staging | Data contoh dan data uji. Boleh dihapus kapan saja | Data demo yang bersih. Tidak ada data uji |

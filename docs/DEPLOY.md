@@ -26,7 +26,7 @@ Ada tiga pilihan, urut dari yang paling cepat.
 2. **Subdomain `web.app` tambahan, gratis.** Di konsol Firebase, Hosting, "Add another site", isi ID situs lain. Hasilnya `https://<id-situs-baru>.web.app`. Berguna bila ID project terlanjur jelek. `firebase.json` lalu perlu isian `"site"` atau sasaran deploy.
 3. **Domain atau subdomain sendiri.** Bisa, misalnya `tabe.namadomain.id`. Syaratnya salah satu anggota punya domain dan bisa mengubah catatan DNS-nya. Langkah: konsol Firebase, Hosting, "Add custom domain", ketik subdomainnya, lalu pasang catatan DNS yang ditampilkan wisaya di penyedia domain (catatan TXT untuk bukti kepemilikan, lalu A atau CNAME). Sertifikat HTTPS dibuat otomatis setelah DNS menyebar; bisa beberapa menit sampai 24 jam, jadi jangan dilakukan pada hari sprint. Setelah itu tambahkan domainnya ke: Authentication (Authorized domains), pembatasan perujuk kunci web Firebase dan kunci Maps, domain reCAPTCHA untuk App Check, `ASAL_WEB_DIIZINKAN` di Cloud Run, dan CORS bucket.
 
-Usulan: pakai pilihan 1 untuk hackathon. Produksi di `tabe-lontara.web.app`, staging di `tabe-lontara-stg.web.app`; keduanya pendek, gratis, dan langsung HTTPS. Domain sendiri hanya bila sudah ada yang punya domain dan DNS-nya selesai paling lambat 18 Des.
+Dipakai pilihan 1 untuk hackathon. Produksi di `tabe-lontara-main.web.app`, staging di `tabe-lontara.web.app`; keduanya gratis dan langsung HTTPS. ID project sudah terlanjur dibuat begitu (K-23), jadi alamat rapi `tabe-lontara.web.app` milik staging. Bila alamat produksi ingin lebih pendek, tambahkan situs kedua di Hosting project produksi dengan ID situs yang masih kosong. Domain sendiri hanya bila sudah ada yang punya domain dan DNS-nya selesai paling lambat 18 Des.
 
 Subdomain milik pemerintah kota (`*.makassarkota.go.id`) hanya bisa dipasang oleh pengelola DNS Diskominfo. Itu cocok untuk tahap uji coba bersama, bukan untuk hackathon; jangan dijanjikan.
 
@@ -34,7 +34,7 @@ Alamat `*.run.app` milik Cloud Run tetap ada dan bisa dipanggil langsung. Karena
 
 ## Sekali saja, untuk tiap project
 
-Dikerjakan dua kali: untuk `tabe-lontara-stg` (staging) dan `tabe-lontara` (produksi). Kunci, akun petugas, dan kata sandi dibuat terpisah.
+Dikerjakan dua kali: untuk `tabe-lontara` (staging) dan `tabe-lontara-main` (produksi). Kunci, akun petugas, dan kata sandi dibuat terpisah.
 
 - [ ] Project Google Cloud dan Firebase dibuat dengan ID yang enak dibaca. Penagihan, batas belanja, dan peringatan anggaran (50, 90, 100 persen) terpasang.
 - [ ] API aktif: Gemini API, Cloud Run, Cloud Build, Artifact Registry, Firestore, Cloud Storage, Geocoding API, Maps JavaScript API, Secret Manager, Identity Toolkit, Firebase App Check, reCAPTCHA Enterprise.

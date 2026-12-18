@@ -153,6 +153,7 @@ Status: **Tetap** (sudah diputuskan tim atau tertulis di dokumen formal), **Usul
 - Alasan: data, akun, kunci, dan kuota terpisah, sehingga percobaan dan latihan uji keamanan tidak menyentuh yang dilihat juri.
 - Akibat: `docs/LINGKUNGAN.md`, `.firebaserc`, `server/env.staging.yaml`, `server/env.produksi.yaml`, `skrip/deploy.sh`. K-16 disesuaikan: pengembangan di laptop menyambung ke project staging, bukan ke produksi.
 - Ditinjau ulang bila: project kedua tidak bisa dibuat atau tidak bisa dibiayai. Cadangannya satu project dengan saluran pratinjau Hosting sebagai staging, dengan catatan data dan akun tidak terpisah.
+- 18 Des 2026, Irgi dan Deryl: ID project yang dibuat berbeda dari usulan. Staging = `tabe-lontara` (nama tampilan "tabe-lontara-dev", alamat `tabe-lontara.web.app`), produksi = `tabe-lontara-main` (`tabe-lontara-main.web.app`). `tabe-lontara-stg` tidak pernah dibuat. `.firebaserc` dan `server/env.*.yaml` disesuaikan di #21, lalu dokumen J6 (`docs/LINGKUNGAN.md`, `docs/DEPLOY.md`).
 
 ## K-24 Berkas kerja agen tidak masuk repositori
 - 17 Des 2026, Ikrar. Tetap.
