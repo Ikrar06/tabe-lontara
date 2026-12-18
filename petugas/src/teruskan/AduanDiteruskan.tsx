@@ -42,8 +42,7 @@ export function AduanDiteruskan({ kasus, hasil, cara, padaTutup }: PropSelesai) 
       padaTutup={padaTutup}
     >
       <p className="tl-teks-isi pt-rapat">
-        Kasus {kasus.id_kasus} diteruskan dengan {paket.foto.length} foto dan kategori {paket.kategori}
-        {cara === 'salin' ? ', disalin dengan tangan' : ''}. Status menjadi Diteruskan dan {kasus.jumlah_pelapor} pelapor melihatnya di HP mereka.
+        {paket.foto.length} foto, kategori {paket.kategori}{cara === 'salin' ? ', disalin dengan tangan' : ''}. {kasus.jumlah_pelapor} pelapor kini melihat status Diteruskan.
       </p>
       <div className="pt-tautan-bukti">
         <span className="tl-teks-isi-sedang-tebal">Tautan kirim bukti</span>

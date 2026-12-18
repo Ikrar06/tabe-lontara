@@ -42,8 +42,8 @@ export function LangkahAdaptor({ hasil, padaTersalin, tersalin }: PropLangkah) {
       <ol className="pt-langkah-daftar">
         <Langkah tanda="selesai" judul="Paket disusun" isi={`${paket.foto.length} foto, kategori ${paket.kategori}`} />
         <Langkah tanda={tersalin ? 'selesai' : 'sekarang'} judul="Salin perintah" isi={tersalin ? 'Sudah di papan klip' : 'Tekan tombol di bawah'} />
-        <Langkah tanda={tersalin ? 'sekarang' : 'menunggu'} judul="Tempel di tab Lontara+" isi="Form Buat Aduan, konsol browser" />
-        <Langkah tanda="menunggu" judul="Draf tersimpan" isi={'Muncul "Draft aduan tersimpan."'} />
+        <Langkah tanda={tersalin ? 'sekarang' : 'menunggu'} judul="Tempel di tab Lontara+" isi="Konsol di form Buat Aduan" />
+        <Langkah tanda="menunggu" judul="Draf tersimpan" isi="Berhenti sebelum Kirim Aduan" />
       </ol>
 
       <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua tl-tombol--penuh" onClick={() => void salin()}>
@@ -55,9 +55,6 @@ export function LangkahAdaptor({ hasil, padaTersalin, tersalin }: PropLangkah) {
           Browser menolak menyalin. Pakai Salin paket untuk menyalin tiap isian.
         </p>
       ) : null}
-      <p className="tl-teks-label-reguler pt-redup pt-rapat">
-        Di tab Lontara+ (form Buat Aduan), buka konsol, tempel perintah, tekan Enter. Pengisian berhenti di Simpan Draft.
-      </p>
     </>
   );
 }
