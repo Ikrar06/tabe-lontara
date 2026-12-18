@@ -1,0 +1,3 @@
+# Pustaka untuk skrip data (isi-data-contoh.py, bersihkan-data.py). Terpisah dari server/.
+# Pasang: python -m pip install -r skrip/requirements.txt
+firebase-admin==7.8.0

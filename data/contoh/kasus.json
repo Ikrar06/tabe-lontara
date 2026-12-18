@@ -1,0 +1,195 @@
+{
+  "catatan": "Data contoh untuk demo dan uji (butir D2). Isi dengan skrip/isi-data-contoh.py, hapus dengan skrip/bersihkan-data.py. ID dicadangkan khusus contoh: kasus K-9001 sampai K-9999, kode lacak TL-9001 sampai TL-9999. Server tidak pernah membuat ID di rentang ini. Cerita karangan, tanpa data pribadi sungguhan; nomor HP memakai awalan 0800 0000. menit_lalu dihitung dari saat skrip dijalankan.",
+  "kasus": [
+    {
+      "id_kasus": "K-9001",
+      "status": "diterima",
+      "kategori": "Jalan Bolong",
+      "judul_usulan": "4 warga melapor: jalan berlubang di Jl. Sultan Alauddin",
+      "nama_jalan": "Jl. Sultan Alauddin",
+      "kelurahan": "Gunung Sari",
+      "kecamatan": "Rappocini",
+      "titik": { "lintang": -5.1611, "bujur": 119.4362 },
+      "tingkat_mendesak": "tinggi",
+      "alasan_mendesak": "Lubang berada di lajur kendaraan dan sudah ada pengendara motor yang hampir jatuh.",
+      "tingkat_kerusakan": "sedang",
+      "aduan": [
+        { "kode_lacak": "TL-9001", "menit_lalu": 2, "kanal": "suara", "sejak": "Sepekan lalu", "judul": "Jalan berlubang di depan minimarket", "detail": "Ada lubang besar di jalan depan minimarket, kalau hujan tergenang. Tadi ada motor hampir jatuh di situ.", "detail_alamat": "Depan minimarket, sebelum lampu merah" },
+        { "kode_lacak": "TL-9002", "menit_lalu": 38, "kanal": "ketik", "judul": "Lubang di lajur kiri", "detail": "Lubangnya di lajur kiri dan cukup dalam. Tolong hubungi saya di [nomor HP] kalau perlu ditunjukkan tempatnya.", "detail_alamat": "Dekat halte, arah ke kampus", "kontak_pelapor": "0800 0000 0101", "disamarkan": ["nomor HP"] },
+        { "kode_lacak": "TL-9003", "menit_lalu": 74, "kanal": "suara", "judul": "Jalan rusak dan tergenang", "detail": "Aspal terkelupas dan berlubang, airnya tidak surut sejak pagi.", "detail_alamat": "Seberang minimarket" },
+        { "kode_lacak": "TL-9004", "menit_lalu": 118, "kanal": "suara", "sejak": "Dua hari lalu", "judul": "Lubang jalan membahayakan motor", "detail": "Lubang ini tidak kelihatan kalau malam. Sudah dua hari belum ada tanda peringatan.", "detail_alamat": "Sebelum lampu merah" }
+      ]
+    },
+    {
+      "id_kasus": "K-9002",
+      "status": "diperiksa",
+      "kategori": "Lampu Jalan",
+      "judul_usulan": "2 warga melapor: lampu jalan mati di Jl. Veteran Selatan",
+      "nama_jalan": "Jl. Veteran Selatan",
+      "kelurahan": "Maricaya Selatan",
+      "kecamatan": "Mamajang",
+      "titik": { "lintang": -5.1552, "bujur": 119.4188 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Ruas jalan gelap di malam hari dan warga takut melintas.",
+      "aduan": [
+        { "kode_lacak": "TL-9005", "menit_lalu": 95, "kanal": "ketik", "sejak": "Seminggu lalu", "judul": "Lampu jalan mati seminggu", "detail": "Lampu jalan mati sudah seminggu. Kalau malam gelap sekali, orang takut lewat.", "detail_alamat": "Dekat pasar, tiang ketiga dari simpang" },
+        { "kode_lacak": "TL-9006", "menit_lalu": 160, "kanal": "suara", "judul": "Jalan gelap dekat pasar", "detail": "Dua tiang lampu di dekat pasar tidak menyala. Pedagang pulang malam lewat jalan gelap.", "detail_alamat": "Samping pintu pasar" }
+      ]
+    },
+    {
+      "id_kasus": "K-9003",
+      "status": "diterima",
+      "kategori": "Drainase",
+      "judul_usulan": "3 warga melapor: got tersumbat di Jl. Abdullah Daeng Sirua",
+      "nama_jalan": "Jl. Abdullah Daeng Sirua",
+      "kelurahan": "Panaikang",
+      "kecamatan": "Panakkukang",
+      "titik": { "lintang": -5.1445, "bujur": 119.448 },
+      "tingkat_mendesak": "tinggi",
+      "alasan_mendesak": "Air got sudah masuk ke rumah warga dan meluap ke jalan setiap hujan.",
+      "aduan": [
+        { "kode_lacak": "TL-9007", "menit_lalu": 16, "kanal": "suara", "judul": "Got meluap ke jalan", "detail": "Got di depan gang tersumbat sampah, airnya meluap ke jalan setiap hujan.", "detail_alamat": "Depan gang, samping bengkel" },
+        { "kode_lacak": "TL-9008", "menit_lalu": 61, "kanal": "suara", "sejak": "Sejak semalam", "judul": "Air got masuk rumah", "detail": "Air got sudah masuk ke teras rumah sejak semalam. Baunya menyengat.", "detail_alamat": "Rumah kedua dari mulut gang" },
+        { "kode_lacak": "TL-9009", "menit_lalu": 140, "kanal": "ketik", "judul": "Saluran tersumbat", "detail": "Saluran air penuh sampah plastik dan lumpur.", "detail_alamat": "Depan gang" }
+      ]
+    },
+    {
+      "id_kasus": "K-9004",
+      "status": "diterima",
+      "kategori": "Pohon Tumbang",
+      "judul_usulan": "Pohon tumbang menutup separuh Jl. Urip Sumoharjo",
+      "nama_jalan": "Jl. Urip Sumoharjo",
+      "kelurahan": "Karuwisi",
+      "kecamatan": "Panakkukang",
+      "titik": { "lintang": -5.138, "bujur": 119.44 },
+      "tingkat_mendesak": "tinggi",
+      "alasan_mendesak": "Pohon menutup separuh jalan utama dan kendaraan harus bergantian lewat.",
+      "aduan": [
+        { "kode_lacak": "TL-9010", "menit_lalu": 27, "kanal": "suara", "judul": "Pohon tumbang menutup jalan", "detail": "Pohon besar tumbang dan menutup separuh jalan. Kendaraan bergantian lewat.", "detail_alamat": "Dekat jembatan penyeberangan" }
+      ]
+    },
+    {
+      "id_kasus": "K-9005",
+      "status": "diperiksa",
+      "kategori": "Sampah",
+      "judul_usulan": "2 warga melapor: sampah menumpuk di Jl. Terong",
+      "nama_jalan": "Jl. Terong",
+      "kelurahan": "Wajo Baru",
+      "kecamatan": "Bontoala",
+      "titik": { "lintang": -5.129, "bujur": 119.418 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Tumpukan sampah mulai menutup trotoar di dekat pasar.",
+      "aduan": [
+        { "kode_lacak": "TL-9011", "menit_lalu": 44, "kanal": "suara", "sejak": "Tiga hari lalu", "judul": "Sampah menumpuk di pasar", "detail": "Sampah menumpuk di pinggir jalan dekat pintu pasar, sudah tiga hari tidak diangkut.", "detail_alamat": "Pintu masuk pasar sisi timur" },
+        { "kode_lacak": "TL-9012", "menit_lalu": 190, "kanal": "ketik", "judul": "Tumpukan sampah bau", "detail": "Tumpukan sampah makin tinggi dan mulai menutup trotoar.", "detail_alamat": "Samping pos parkir" }
+      ]
+    },
+    {
+      "id_kasus": "K-9006",
+      "status": "diteruskan",
+      "kategori": "Lampu Jalan",
+      "judul_usulan": "2 warga melapor: lampu jalan padam di Jl. A. P. Pettarani",
+      "nama_jalan": "Jl. A. P. Pettarani",
+      "kelurahan": "Buakana",
+      "kecamatan": "Rappocini",
+      "titik": { "lintang": -5.156, "bujur": 119.437 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Deretan lampu padam di jalan utama yang ramai pada malam hari.",
+      "aduan": [
+        { "kode_lacak": "TL-9013", "menit_lalu": 1560, "kanal": "suara", "judul": "Lampu jalan padam di depan ruko", "detail": "Lampu jalan di depan deretan ruko padam, sudah beberapa malam.", "detail_alamat": "Depan ruko, sisi barat" },
+        { "kode_lacak": "TL-9014", "menit_lalu": 1800, "kanal": "ketik", "judul": "Jalan gelap", "detail": "Tiang lampu ada tetapi tidak menyala.", "detail_alamat": "Depan ruko" }
+      ]
+    },
+    {
+      "id_kasus": "K-9007",
+      "status": "diteruskan",
+      "kategori": "Drainase",
+      "judul_usulan": "Got tersumbat di Jl. Toddopuli Raya",
+      "nama_jalan": "Jl. Toddopuli Raya",
+      "kelurahan": "Borong",
+      "kecamatan": "Manggala",
+      "titik": { "lintang": -5.164, "bujur": 119.456 },
+      "tingkat_mendesak": "rendah",
+      "alasan_mendesak": "Air masih mengalir walau lambat dan belum meluap ke rumah.",
+      "aduan": [
+        { "kode_lacak": "TL-9015", "menit_lalu": 2400, "kanal": "suara", "judul": "Got tersumbat di depan gang", "detail": "Got di depan gang penuh endapan, air mengalir lambat.", "detail_alamat": "Depan gang, dekat warung" }
+      ]
+    },
+    {
+      "id_kasus": "K-9008",
+      "status": "selesai",
+      "kategori": "Sampah",
+      "judul_usulan": "Sampah menumpuk di trotoar Jl. Veteran Utara",
+      "nama_jalan": "Jl. Veteran Utara",
+      "kelurahan": "Bara-Baraya",
+      "kecamatan": "Makassar",
+      "titik": { "lintang": -5.14, "bujur": 119.42 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Pejalan kaki terpaksa turun ke badan jalan.",
+      "pesan_selesai": "Sampah di trotoar sudah diangkut petugas kebersihan. Terima kasih sudah melapor.",
+      "aduan": [
+        { "kode_lacak": "TL-9016", "menit_lalu": 4200, "kanal": "ketik", "judul": "Sampah menumpuk di trotoar", "detail": "Ada tumpukan sampah di trotoar, pejalan kaki harus turun ke jalan.", "detail_alamat": "Depan toko bangunan" }
+      ]
+    },
+    {
+      "id_kasus": "K-9009",
+      "status": "diterima",
+      "kategori": "Pipa PDAM Bocor",
+      "judul_usulan": "Pipa PDAM bocor di Jl. Perintis Kemerdekaan",
+      "nama_jalan": "Jl. Perintis Kemerdekaan",
+      "kelurahan": "Tamalanrea",
+      "kecamatan": "Tamalanrea",
+      "titik": { "lintang": -5.1335, "bujur": 119.4885 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Air bersih terbuang terus dan genangan mulai mengikis aspal.",
+      "aduan": [
+        { "kode_lacak": "TL-9017", "menit_lalu": 52, "kanal": "ketik", "sejak": "Sejak kemarin", "judul": "Pipa air bocor di pinggir jalan", "detail": "Air menyembur dari pipa di pinggir jalan sejak kemarin. Genangannya sampai ke tengah jalan.", "detail_alamat": "Depan halte, dekat gerbang kampus" }
+      ]
+    },
+    {
+      "id_kasus": "K-9010",
+      "status": "diperiksa",
+      "kategori": "Fasilitas umum",
+      "judul_usulan": "Pagar pembatas rusak di Jl. Penghibur",
+      "nama_jalan": "Jl. Penghibur",
+      "kelurahan": "Losari",
+      "kecamatan": "Ujung Pandang",
+      "titik": { "lintang": -5.1435, "bujur": 119.4075 },
+      "tingkat_mendesak": "sedang",
+      "alasan_mendesak": "Pagar yang patah berada di tepi laut yang ramai pengunjung.",
+      "aduan": [
+        { "kode_lacak": "TL-9018", "menit_lalu": 210, "kanal": "suara", "judul": "Pagar tepi pantai patah", "detail": "Pagar pembatas di tepi pantai patah dan miring ke arah laut. Banyak anak bermain di dekatnya.", "detail_alamat": "Dekat anjungan, sisi utara" }
+      ]
+    },
+    {
+      "id_kasus": "K-9011",
+      "status": "diterima",
+      "kategori": "Jalan Rusak",
+      "judul_usulan": "Jalan rusak di Jl. Daeng Tata Raya",
+      "nama_jalan": "Jl. Daeng Tata Raya",
+      "kelurahan": "Parang Tambung",
+      "kecamatan": "Tamalate",
+      "titik": { "lintang": -5.183, "bujur": 119.423 },
+      "tanpa_saran_agen": true,
+      "aduan": [
+        { "kode_lacak": "TL-9019", "menit_lalu": 8, "kanal": "suara", "judul": "Aspal mengelupas panjang", "detail": "Aspal mengelupas sepanjang kira-kira dua puluh meter, banyak kerikil lepas.", "detail_alamat": "Setelah masjid, arah ke kampus" }
+      ]
+    },
+    {
+      "id_kasus": "K-9012",
+      "status": "selesai",
+      "kategori": "Pangkas Pohon",
+      "judul_usulan": "Dahan pohon menutupi rambu di Jl. Perintis Kemerdekaan",
+      "nama_jalan": "Jl. Perintis Kemerdekaan",
+      "kelurahan": "Daya",
+      "kecamatan": "Biringkanaya",
+      "titik": { "lintang": -5.105, "bujur": 119.515 },
+      "tingkat_mendesak": "rendah",
+      "alasan_mendesak": "Rambu tertutup dahan, tetapi jalan masih bisa dilalui.",
+      "pesan_selesai": "Dahan yang menutupi rambu sudah dipangkas. Terima kasih sudah melapor.",
+      "aduan": [
+        { "kode_lacak": "TL-9020", "menit_lalu": 5800, "kanal": "ketik", "judul": "Rambu tertutup dahan pohon", "detail": "Rambu dilarang putar balik tertutup dahan pohon, pengendara tidak bisa melihatnya.", "detail_alamat": "Sebelum putaran, dekat SPBU" }
+      ]
+    }
+  ]
+}
