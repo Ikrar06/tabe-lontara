@@ -1,0 +1,24 @@
+# Pustaka server untuk produksi. Semua versi dikunci, termasuk turunannya.
+# Pasang: .venv\Scripts\python -m pip install -r requirements.txt
+# Pustaka untuk uji ada di requirements-dev.txt dan tidak masuk image.
+
+# Langsung
+fastapi==0.165.2
+starlette==1.10.0
+pydantic==2.14.4
+uvicorn==0.56.0
+python-dotenv==1.2.4
+
+# Turunan fastapi. Dikunci di bawah 1.46 karena google-adk 2.16 meminta opentelemetry-api <=1.45.2.
+opentelemetry-api==1.45.2
+
+# Turunan
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+click==8.5.1
+h11==0.16.0
+idna==3.22
+pydantic_core==2.50.5
+typing-inspection==0.4.5
+typing_extensions==4.16.0
