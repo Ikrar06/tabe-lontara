@@ -1,3 +1,4 @@
+import wordmark from '../maskot/wordmark-gelap.svg';
 import type { AduanSaya } from '@kontrak/tipe';
 import { el, isi } from '../alat/elemen';
 import { sapaan } from '../alat/waktu';
@@ -29,7 +30,7 @@ export function tampil(akar: HTMLElement): () => void {
   const hero = el(
     'header',
     { class: 'tl-hero' },
-    el('div', { class: 'tl-hero__baris' }, el('span', { class: 'tl-hero__logo' }, "Tabe'")),
+    el('div', { class: 'tl-hero__baris' }, el('img', { class: 'tl-hero__logo', src: wordmark, alt: "Tabe'", width: '296', height: '79' })),
     el('div', { class: 'tl-hero__baris' }, el('h1', { class: 'tl-teks-judul-1 tl-hero__sapa' }, `${sapaan()}, ada yang bisa dibantu?`), maskotLayar('diam').elemen),
     el(
       'section',
