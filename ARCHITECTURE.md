@@ -229,7 +229,7 @@ Bentuk dokumen persisnya ada di `kontrak/tipe.ts`.
 
 Waktu: string ISO 8601 berzona WITA (`+08:00`), dibuat server, sama di Firestore dan di API.
 
-Penomoran (usulan sprint): kode lacak `TL-` diikuti empat angka dari pencacah di Firestore (transaksi); id kasus `K-` diikuti tiga angka. Kode bukti: 6 karakter acak aman, hanya hash yang disimpan.
+Penomoran (usulan sprint): kode lacak `TL-` diikuti empat angka dari pencacah di Firestore (transaksi); id kasus `K-` diikuti tiga angka. Kode bukti: 22 karakter acak dari `secrets.token_urlsafe(16)` (128 bit), hanya hash SHA-256 yang disimpan (`docs/KEAMANAN.md`).
 
 Indeks yang dibutuhkan (`firestore.indexes.json`): `kasus` menurut `status` dan `waktu_diubah` menurun; `kasus` menurut `kategori`, `status`, `geohash`; indeks vektor pada `aduan.vektor` (768, kosinus) bila pencarian vektor Firestore dipakai. Bila indeks vektor belum siap, kemiripan dihitung di server atas kandidat hasil saringan geohash (jumlahnya kecil).
 
