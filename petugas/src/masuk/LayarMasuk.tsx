@@ -43,7 +43,7 @@ export function LayarMasuk({ pesan }: { pesan?: string }) {
           <img className="pt-masuk__wordmark" src={wordmark} alt="Tabe' Lontara" width="296" height="79" />
         </h1>
         <p className="tl-teks-isi-besar pt-kepala__keterangan">
-          Dasbor petugas untuk memeriksa aduan warga Makassar dan meneruskannya ke Lontara+.
+          Periksa aduan warga Makassar, lalu teruskan ke Lontara+.
         </p>
       </section>
 
@@ -86,7 +86,7 @@ export function LayarMasuk({ pesan }: { pesan?: string }) {
         {daring ? null : <p className="tl-teks-label pt-redup pt-rapat">Sambungan terputus. Sambungkan internet untuk masuk.</p>}
         {MODE_TIRUAN ? (
           <p className="tl-teks-label pt-redup pt-rapat">
-            Mode contoh di laptop: yang tampil setelah masuk adalah data contoh, bukan aduan sungguhan. Email dan kata sandi apa pun diterima dan tidak disimpan.
+            Mode contoh: data di dalam bukan aduan sungguhan. Email dan kata sandi apa pun diterima, tidak disimpan.
           </p>
         ) : null}
       </form>

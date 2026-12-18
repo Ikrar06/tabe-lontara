@@ -25,5 +25,5 @@ export interface PenyediaSesi {
 }
 
 export const PESAN_TANPA_HAK =
-  'Akun ini belum diberi hak petugas, jadi Anda dikeluarkan lagi. Minta pengelola Tabe\' menambahkan hak petugas ke akun Anda.';
-export const PESAN_GAGAL_PERIKSA = 'Hak petugas tidak bisa diperiksa, jadi Anda dikeluarkan. Coba masuk lagi.';
+  'Akun ini belum punya hak petugas. Minta pengelola Tabe\' menambahkannya.';
+export const PESAN_GAGAL_PERIKSA = 'Hak petugas belum bisa diperiksa. Coba masuk lagi.';

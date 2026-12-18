@@ -48,7 +48,7 @@ export function AduanDiteruskan({ kasus, hasil, cara, padaTutup }: PropSelesai) 
       <div className="pt-tautan-bukti">
         <span className="tl-teks-isi-sedang-tebal">Tautan kirim bukti</span>
         <span className="tl-teks-label-reguler pt-redup">
-          Sudah ikut di detail aduan. Petugas lapangan membuka tautannya, lalu memotret hasil langsung dari kamera.
+          Sudah ada di detail aduan. Petugas lapangan memotret hasil lewat tautan ini.
         </span>
         <span className="tl-teks-label pt-tautan-bukti__alamat">{tautan}</span>
         <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" onClick={() => void salin()}>

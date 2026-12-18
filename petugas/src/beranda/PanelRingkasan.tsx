@@ -77,7 +77,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
             <LabelAI />
           </div>
           <span className="tl-teks-label-reguler pt-redup">
-            {data ? `${butir.length} kasus yang paling perlu perhatian, diperbarui ${tanggalJamWita(data.diperbarui)}` : 'Kasus yang paling perlu perhatian menurut Tabe\''}
+            {data ? `${butir.length} kasus paling mendesak, diperbarui ${tanggalJamWita(data.diperbarui)}` : 'Kasus yang paling perlu perhatian menurut Tabe\''}
           </span>
         </div>
         <div className="pt-ringkas__aksi">
@@ -107,7 +107,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
         <Keadaan ikon="peringatan" judul="Ringkasan belum bisa dimuat" isi="Periksa sambungan, lalu tekan Perbarui." />
       ) : null}
       {ringkasan.keadaan === 'siap' && butir.length === 0 ? (
-        <Keadaan ikon="info" judul="Belum ada ringkasan" isi="Tekan Perbarui supaya Tabe' menyusun kasus yang paling perlu perhatian." />
+        <Keadaan ikon="info" judul="Belum ada ringkasan" isi="Tekan Perbarui untuk menyusun daftar kasus mendesak." />
       ) : null}
       {butir.length > 0 ? (
         <ol className="pt-ringkas__daftar">
@@ -119,7 +119,7 @@ export function PanelRingkasan({ ringkasan, kasus, daring, padaBuka }: PropPanel
 
       <p className="pt-catatan tl-teks-label-reguler pt-rapat">
         <Ikon nama="info" />
-        Diurutkan Tabe' dari jumlah pelapor, lama aduan belum ditangani, risiko keselamatan, dan kedekatan dengan sekolah, pasar, atau rumah sakit. Petugas tetap yang memeriksa dan memutuskan.
+        Diurutkan Tabe' dari jumlah pelapor, lama menunggu, risiko, dan dekat sekolah, pasar, atau rumah sakit. Petugas yang memutuskan.
       </p>
     </section>
   );

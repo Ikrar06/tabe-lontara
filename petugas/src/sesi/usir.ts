@@ -8,7 +8,7 @@ type Pendengar = () => void;
 const pendengar = new Set<Pendengar>();
 
 export const PESAN_DIUSIR =
-  'Sesi Anda berakhir atau hak petugas akun ini sudah dicabut, jadi Anda dikeluarkan. Masuk lagi untuk melanjutkan.';
+  'Sesi berakhir atau hak petugas dicabut. Masuk lagi untuk lanjut.';
 
 export function padaDitolakHak(fungsi: Pendengar): () => void {
   pendengar.add(fungsi);

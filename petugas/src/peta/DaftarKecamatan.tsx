@@ -30,7 +30,7 @@ export function DaftarKecamatan({ kasus, idTerpilih, padaPilih }: PropDaftar) {
     <div className="pt-kecamatan">
       <p className="pt-catatan tl-teks-label-reguler pt-rapat">
         <Ikon nama="info" />
-        Peta belum tersambung, jadi kasus ditampilkan per kecamatan. Kecamatan dengan pelapor terbanyak ada di atas.
+        Peta belum tersambung. Kasus ditampilkan per kecamatan, pelapor terbanyak di atas.
       </p>
       {kelompokkan(kasus).map((kelompok) => (
         <section key={kelompok.kecamatan} className="pt-kecamatan__kelompok" aria-label={`Kecamatan ${kelompok.kecamatan}`}>

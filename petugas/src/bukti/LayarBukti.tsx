@@ -103,7 +103,7 @@ export function LayarBukti({ bukti, kasus, daring, padaUlang }: PropLayar) {
             </Keadaan>
           ) : null}
           {bukti.keadaan === 'siap' && tampil.length === 0 ? (
-            <Keadaan ikon="centangBulat" nada="baik" judul="Tidak ada bukti di sini" isi="Bukti muncul setelah petugas lapangan memotret hasil penanganan lewat tautan bukti." />
+            <Keadaan ikon="centangBulat" nada="baik" judul="Tidak ada bukti di sini" isi="Bukti muncul setelah petugas lapangan memotret hasil penanganan." />
           ) : null}
           {tampil.length > 0 ? (
             <>

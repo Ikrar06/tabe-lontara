@@ -22,7 +22,7 @@ type Tahap =
   | { nama: 'selesai'; hasil: HasilTeruskan; cara: CaraTeruskan };
 
 const PESAN_DRAF_GAGAL =
-  'Form Lontara+ belum sampai tersimpan sebagai draf. Isian yang sudah tertulis mungkin masih ada di form, jadi periksa dulu sebelum mengulang.';
+  'Draf belum tersimpan di Lontara+. Periksa isian di form sebelum mengulang.';
 
 interface PropDialog {
   kasus: Kasus;
@@ -112,7 +112,7 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
     const { hasil } = tahap;
     return (
       <Dialog judul="Salin paket ke Lontara+" keterangan={perihal} lambang={<Maskot />} padaTutup={tutupBilaBoleh}>
-        <p className="tl-teks-isi pt-rapat">Salin tiap isian ke form Buat Aduan Lontara+, simpan sebagai draf, lalu tekan tombol di bawah.</p>
+        <p className="tl-teks-isi pt-rapat">Salin tiap isian ke form Lontara+, simpan sebagai draf, lalu tekan tombol di bawah.</p>
         <SalinPaket hasil={hasil} />
         {galatTandai}
         <div className="pt-dialog__aksi">
@@ -130,7 +130,7 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
   const { hasil } = tahap;
   return (
     <Dialog judul="Teruskan ke form Lontara+" keterangan={perihal} lambang={<Maskot />} padaTutup={tutupBilaBoleh}>
-      <p className="tl-teks-isi pt-rapat">Tabe' sudah menyusun kasus ini untuk form Buat Aduan Lontara+. Biasanya selesai dalam kurang dari satu menit.</p>
+      <p className="tl-teks-isi pt-rapat">Tabe' mengisi form Lontara+ untuk kasus ini. Biasanya kurang dari satu menit.</p>
       <LangkahAdaptor hasil={hasil} tersalin={tersalin} padaTersalin={() => setTersalin(true)} />
       {galatTandai}
       <div className="pt-dialog__aksi">

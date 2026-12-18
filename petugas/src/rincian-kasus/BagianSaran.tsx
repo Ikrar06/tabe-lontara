@@ -73,7 +73,7 @@ export function TanpaSaran() {
     <section className="pt-catatan" aria-label="Tanpa saran Tabe'">
       <Ikon nama="info" />
       <p className="tl-teks-isi pt-rapat">
-        Tabe' belum memberi saran untuk kasus ini. Periksa cerita pelapor, lalu isi sendiri judul dan kategorinya di bawah.
+        Belum ada saran Tabe'. Isi judul dan kategori dari cerita pelapor.
       </p>
     </section>
   );
