@@ -1,5 +1,7 @@
+import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Ikon } from '../komponen/Ikon';
+import { isoWita, jamWita } from '../utilitas/waktu';
 
 export interface TabKepala<K extends string> {
   kunci: K;
@@ -15,11 +17,23 @@ interface PropKepala<K extends string> {
   padaTab?(kunci: K): void;
   cari?: { nilai: string; petunjuk: string; padaUbah(nilai: string): void };
   daring: boolean;
+  /** Memuat ulang langganan data; tombol Coba lagi hanya tampil bila diisi. */
+  padaCobaLagi?(): void;
   children?: ReactNode;
 }
 
+/** Jam terakhir data masih tersambung, dicatat saat sambungan putus (acuan petugas-keadaan-sulit.png). */
+function useJamPutus(daring: boolean): string {
+  const [jam, setJam] = useState('');
+  useEffect(() => {
+    setJam(daring ? '' : jamWita(isoWita(new Date())));
+  }, [daring]);
+  return jam;
+}
+
 /** Kepala bergradasi di tiap menu: judul, tab, kolom cari, dan pita sambungan terputus. */
-export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAktif, padaTab, cari, daring, children }: PropKepala<K>) {
+export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAktif, padaTab, cari, daring, padaCobaLagi, children }: PropKepala<K>) {
+  const jamPutus = useJamPutus(daring);
   return (
     <header className="tl-hero tl-hero--dasbor pt-kepala">
       <div className="pt-kepala__atas">
@@ -28,10 +42,16 @@ export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAkt
           {keterangan ? <p className="tl-teks-isi-sedang pt-kepala__keterangan">{keterangan}</p> : null}
         </div>
         {daring ? null : (
-          <p className="pt-kepala__putus tl-teks-label" role="status">
+          <div className="pt-kepala__putus tl-teks-label" role="status">
             <Ikon nama="putus" ukuran={16} />
-            Sambungan terputus. Tombol dimatikan sampai tersambung lagi.
-          </p>
+            <span>Sambungan terputus.{jamPutus ? ` Data terakhir ${jamPutus} WITA.` : ''}</span>
+            {padaCobaLagi ? (
+              <button type="button" className="pt-kepala__coba" onClick={padaCobaLagi}>
+                <Ikon nama="muatUlang" ukuran={16} />
+                Coba lagi
+              </button>
+            ) : null}
+          </div>
         )}
         {cari ? (
           <label className="pt-cari">

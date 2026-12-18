@@ -85,6 +85,7 @@ export function LayarBukti({ bukti, kasus, daring, padaUlang }: PropLayar) {
           setIdPilih(null);
         }}
         daring={daring}
+        padaCobaLagi={padaUlang}
       />
       <div className="pt-dua-kolom">
         <section className="pt-panel pt-panel--daftar" aria-label="Bukti masuk">

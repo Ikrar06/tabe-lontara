@@ -6,7 +6,7 @@ import { susunPerintah } from './perintah-adaptor';
 
 type Tanda = 'selesai' | 'sekarang' | 'menunggu';
 
-function Langkah({ tanda, judul, isi }: { tanda: Tanda; judul: string; isi: string }) {
+export function Langkah({ tanda, judul, isi }: { tanda: Tanda; judul: string; isi: string }) {
   return (
     <li className={`pt-langkah pt-langkah--${tanda}`}>
       <span className="pt-langkah__tanda">{tanda === 'selesai' ? <Ikon nama="centang" ukuran={16} /> : null}</span>
@@ -56,7 +56,7 @@ export function LangkahAdaptor({ hasil, padaTersalin, tersalin }: PropLangkah) {
         </p>
       ) : null}
       <p className="tl-teks-label-reguler pt-redup pt-rapat">
-        Buka tab Lontara+ yang sudah login di form Buat Aduan, buka konsol browser, tempel perintah, lalu tekan Enter. Pengisian berhenti di Simpan Draft; tombol Kirim Aduan tidak ditekan.
+        Di tab Lontara+ (form Buat Aduan), buka konsol, tempel perintah, tekan Enter. Pengisian berhenti di Simpan Draft.
       </p>
     </>
   );

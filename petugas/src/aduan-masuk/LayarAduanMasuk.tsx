@@ -72,6 +72,7 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
         padaTab={gantiTab}
         cari={{ nilai: cari, petunjuk: 'Cari nomor kasus atau nama jalan', padaUbah: setCari }}
         daring={daring}
+        padaCobaLagi={padaUlang}
       />
       <div className="pt-dua-kolom">
         <section className="pt-panel pt-panel--daftar" aria-label="Daftar aduan">

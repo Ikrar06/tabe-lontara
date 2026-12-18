@@ -9,7 +9,7 @@ import { Ikon } from '../komponen/Ikon';
 import { pesanGalat } from '../utilitas/galat';
 import { useAksi } from '../utilitas/kait';
 import { AduanDiteruskan } from './AduanDiteruskan';
-import { LangkahAdaptor } from './LangkahAdaptor';
+import { Langkah, LangkahAdaptor } from './LangkahAdaptor';
 import { SalinPaket } from './SalinPaket';
 
 export type ModeTeruskan = 'adaptor' | 'salin';
@@ -92,6 +92,15 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
     return (
       <Dialog judul="Belum berhasil diteruskan" keterangan={perihal} lambang={<Maskot />} padaTutup={padaTutup}>
         <p className="tl-teks-isi pt-rapat">{tahap.pesan}</p>
+        {hasil ? (
+          <ol className="pt-langkah-daftar">
+            <Langkah tanda="selesai" judul="Foto aduan" isi={`${hasil.paket.foto.length} foto`} />
+            <Langkah tanda="selesai" judul="Lokasi dan alamat" isi={hasil.paket.pilih_saran} />
+            <Langkah tanda="selesai" judul="Detail aduan" isi="Cerita pelapor dan tautan bukti" />
+            <Langkah tanda="selesai" judul="Judul dan kategori" isi={hasil.paket.kategori} />
+            <Langkah tanda="sekarang" judul="Draf Lontara+" isi="Belum tersimpan" />
+          </ol>
+        ) : null}
         <div className="pt-dialog__aksi">
           <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={!hasil} onClick={() => hasil && setTahap({ nama: 'salin', hasil })}>
             Salin paket

@@ -56,6 +56,7 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
         }}
         cari={{ nilai: cari, petunjuk: 'Cari kasus, jalan, atau kelurahan', padaUbah: setCari }}
         daring={daring}
+        padaCobaLagi={padaUlang}
       />
       <div className="pt-dua-kolom pt-dua-kolom--peta">
         <section className="pt-panel pt-panel--peta" aria-label="Peta kasus">
