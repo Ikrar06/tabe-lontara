@@ -266,3 +266,12 @@ button.tl-butir { cursor: pointer; }
 .tl-catat .tl-kartu__kepala { padding-bottom: var(--tl-spasi-12); }
 .tl-catat__tanda { display: grid; color: var(--tl-status-selesai); }
 .tl-catat__tanda--kurang { color: var(--tl-darurat); }
+
+/* Keadaan sulit warga (acuan docs/layar/warga-keadaan-sulit.png) */
+.tl-kepala--lembar { padding: var(--tl-atas) var(--tl-tepi-layar) 0; }
+.tl-langkah { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--tl-spasi-8); }
+.tl-langkah__butir { display: grid; grid-template-columns: 32px 1fr; align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12) var(--tl-spasi-16); }
+.tl-langkah__nomor { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--tl-radius-kecil); background: var(--tl-abu-100); font: 700 13px/18px var(--tl-huruf); }
+.tl-butir__ikon--darurat { background: var(--tl-darurat); color: var(--tl-teks-di-oranye); }
+.tl-butir__ikon--kaca { background: var(--tl-kaca-isi); color: var(--tl-teks-di-oranye); }
+.tl-kartu--kaca.tl-butir { color: var(--tl-teks-di-oranye); }

@@ -3,6 +3,7 @@ import { el, isi } from '../alat/elemen';
 import { ikon } from '../komponen/ikon';
 import { kartuLacak, kartuLacakMemuat, kartuLacakTidakAda } from '../komponen/kartu-lacak';
 import { keadaan } from '../komponen/label';
+import { maskotLayar } from '../komponen/maskot';
 import { pindah } from '../router';
 import { daftarAduanSaya, rapikanKode } from '../simpan/aduan-saya';
 import { pantauDaftar, sedangDiproses } from './pantau-daftar';
@@ -63,13 +64,33 @@ export function tampil(akar: HTMLElement): () => void {
     );
     const tampilkan = entri.filter((satu) => lolos(lacakDari(satu), saringan));
     if (entri.length === 0) {
-      isi(wadahDaftar, keadaan('daftar', 'Belum ada aduan', 'Aduan yang Anda kirim dari HP ini muncul di sini.', el('a', { class: 'tl-tombol', href: '#/lapor' }, 'Laporkan masalah')));
+      isi(wadahDaftar, ...kosong());
     } else if (tampilkan.length === 0) {
       isi(wadahDaftar, keadaan('cari', 'Tidak ada di sini', `Belum ada aduan dengan tahap ${NAMA_SARINGAN[saringan].toLowerCase()}.`));
     } else {
-      isi(wadahDaftar, el('div', { class: 'tl-bagian' }, 'Terbaru'), ...tampilkan.map(kartu));
+      const memuat = entri.some((satu) => !daftar.hasil(satu.kode_lacak));
+      isi(wadahDaftar, el('div', { class: 'tl-bagian', role: 'status' }, memuat ? 'Mengambil kabar terbaru' : 'Terbaru'), ...tampilkan.map(kartu));
     }
   };
+
+  /** Acuan w17: belum ada aduan dari HP ini. Ajak melapor, atau cari nomor dari HP lain. */
+  const kosong = (): HTMLElement[] => [
+    el(
+      'div',
+      { class: 'tl-keadaan' },
+      maskotLayar('diam', 'tl-maskot--sedang').elemen,
+      el('div', { class: 'tl-keadaan__judul' }, 'Belum ada aduan dari HP ini'),
+      el('div', { class: 'tl-keadaan__isi' }, 'Aduan yang Anda kirim akan muncul di sini, lengkap dengan kabar terbarunya.'),
+      el('a', { class: 'tl-tombol tl-tombol--sedang', href: '#/lapor' }, ikon('mikrofon', 20), 'Laporkan masalah'),
+    ),
+    el(
+      'button',
+      { type: 'button', class: 'tl-kartu tl-butir', onclick: () => isianCari.focus() },
+      el('span', { class: 'tl-butir__ikon tl-butir__ikon--abu' }, ikon('cari', 24)),
+      el('span', {}, el('span', { class: 'tl-butir__judul' }, 'Pernah melapor dari HP lain?'), el('br', {}), el('span', { class: 'tl-butir__isi' }, 'Cari nomor aduannya di kolom atas')),
+      ikon('kanan', 20),
+    ),
+  ];
 
   const cari = (kejadian: Event): void => {
     kejadian.preventDefault();
