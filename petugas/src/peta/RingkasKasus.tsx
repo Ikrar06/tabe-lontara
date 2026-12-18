@@ -1,4 +1,5 @@
 import type { Kasus } from '@kontrak/tipe';
+import maskot from '@maskot/maskot.svg';
 import { ChipStatus, Keterangan, LABEL_TINGKAT, LabelAI } from '../komponen/dasar';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
@@ -23,15 +24,20 @@ export function RingkasKasus({ kasus, padaTutup, padaPeriksa }: PropRingkas) {
             <Ikon nama="tutup" />
           </button>
         </div>
-        <h2 className="tl-teks-judul-3 pt-rapat">{kasus.judul_usulan || 'Aduan tanpa judul'}</h2>
-        <Keterangan ikon="lokasi">
-          {kasus.nama_jalan}, Kel. {kasus.kelurahan}, Kec. {kasus.kecamatan}
-        </Keterangan>
+        <div className="pt-rincian__judul">
+          <h2 className="tl-teks-judul-3 pt-rapat">{kasus.judul_usulan || 'Aduan tanpa judul'}</h2>
+          <Keterangan ikon="lokasi">
+            {kasus.nama_jalan}, Kel. {kasus.kelurahan}, Kec. {kasus.kecamatan}
+          </Keterangan>
+        </div>
         <Foto alamat={kasus.foto[0]} alt={`Foto kasus ${kasus.id_kasus}`} bentuk="utama" />
         {kasus.tingkat_mendesak ? (
           <div className="pt-cerita">
             <div className="pt-cerita__kepala">
-              <span className="tl-teks-isi-tebal">Mendesak: {LABEL_TINGKAT[kasus.tingkat_mendesak]}</span>
+              <span className="tl-teks-isi-tebal pt-judul-maskot">
+                <img className="pt-maskot pt-maskot--kecil" src={maskot} alt="" />
+                Mendesak: {LABEL_TINGKAT[kasus.tingkat_mendesak]}
+              </span>
               <LabelAI lembut />
             </div>
             {kasus.alasan_mendesak ? <p className="tl-teks-isi pt-rapat">{kasus.alasan_mendesak}</p> : null}

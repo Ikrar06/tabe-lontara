@@ -3,6 +3,7 @@ import type { Kasus } from '@kontrak/tipe';
 import type { Pantauan } from '../data/kait';
 import { Keadaan, Kerangka, LabelAI } from '../komponen/dasar';
 import { KepalaHalaman } from '../kerangka/KepalaHalaman';
+import { cocokKata } from '../aduan-masuk/saring';
 import { PETA_TERSEDIA } from '../lingkungan';
 import { pesanGalat } from '../utilitas/galat';
 import { DaftarKecamatan } from './DaftarKecamatan';
@@ -35,9 +36,11 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
   const [saringan, setSaringan] = useState<Saringan>('aktif');
   const [idPilih, setIdPilih] = useState<string | null>(null);
   const [petaGagal, setPetaGagal] = useState(false);
+  const [cari, setCari] = useState('');
 
   const semua = kasus.keadaan === 'siap' ? kasus.data : [];
-  const tampil = semua.filter(SARING[saringan]);
+  const kata = cari.trim().toLowerCase();
+  const tampil = semua.filter((k) => SARING[saringan](k) && cocokKata(k, kata));
   const terpilih = tampil.find((k) => k.id_kasus === idPilih) ?? null;
   const pakaiPeta = PETA_TERSEDIA && !petaGagal;
 
@@ -51,6 +54,7 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
           setSaringan(baru);
           setIdPilih(null);
         }}
+        cari={{ nilai: cari, petunjuk: 'Cari kasus, jalan, atau kelurahan', padaUbah: setCari }}
         daring={daring}
       />
       <div className="pt-dua-kolom pt-dua-kolom--peta">
@@ -70,7 +74,11 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
             </Keadaan>
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length === 0 ? (
-            <Keadaan ikon="peta" judul="Tidak ada kasus di saringan ini" isi="Pilih saringan lain di atas untuk melihat kasus lainnya." />
+            kata === '' ? (
+              <Keadaan ikon="peta" judul="Tidak ada kasus di saringan ini" isi="Pilih saringan lain di atas untuk melihat kasus lainnya." />
+            ) : (
+              <Keadaan ikon="cari" judul="Tidak ada yang cocok" isi="Coba kata lain, atau hapus kata cari." />
+            )
           ) : null}
           {kasus.keadaan === 'siap' && tampil.length > 0 && saringan === 'mendesak' ? (
             <p className="tl-teks-label-reguler pt-redup pt-daftar__catatan" role="note">

@@ -4,7 +4,8 @@ import type { Urutan } from './DaftarKasus';
 
 const BOBOT: Record<Tingkat, number> = { tinggi: 3, sedang: 2, rendah: 1 };
 
-function cocok(kasus: Kasus, kata: string): boolean {
+/** Kata cari sudah dirapikan (huruf kecil, tanpa spasi tepi). Kata kosong cocok dengan semua kasus. */
+export function cocokKata(kasus: Kasus, kata: string): boolean {
   if (kata === '') return true;
   const bahan = [kasus.id_kasus, kasus.judul_usulan, kasus.nama_jalan, kasus.kelurahan, kasus.kecamatan, kasus.kategori];
   return bahan.some((teks) => teks.toLowerCase().includes(kata));
@@ -24,7 +25,7 @@ const PEMBANDING: Record<Urutan, (a: Kasus, b: Kasus) => number> = {
 /** Kasus pada satu tab status, disaring kata cari, diurutkan. Tidak mengubah daftar asal. */
 export function saringKasus(semua: Kasus[], status: Status, cari: string, urutan: Urutan): Kasus[] {
   const kata = cari.trim().toLowerCase();
-  return semua.filter((k) => k.status === status && cocok(k, kata)).sort(PEMBANDING[urutan]);
+  return semua.filter((k) => k.status === status && cocokKata(k, kata)).sort(PEMBANDING[urutan]);
 }
 
 export function hitungPerStatus(semua: Kasus[]): Record<Status, number> {
