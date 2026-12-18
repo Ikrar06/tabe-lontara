@@ -83,7 +83,7 @@ tabe-lontara/
 |   |-- model.py           model Pydantic, cermin kontrak/tipe.ts
 |   |-- periksa.py         pemeriksaan ulang masukan
 |   |-- simpan.py          akses Firestore dan Storage
-|   |-- rute/              token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan
+|   |-- rute/              token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
 |   |-- agen/              __init__.py (antarmuka), pengolah, alat, instruksi      [J2]
 |   |-- requirements.txt
 |   '-- Dockerfile
@@ -171,7 +171,7 @@ async def susun_ringkasan() -> dict: ...
 - Saat aduan diterima, server membuat `lacak/{kode_lacak}`. HP menyimpan kode dan waktu di `localStorage` (kunci `tabe.aduan_saya`), tanpa data pribadi.
 - Layar Aduan saya dan Detail aduan berlangganan dokumen `lacak` lewat `onSnapshot`. Perubahan status dari dashboard sampai ke HP dalam sekitar 2 detik.
 - Aturan Firestore mengizinkan `get` satu dokumen `lacak` bagi siapa pun, menolak `list`. Jadi hanya pemegang kode yang bisa membaca.
-- Dokumen `lacak` tidak memuat cerita lengkap, nama, atau koordinat.
+- Dokumen `lacak` tidak memuat cerita lengkap, nama, koordinat, foto, atau alamat foto, karena kode lacak pendek dan bisa ditebak. Foto warga hanya terlihat petugas. Foto sesudah (foto pekerjaan petugas) diminta Detail aduan lewat `GET /api/lacak/{kode}/foto` (App Check, batas laju) sebagai alamat bertanda tangan 15 menit, hanya bila `kabar_selesai.ada_foto_sesudah` bernilai `true`.
 - Dari HP lain, warga memasukkan kode lacak. Bila data browser dihapus, daftar di HP itu hilang; ini batasan yang dicatat.
 
 ## Alur 5: dashboard petugas (A8)
@@ -218,7 +218,7 @@ Firestore mode Native di `asia-southeast2`. Foto di Cloud Storage for Firebase (
 | `aduan` | Isian aduan, asal titik, geohash, vektor kemiripan, `id_kasus`, `kanal`, `kode_lacak` | Server | Petugas |
 | `kasus` | Kategori, titik, `jumlah_pelapor`, usulan judul dan kategori, tingkat mendesak dan alasan, status, `nomor_tiket_lontara` | Server | Petugas |
 | `kasus/{id}/jejak` | Langkah agen: alat, ringkasan masukan, hasil, alasan, waktu | Server | Petugas |
-| `lacak` | Status, kategori, judul, nama jalan, waktu tiap tahap, ringkasan jejak, kabar selesai | Server | Pemegang kode (`get` saja) |
+| `lacak` | Status, kategori, judul, nama jalan, waktu tiap tahap, ringkasan jejak, kabar selesai (tanpa foto dan alamat foto) | Server | Pemegang kode (`get` saja) |
 | `kasus_publik` (Lapis C) | Kategori, petak geohash presisi 7, nama jalan, status, jumlah pelapor | Server | Siapa pun |
 | `bukti` | Foto petugas lapangan, titik, waktu, hasil cek, keputusan | Server | Petugas |
 | `tautan_bukti` | Hash kode, `id_kasus`, status | Server | Tidak ada |
