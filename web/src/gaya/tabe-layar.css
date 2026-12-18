@@ -375,3 +375,12 @@ button.tl-butir { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   .tl-lembar, .tl-tirai--keluar .tl-lembar { animation: none; }
 }
+
+/* W21 kamera ditolak: lapisan penuh di atas sesi suara, sesi tetap berjalan di belakang. */
+.tl-lapis { position: fixed; inset: 0; z-index: 20; width: min(100%, var(--tl-layar-warga-maks)); margin-inline: auto; overflow-y: auto; animation: tl-lapis-masuk 240ms var(--tl-gerak-keluar) both; }
+.tl-lapis .tl-izin__lembar { animation: tl-lembar-masuk 320ms var(--tl-gerak-keluar) both; }
+@keyframes tl-lapis-masuk { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  .tl-lapis .tl-izin__lembar { animation: none; }
+  .tl-lapis { animation-duration: 150ms; }
+}

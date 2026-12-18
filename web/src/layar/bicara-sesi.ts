@@ -6,6 +6,7 @@ import { menitDetik } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import type { NamaIkon } from '../komponen/ikon';
 import { buatKartuSusun } from '../komponen/kartu-aduan';
+import { bukaKameraDitolak } from '../komponen/lapis-kamera-ditolak';
 import { pitaGalat } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
 import { alamatSetelahSusun, ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
@@ -87,6 +88,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     tombolKamera.setAttribute('aria-pressed', String(nyala));
   };
 
+  let tutupLapis: (() => void) | undefined;
   const tekanKamera = async (): Promise<void> => {
     if (kameraNyala) {
       sesi.matikanKamera();
@@ -102,8 +104,8 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       }
       aturKamera(true);
     } catch {
-      // Acuan w21: kamera ditolak, foto tetap bisa dari galeri, atau lanjut tanpa foto.
-      if (aktif) isi(wadahGalat, pitaGalat('Kamera belum diizinkan', 'Pilih foto dari galeri, atau lanjut tanpa foto.', { label: 'Pilih foto', jalankan: () => pilihGaleri.click() }));
+      // Acuan w21: lapisan menggantikan jendela kamera; percakapan suara tetap berjalan.
+      if (aktif) tutupLapis = bukaKameraDitolak(utama, { galeri: () => pilihGaleri.click(), cobaLagi: () => void tekanKamera(), fokusKembali: tombolKamera });
     } finally {
       tombolKamera.disabled = false;
     }
@@ -198,6 +200,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
 
   return () => {
     aktif = false;
+    tutupLapis?.();
     maskot.hancurkan();
     clearInterval(detak);
     clearTimeout(lambat);
