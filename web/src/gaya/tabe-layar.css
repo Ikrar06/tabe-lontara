@@ -303,12 +303,14 @@ button.tl-butir { cursor: pointer; }
 
 /* Kirim bukti (jalur J7) */
 .tl-acuan { flex-direction: row; align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-12); }
+.tl-bukti__logo { width: 40px; height: 40px; border-radius: var(--tl-radius-sedang); }
 .tl-bukti-kamera { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--tl-radius-besar); background: var(--tl-hitam-hangat); }
 .tl-bukti-kamera--kosong { align-content: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-24); background: var(--tl-abu-100); text-align: center; }
 .tl-bukti-kamera__gambar { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tl-bukti-kamera__potret { position: absolute; bottom: var(--tl-spasi-16); }
 .tl-bukti-kamera__ulang { position: absolute; top: var(--tl-spasi-12); right: var(--tl-spasi-12); }
 .tl-bukti-kamera__waktu { position: absolute; left: var(--tl-spasi-12); bottom: var(--tl-spasi-12); background: var(--tl-hitam-hangat); color: var(--tl-tombol-teks); }
+.tl-bukti-kamera .tl-bukti__tanda { top: var(--tl-spasi-12); left: var(--tl-spasi-12); bottom: auto; }
 .tl-catat { gap: 0; }
 .tl-catat__baris { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--tl-spasi-12); align-items: center; padding: var(--tl-spasi-12) 0; border-top: 1px solid var(--tl-garis); }
 .tl-catat .tl-kartu__kepala { padding-bottom: var(--tl-spasi-12); }

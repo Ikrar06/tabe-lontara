@@ -16,7 +16,7 @@ export function tampilanTerkirim(bukti: Bukti): HTMLElement {
   return el(
     'main',
     { class: 'tl-layar' },
-    keadaan('centangBulat', 'Bukti sudah terkirim', 'Petugas di kantor akan memeriksa bukti ini. Tautan ini tidak bisa dipakai lagi.'),
+    keadaan('centangBulat', 'Bukti sudah terkirim', 'Petugas akan memeriksanya. Tautan ini tidak bisa dipakai lagi.'),
     el(
       'section',
       { class: 'tl-kartu' },
@@ -34,11 +34,11 @@ export function tampilanTautan(jenis: 'memuat' | 'tidak_ada' | 'sudah_dipakai' |
     jenis === 'memuat'
       ? keadaan('jam', 'Membuka tautan bukti', 'Sebentar, mengambil data aduan.')
       : jenis === 'sudah_dipakai'
-        ? keadaan('centangBulat', 'Tautan ini sudah dipakai', 'Bukti untuk aduan ini sudah dikirim. Satu tautan hanya untuk satu kali kirim.')
+        ? keadaan('centangBulat', 'Tautan ini sudah dipakai', 'Satu tautan hanya untuk satu kali kirim.')
         : jenis === 'ditutup'
           ? keadaan('peringatan', 'Tautan ini sudah ditutup', 'Minta tautan baru ke petugas yang meneruskan aduan ini.')
           : jenis === 'tidak_ada'
-            ? keadaan('cari', 'Tautan tidak ditemukan', 'Periksa lagi tautannya. Salin seluruh alamat dari catatan aduan, jangan terpotong.')
+            ? keadaan('cari', 'Tautan tidak ditemukan', 'Periksa lagi tautannya, jangan sampai terpotong.')
             : keadaan('tanpaSinyal', 'Belum bisa membuka tautan', pesan ?? 'Periksa internet Anda, lalu muat ulang halaman ini.');
   return el('main', { class: 'tl-layar tl-layar--tengah' }, isiTengah);
 }
