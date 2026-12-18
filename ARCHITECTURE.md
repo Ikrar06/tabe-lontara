@@ -77,16 +77,19 @@ tabe-lontara/
 |-- petugas/               dashboard React
 |   '-- src/               api.ts, masuk, beranda, aduan-masuk, rincian-kasus, peta, bukti, teruskan
 |-- server/
-|   |-- main.py            aplikasi FastAPI, CORS, pendaftaran rute
-|   |-- setelan.py         membaca variabel lingkungan
+|   |-- main.py            aplikasi FastAPI, pagar (kepala keamanan, batas badan, galat seragam), CORS, rute
+|   |-- setelan.py         membaca dan memeriksa variabel lingkungan, menolak menyala bila tidak sah
 |   |-- klien.py           klien Gemini, Firestore, Storage (dibuat sekali)
 |   |-- model.py           model Pydantic, cermin kontrak/tipe.ts
 |   |-- periksa.py         pemeriksaan ulang masukan
 |   |-- simpan.py          akses Firestore dan Storage
-|   |-- rute/              token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
+|   |-- rute/              sehat, token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
 |   |-- agen/              __init__.py (antarmuka), pengolah, alat, instruksi      [J2]
-|   |-- requirements.txt
-|   '-- Dockerfile
+|   |-- uji/               uji pytest (conftest.py di server/ menyetel lingkungan uji)
+|   |-- requirements.txt         pustaka produksi, semua versi dikunci
+|   |-- requirements-dev.txt     ditambah pustaka uji, tidak masuk image
+|   |-- Dockerfile               image Cloud Run, berjalan sebagai uid 10001
+|   '-- .dockerignore, .gcloudignore   menahan .env, .venv, dan uji di luar image dan unggahan
 |-- adaptor/
 |   |-- isi-form-lontara.js      pengisi form, teruji 13 Des
 |   '-- teruskan-paket.js        pembungkus: PaketLontara masuk, {berhasil, langkah, pesan} keluar
@@ -260,7 +263,7 @@ Ringkasan. Rancangan lengkap, pemetaan ke OWASP, dan daftar periksa sebelum alam
 | Kunci | `GEMINI_API_KEY` dan `MAPS_API_KEY_SERVER` hanya di variabel lingkungan Cloud Run atau Secret Manager. Tidak di repositori, tidak di kode web |
 | Browser | Hanya memegang token Live sementara, konfigurasi Firebase (bukan rahasia), dan kunci Maps JavaScript yang dibatasi domain |
 | Penulisan | Browser tidak menulis Firestore. Aturan menolak semua tulis |
-| Masukan | Server memeriksa ulang kategori, panjang teks, titik, ukuran foto |
+| Masukan | Server memeriksa ulang kategori, panjang teks, titik, ukuran foto. Badan permintaan paling besar 2 MB |
 | Suntikan perintah | Ucapan, teks, dan gambar warga diperlakukan sebagai data. Instruksi sistem menyatakannya; alat agen tidak bisa meneruskan atau menghapus |
 | Petugas | Rute Petugas memeriksa ID token Firebase dan klaim `petugas: true` lewat satu pemeriksa bersama. Pendaftaran akun dimatikan di konsol |
 | Data pribadi | Tidak meminta NIK, KK, KTP, nomor HP. `lacak` dan `kasus_publik` tanpa cerita, nama, atau koordinat presisi |
@@ -270,7 +273,7 @@ Ringkasan. Rancangan lengkap, pemetaan ke OWASP, dan daftar periksa sebelum alam
 | Foto | Hanya JPEG, paling besar 400 KB, disandi ulang di server (EXIF terbuang), nama acak, tanpa akses publik. Dibagikan lewat alamat bertanda tangan berumur pendek |
 | Tautan bukti | Kode acak 128 bit, disimpan sebagai hash, sekali pakai |
 | Kepala keamanan | HSTS, CSP, `nosniff`, `X-Frame-Options`, `Referrer-Policy: no-referrer`, `Permissions-Policy` di `firebase.json` dan di middleware server |
-| Galat dan log | Jawaban gagal tanpa jejak tumpukan. Log tanpa isi aduan, kontak, atau token. `/docs` mati di produksi |
+| Galat dan log | Jawaban gagal berbentuk `{ "galat": Galat }` tanpa jejak tumpukan. Log tanpa isi aduan, kontak, atau token. `/docs` hanya hidup di pengembangan |
 | CORS | Hanya asal di `ASAL_WEB_DIIZINKAN` |
 | Lokasi | Titik di luar Makassar ditandai untuk petugas, tidak ditolak diam-diam |
 
@@ -280,13 +283,18 @@ Daftar lengkap dan contoh bentuk ada di `.env.example`. Nama model selalu dibaca
 
 | Nama | Dipakai | Isi |
 | --- | --- | --- |
+| `LINGKUNGAN` | Server | `pengembangan`, `staging`, atau `produksi`. Server menolak menyala bila kosong atau tidak dikenal (`docs/LINGKUNGAN.md`) |
+| `VITE_LINGKUNGAN` | Web | Sama dengan `LINGKUNGAN`. Pita "Uji coba" hanya tampil di `staging` |
+| `APP_CHECK_WAJIB` | Server | `1` di staging dan produksi; server menolak menyala bila bukan. Di laptop boleh `0` |
+| `VERSI` | Server | Tujuh huruf pertama hash commit, diisi `skrip/deploy.sh` dan dijawab `/api/sehat`. Di laptop `lokal` |
+| `PORT` | Server | Diisi Cloud Run. Bawaan image 8080 |
 | `GEMINI_API_KEY` | Server | Kunci Gemini API |
 | `MODEL_LIVE`, `MODEL_LIVE_CADANGAN` | Server | `gemini-4-live`, `gemini-3.8-live` |
 | `MODEL_FLASH`, `MODEL_EMBEDDING`, `DIMENSI_EMBEDDING` | Server | `gemini-3.8-flash`, `gemini-embedding-2`, 768 |
 | `MAPS_API_KEY_SERVER` | Server | Kunci Geocoding API, dibatasi ke API itu |
 | `GOOGLE_CLOUD_PROJECT`, `WILAYAH`, `BUCKET_FOTO` | Server | Project, `asia-southeast2`, nama bucket |
 | `AMBANG_KEMIRIPAN`, `JARAK_GABUNG_METER` | Server | 0,82 dan 100 |
-| `ASAL_WEB_DIIZINKAN` | Server | Daftar asal untuk CORS |
+| `ASAL_WEB_DIIZINKAN` | Server | Daftar asal untuk CORS, dipisah koma, tanpa `*`. `localhost` hanya di pengembangan |
 | `VITE_FIREBASE_*` | Web, dashboard | Konfigurasi Firebase |
 | `VITE_MAPS_API_KEY_BROWSER`, `VITE_MAPS_MAP_ID` | Dashboard | Kunci Maps JavaScript dibatasi domain |
 | `VITE_ALAMAT_API` | Web, dashboard | `/api` |
@@ -298,7 +306,7 @@ Daftar lengkap dan contoh bentuk ada di `.env.example`. Nama model selalu dibaca
 | --- | --- | --- |
 | Web warga | `http://localhost:5173` | Vite meneruskan `/api` ke 8080 |
 | Dashboard | `http://localhost:5174/petugas/` | Sama |
-| Server | `http://localhost:8080` | `uvicorn main:app --reload --port 8080` |
+| Server | `http://localhost:8080` | Dari `server/` dengan Python di `server/.venv`: `python -m uvicorn main:app --reload --port 8080`. Butuh `server/.env` berisi `LINGKUNGAN=pengembangan` |
 | Firestore | Project cloud tim | Emulator tidak dipakai supaya sedikit bagian bergerak (usulan sprint). Data contoh diisi dan dibersihkan dengan `skrip/` |
 
 Mikrofon, kamera, dan GPS di browser hanya jalan di `https` atau `localhost`. Untuk mencoba dari HP sebelum deploy, pakai alamat hosting pratinjau, bukan alamat IP laptop.
