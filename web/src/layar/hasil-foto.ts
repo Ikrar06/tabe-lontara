@@ -44,7 +44,7 @@ function kartuBaca(kartu: KartuAduan, taksiran: Taksiran, ubahKategori: () => vo
   return el(
     'section',
     { class: 'tl-kartu tl-hasil-foto__baca', 'aria-label': "Yang Tabe' baca dari foto" },
-    el('div', { class: 'tl-kartu__kepala' }, el('div', { class: 'tl-kartu__kepala-kiri' }, el('img', { class: 'tl-maskot--kecil', src: maskot, alt: '' }), el('span', { class: 'tl-teks-isi-tebal' }, "Tabe' membaca foto ini")), labelPerkiraan()),
+    el('div', { class: 'tl-kartu__kepala' }, el('div', { class: 'tl-kartu__kepala-kiri' }, el('img', { class: 'tl-maskot--kecil', src: maskot, alt: '' }), el('span', { class: 'tl-teks-isi-tebal' }, "Tabe' membaca foto ini")), taksiran.keadaan === 'gagal' ? null : labelPerkiraan()),
     el(
       'div',
       { class: 'tl-hasil-foto__baris' },
@@ -95,7 +95,7 @@ export function tampil(akar: HTMLElement): () => void {
         gambar();
       })
       .catch(() => {
-        if (!aktif) return;
+        if (!aktif || ambilKartu().foto[0] !== foto) return;
         taksiran = { keadaan: 'gagal' };
         gambar();
       });
@@ -104,9 +104,11 @@ export function tampil(akar: HTMLElement): () => void {
   const cekSerupa = (kartu: KartuAduan): void => {
     if (!kartu.lokasi || !kartu.kategori || kartu.kategori === kategoriDicek) return;
     kategoriDicek = kartu.kategori;
+    const dicek = kartu.kategori;
+    serupa = undefined;
     kasusSekitar({ lintang: kartu.lokasi.lintang, bujur: kartu.lokasi.bujur }, kartu.kategori)
       .then((daftar) => {
-        if (!aktif) return;
+        if (!aktif || kategoriDicek !== dicek) return;
         serupa = daftar[0];
         gambar();
       })
