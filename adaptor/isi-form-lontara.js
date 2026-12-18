@@ -33,7 +33,7 @@
  * atau { berkas: File }. Batas Lontara+: JPG/PNG, maksimal 10 MB per berkas.
  */
 
-async function isiAduanLontara(paket, { akhir = 'draft' } = {}) {
+async function isiAduanLontara(paket, { akhir = 'draft', padaSaranPertama = null } = {}) {
   const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
   const simpul = () => [...document.querySelectorAll('flt-semantics')];
   const teks = (n) =>
@@ -58,11 +58,18 @@ async function isiAduanLontara(paket, { akhir = 'draft' } = {}) {
   if (!(await tunggu(() => simpul().length > 5))) gagal('lapisan aksesibilitas tidak aktif');
 
   const gulir = async (y) => {
-    const wadah = simpul()
-      .filter((n) => /scroll|auto/.test(getComputedStyle(n).overflowY))
-      .sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
-    if (wadah) wadah.scrollTop = y;
-    await tidur(900);
+    // Flutter kadang mengembalikan posisi gulir, jadi dipastikan dan diulang.
+    for (let i = 0; i < 4; i++) {
+      const wadah = simpul()
+        .filter((n) => /scroll|auto/.test(getComputedStyle(n).overflowY))
+        .sort((a, b) => b.scrollHeight - a.scrollHeight)[0];
+      if (wadah) wadah.scrollTop = y;
+      await tidur(900);
+      if (wadah && wadah.isConnected) {
+        const tujuan = Math.min(y, wadah.scrollHeight - wadah.clientHeight);
+        if (Math.abs(wadah.scrollTop - tujuan) < 50) return;
+      }
+    }
   };
   const ketik = async (label, isi) => {
     const el = await tunggu(() =>
@@ -127,8 +134,18 @@ async function isiAduanLontara(paket, { akhir = 'draft' } = {}) {
 
   // 3. Lokasi: cari alamat, pilih saran, pastikan titik.
   await gulir(450);
+  const tombol = () => simpul().filter((n) => n.getAttribute('role') === 'button');
+  const tombolAwal = new Set(tombol().map((n) => n.id));
   await ketik('Cari alamat', paket.cariAlamat);
-  await tekan(paket.pilihSaran);
+  if (!(await tunggu(() => simpul().find((n) => teks(n).startsWith(paket.pilihSaran))))) {
+    // Saran yang diminta tidak ada: pakai saran pertama dan laporkan. Saran
+    // adalah tombol yang baru muncul setelah mengetik, berisi alamat berkoma.
+    const pertama = tombol().find((n) => !tombolAwal.has(n.id) && teks(n).includes(','));
+    if (!pertama) gagal('tombol "' + paket.pilihSaran + '" tidak ditemukan');
+    if (padaSaranPertama) padaSaranPertama(teks(pertama));
+    pertama.click();
+    await tidur(1200);
+  } else await tekan(paket.pilihSaran);
   await tidur(1500);
   await tekan('Titik Koordinat Sudah Sesuai', { persis: true });
   await ketik('Masukkan detail lokasi', paket.detailAlamat.slice(0, 200));
@@ -146,8 +163,10 @@ async function isiAduanLontara(paket, { akhir = 'draft' } = {}) {
   }
 
   // 5. Akhir: simpan draft (bawaan) atau kirim.
-  if (akhir === 'draft') await tekan('Simpan Draft', { persis: true });
-  else if (akhir === 'kirim') {
+  if (akhir === 'draft') {
+    await gulir(99999); // tombol ada di bawah pilihan izin WhatsApp (form 18 Des 2026)
+    await tekan('Simpan Draft', { persis: true });
+  } else if (akhir === 'kirim') {
     if (!paket.kategori) gagal('kategori wajib diisi untuk mengirim');
     await gulir(99999);
     await tekan('Kirim Aduan', { persis: true });
