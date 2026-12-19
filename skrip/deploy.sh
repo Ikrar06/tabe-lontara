@@ -58,23 +58,29 @@ if grep -r -l -E 'PRIVATE KEY|GEMINI_API_KEY' publik >/dev/null 2>&1; then
 fi
 
 echo "== Memasang server ke Cloud Run ($project) =="
+# --source . karena Dockerfile ada di akar: image memuat server/, data/kategori-lontara.json, dan
+# docs/INSTRUKSI-SISTEM-TABE.md (K-31). Isi unggahan dibatasi daftar izin di .gcloudignore.
+# --no-cpu-throttling supaya olah_aduan di latar setelah jawaban 201 tetap mendapat CPU. Di produksi
+# min-instances 1, jadi satu instans ditagih terus. Jangan menaikkan --max-instances: batas laju
+# dihitung per instans.
 berkas_env=$(mktemp)
 trap 'rm -f "$berkas_env"' EXIT
 cat "server/env.$lingkungan.yaml" > "$berkas_env"
 printf 'VERSI: "%s"\n' "$versi" >> "$berkas_env"
 gcloud run deploy tabe-server \
   --project "$project" \
-  --source server \
+  --source . \
   --region asia-southeast2 \
   --service-account "tabe-server@$project.iam.gserviceaccount.com" \
   --allow-unauthenticated \
-  --min-instances "$min" --max-instances "$maks" \
+  --min-instances "$min" --max-instances "$maks" --no-cpu-throttling \
   --concurrency 40 --memory 1Gi --timeout 60 \
   --env-vars-file "$berkas_env" \
   --set-secrets "GEMINI_API_KEY=GEMINI_API_KEY:latest,MAPS_API_KEY_SERVER=MAPS_API_KEY_SERVER:latest"
 
 echo "== Memasang aturan dan hosting ($project) =="
-firebase deploy --project "$lingkungan" --only firestore:rules,firestore:indexes,storage
+# Storage belum dinyalakan di kedua project. Tambahkan lagi ",storage" setelah Storage aktif.
+firebase deploy --project "$lingkungan" --only firestore:rules,firestore:indexes
 firebase deploy --project "$lingkungan" --only hosting
 
 echo "== Selesai: $lingkungan, versi $versi =="
