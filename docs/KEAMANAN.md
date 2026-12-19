@@ -203,7 +203,7 @@ CORS di server: hanya asal di `ASAL_WEB_DIIZINKAN` (domain hosting, dan `localho
 ### Rantai pasok dan repositori
 
 - `package-lock.json` dan `requirements.txt` dengan versi terkunci. Pasang dengan `npm ci`, bukan `npm install`.
-- Sebelum deploy: `npm audit --omit=dev` di `web/` dan `petugas/`, `pip-audit -r server/requirements.txt`. Temuan tinggi atau kritis diperbaiki atau dicatat alasannya.
+- Sebelum deploy: `python skrip/periksa-keamanan.py --bangun` (pasang sekali `python -m pip install -r skrip/requirements.txt`). Skrip menjalankan `npm audit --omit=dev` di `web/` dan `petugas/`, `pip-audit` pada `server/requirements.txt` dan `skrip/requirements.txt`, lalu memeriksa hasil build, berkas terlacak, histori git, dan pesan commit (T6, T12, T32). Keluar dengan kode 1 bila ada yang GAGAL. Temuan tinggi atau kritis diperbaiki atau dicatat alasannya. Untuk build produksi, jalankan di laptop yang punya `.env.production`.
 - Pustaka baru hanya dengan alasan, dan periksa nama paketnya benar (salah ketik nama paket adalah cara serangan yang umum, termasuk nama yang dikarang agen).
 - Di GitHub: nyalakan Secret scanning, Push protection, dan Dependabot alerts. Cabang `main` tanpa dorong paksa.
 - `Dockerfile`: citra dasar resmi `python:3.13-slim`, berjalan sebagai pengguna bukan root, hanya menyalin folder `server/`.
