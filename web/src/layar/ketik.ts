@@ -58,12 +58,10 @@ export function tampil(akar: HTMLElement): () => void {
     tombolKirim.disabled = nilai;
   };
 
+  // Tidak ada warga yang ditolak karena lokasi (keputusan 19 Des 2026): tempat di luar Makassar tetap dicatat,
+  // server yang menandainya untuk petugas (kontrak/api.md), dan tanda itu tidak disebutkan kepada warga.
   const pakaiLokasi = (tempat: HasilLokasi, sumber: 'gps' | 'disebut_warga'): void => {
     isi(wadahPilihan);
-    if (!tempat.di_makassar) {
-      tabeBilang("Tempat itu di luar Kota Makassar. Tabe' hanya menerima aduan untuk wilayah Makassar. Sebutkan nama jalan di Makassar, ya.");
-      return;
-    }
     setelLokasi({ lintang: tempat.lintang, bujur: tempat.bujur, sumber, nama_jalan: tempat.nama_jalan, kelurahan: tempat.kelurahan, kecamatan: tempat.kecamatan });
     tabeBilang(`Saya catat lokasinya di ${ringkasTempat(tempat)}.`);
   };

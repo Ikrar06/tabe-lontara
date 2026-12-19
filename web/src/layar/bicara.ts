@@ -67,7 +67,9 @@ export function tampil(akar: HTMLElement): () => void {
 
   async function sambung(): Promise<void> {
     const titik = await lokasiHp();
-    const lokasi_awal: HasilLokasi | undefined = titik.jenis === 'ada' && titik.lokasi.di_makassar ? titik.lokasi : undefined;
+    // Titik GPS di luar Makassar tetap dikirim sebagai lokasi awal: Tabe' mengonfirmasi atau menanyakan tempat
+    // masalahnya, dan server yang menandai lokasi di luar Makassar untuk petugas (keputusan 19 Des 2026).
+    const lokasi_awal: HasilLokasi | undefined = titik.jenis === 'ada' ? titik.lokasi : undefined;
     if (!aktif) return;
     try {
       const baru = await buatSesi();
