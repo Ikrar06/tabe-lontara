@@ -27,7 +27,7 @@ Aturan sebelum beku kode:
 
 ## Masalah
 
-Melapor masalah kota lewat Lontara+ mensyaratkan pembuatan akun dengan email serta pengisian formulir bertahap mulai dari foto, titik lokasi, detail alamat, detail aduan, judul, hingga memilih satu dari 47 kategori. Bagi lansia, warga yang tidak memiliki email, dan pengguna baru, rangkaian langkah tersebut menjadi penghalang untuk melapor. Tabe' Lontara hadir sebagai pintu masuk yang sederhana: warga cukup bercerita tanpa mengunduh aplikasi dan tanpa login, lalu aduan dirapikan sebelum diteruskan ke Lontara+.
+Melapor masalah kota lewat aplikasi Lontara+ mensyaratkan login dengan akun, lalu mengisi form bertahap mulai dari foto, titik lokasi, detail alamat, detail aduan, judul, hingga memilih satu dari 47 kategori. Bagi lansia dan warga yang baru pertama kali melapor, form panjang ini menjadi penghalang. Tabe' Lontara hadir sebagai pintu masuk yang sederhana: warga cukup bercerita tanpa mengunduh aplikasi dan tanpa login, lalu aduan dirapikan dan diperiksa petugas sebelum diteruskan ke Lontara+.
 
 <!-- Samakan angka dan kutipan pendukung dengan deck (slide 02 sampai 04) bila perlu ditambahkan sebelum beku kode; jangan mengarang angka baru. -->
 
@@ -172,6 +172,10 @@ Rancangan kendali, pemetaan ke OWASP Top 10:2025, dan lingkup untuk penguji ada 
 - Status di `main` per 19 Des: sesi Gemini Live (`web/src/live/`), isi agen pengolah (`server/agen/`), dan rute API bisnis di `server/` masih dalam pengerjaan jalur terkait dan belum tersambung penuh di `main`.
 
 <!-- Perbarui sebelum beku kode: hapus poin yang sudah selesai dan tambahkan fitur rancangan yang belum sempat dibangun, misalnya App Check, web push, Tanya layanan, atau cangkang offline. -->
+
+## Rencana lanjutan
+
+- Sambungan langsung ke Lontara+ lewat API resmi, dikerjakan sesudah lomba bersama pengelolanya. Yang diganti hanya adaptor penerusan: aduan langsung menjadi tiket tanpa mengisi form dari browser petugas, dan petugas tetap memeriksa aduan sebelum diteruskan.
 
 ## Tim
 

@@ -14,7 +14,7 @@ Pintu masuk yang mudah ke Lontara+, bukan sistem aduan baru. Tiket resmi tetap a
 
 ## Masalah
 
-Melapor lewat Lontara+ mensyaratkan akun (dengan email), lalu mengisi form bertahap: foto, titik, detail alamat, detail aduan, judul, dan satu dari 47 kategori. Bagi lansia, warga yang tidak punya email, dan pengguna baru, itu penghalang. Angka dan kutipan pendukung ada di deck (slide 02 sampai 04); pakai angka yang sama, jangan mengarang angka baru.
+Melapor lewat aplikasi Lontara+ mensyaratkan login dengan akun, lalu mengisi form bertahap: foto, titik, detail alamat, detail aduan, judul, dan satu dari 47 kategori. Bagi lansia dan warga yang baru pertama kali melapor, form panjang ini penghalang. Angka dan kutipan pendukung ada di deck (slide 02 sampai 04); pakai angka yang sama, jangan mengarang angka baru.
 
 ## Pengguna
 
