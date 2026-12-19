@@ -64,6 +64,27 @@ test('teks asal tidak diubah dan pemanggilan berulang tetap sama', () => {
   assert.equal(samarkan(sekali.teks).teks, sekali.teks);
 });
 
+test('penanda yang sudah ada tidak disamarkan lagi pada putaran berikutnya', () => {
+  const contoh = [
+    'kata sandi saya rahasia123',
+    'OTP 123456',
+    'pin saya 4321',
+    'password: abc, hubungi 081234567890',
+    'NIK saya 7371012345678901, email a@b.co',
+  ];
+  for (const asal of contoh) {
+    const sekali = samarkan(asal);
+    const dua = samarkan(sekali.teks);
+    assert.equal(dua.teks, sekali.teks, asal);
+    assert.deepEqual(dua.jenis, []);
+  }
+});
+
+test('kata pengisi tidak dianggap kata sandi', () => {
+  assert.equal(samarkan('kata sandi saya [kata sandi atau kode]').teks, 'kata sandi saya [kata sandi atau kode]');
+  assert.equal(samarkan('lupa pin saya').teks, 'lupa pin saya');
+});
+
 test('rapikanNomorHp hanya menerima nomor HP', () => {
   assert.equal(rapikanNomorHp('0812-3456-7890'), '081234567890');
   assert.equal(rapikanNomorHp('+62 812 3456 7890'), '+6281234567890');

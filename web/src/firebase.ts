@@ -52,11 +52,15 @@ export async function siapkanAppCheck(): Promise<void> {
  * Token untuk kepala X-Firebase-AppCheck. undefined bila App Check belum disetel
  * (laptop dengan mode tiruan). Bila pengambilan token gagal, permintaan tetap dikirim
  * tanpa kepala dan server yang menolak; browser tidak memutuskan boleh atau tidak.
+ * `sekaliPakai` untuk rute yang menghabiskan token (POST /api/token-live).
  */
-export async function tokenAppCheck(): Promise<string | undefined> {
+export async function tokenAppCheck(sekaliPakai = false): Promise<string | undefined> {
   if (!firebaseTersedia() || !env.VITE_RECAPTCHA_KUNCI_SITUS) return undefined;
   try {
-    const { getToken } = await import('firebase/app-check');
+    const { getToken, getLimitedUseToken } = await import('firebase/app-check');
+    // Token sekali pakai tidak disimpan di cache dan bisa ditandai terpakai oleh server,
+    // jadi token yang tersalin tidak bisa dipakai ulang untuk membuka sesi Live.
+    if (sekaliPakai) return (await getLimitedUseToken(await appCheck())).token;
     return (await getToken(await appCheck(), false)).token;
   } catch {
     return undefined;
