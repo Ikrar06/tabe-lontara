@@ -27,20 +27,23 @@ Identitas Git menentukan siapa yang tampil sebagai kontributor di GitHub. Pastik
 
 | Orang | Jalur | Folder |
 | --- | --- | --- |
-| Deryl | J0, J1, J2, J3 | `kontrak/`, akar, `server/`, `web/src/live/` |
-| Ikrar | J4, J5, J7 | `web/` selain `live/` dan `bukti/`, `petugas/`, `web/src/bukti/` |
+| Deryl | J0, J1, J2, J3 | `kontrak/`, akar, `server/` selain berkas J1b, `web/src/live/` |
+| Ikrar | J4, J5, J7, J1b | `web/` selain `live/` dan `bukti/`, `petugas/`, `web/src/bukti/`, rute server petugas dan lokasi (J1b) |
 | Irgi | J6, penguji utama | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md`, status di `TASKS.md` |
 
 | Jalur | Folder yang boleh disunting |
 | --- | --- |
 | J0 Kontrak dan akar | `kontrak/`, berkas di akar, `firebase.json`, `firestore.rules`, `.githooks/` |
-| J1 Server | `server/` kecuali `server/agen/` |
+| J1 Server | `server/` kecuali `server/agen/` dan berkas J1b |
+| J1b Rute petugas dan lokasi | `server/rute/kasus.py`, `server/rute/bukti.py`, `server/rute/lokasi.py`, `server/rute/lacak.py`, `server/geokode.py`, `server/simpan_kasus.py`, beserta ujinya (`server/uji/test_<nama>.py`); di `server/main.py` hanya baris `include_router` rute itu, termasuk menyelesaikan bentrok di baris tersebut |
 | J2 Agen pengolah | `server/agen/` |
 | J3 Live | `web/src/live/` |
 | J4 Layar warga | `web/` kecuali `web/src/live/` dan `web/src/bukti/` |
 | J5 Dashboard | `petugas/` |
 | J6 Penerusan dan data | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md` |
 | J7 Kirim bukti | `web/src/bukti/` |
+
+J1b dipisah dari J1 pada 19 Des supaya rute server dikerjakan dua orang. Berkas `server/` lainnya tetap milik J1; kebutuhan J1b di sana (model, klien, pemeriksa, setelan, pustaka) ditulis di issue. Setiap PR J1b ditinjau Deryl sebelum digabung.
 
 Satu agen bekerja di satu jalur, di satu salinan kerja, di satu cabang. Jangan menjalankan dua agen di folder yang sama. Butuh perubahan di luar jalur? Jangan disunting; minta ke pemilik jalurnya. `kontrak/` adalah sumber bentuk data dan alamat API; jangan mengarang isian atau alamat di luarnya.
 
