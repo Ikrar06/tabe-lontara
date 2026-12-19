@@ -233,6 +233,20 @@ def test_cors_pendahuluan_asal_diizinkan(klien):
     _cek_kepala_keamanan(jawaban)
 
 
+def test_cors_pendahuluan_kode_bukti_di_kepala(klien):
+    # Rute 12 dan 13 membawa kode bukti di kepala X-Kode-Bukti (kontrak #45).
+    jawaban = klien.options(
+        "/api/bukti",
+        headers={
+            "origin": ASAL_WEB,
+            "access-control-request-method": "POST",
+            "access-control-request-headers": "content-type, x-firebase-appcheck, x-kode-bukti",
+        },
+    )
+    assert jawaban.status_code == 200
+    assert "x-kode-bukti" in jawaban.headers["access-control-allow-headers"].lower()
+
+
 @pytest.mark.parametrize(
     "kepala",
     [

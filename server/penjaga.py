@@ -142,7 +142,7 @@ def alamat_ip(request: Request) -> tuple[str, str]:
 
 
 def _rute(request: Request) -> str:
-    """Pola rute (misalnya /api/bukti/{kode}), bukan alamat sebenarnya."""
+    """Pola rute (misalnya /api/kasus/{id_kasus}/status), bukan alamat sebenarnya."""
     rute = request.scope.get("route")
     return getattr(rute, "path", None) or "-"
 

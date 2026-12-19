@@ -57,9 +57,9 @@ async def nilai_foto(foto: bytes) -> dict:
 
 
 async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:
-    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti/{kode}), berbentuk CekBukti.
+    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti, kode di kepala X-Kode-Bukti).
 
-    Kerangka: melempar galat. CekBukti wajib berisi lulus dan jarak_m, sedangkan titik kasus
+    Berbentuk CekBukti. Kerangka: melempar galat. CekBukti wajib berisi lulus dan jarak_m, sedangkan titik kasus
     baru bisa dibaca setelah ada Firestore. Cara rute menangani kegagalan cek diputuskan di B6.
     """
     raise NotImplementedError("cek_bukti belum dibangun (B6)")

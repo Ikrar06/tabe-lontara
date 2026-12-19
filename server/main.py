@@ -25,8 +25,9 @@ import klien
 from catat import jejak_dari_kepala, jejak_permintaan, log, pasang_log
 from galat import PESAN, GalatApi, jawaban_galat
 from model import KodeGalat
-from rute import sehat
+from rute import aduan, sehat, token
 from setelan import Setelan, SetelanTidakSah, baca_setelan, muat_env_lokal
+from sumber import SumberTidakSah, muat_sumber
 
 # Diekspor ulang untuk pemakai lama (uji K0). Tempat aslinya galat.py.
 __all__ = ["BATAS_BADAN", "KEPALA_KEAMANAN", "PESAN", "GalatApi", "app", "buat_app", "jawaban_galat"]
@@ -90,7 +91,8 @@ async def _tangani_galat_api(request: Request, exc: GalatApi) -> Response:
 
 
 def _rute(scope: Scope) -> str:
-    """Pola rute (misalnya /api/bukti/{kode}), bukan alamat sebenarnya, supaya kode tidak masuk log."""
+    """Pola rute (misalnya /api/kasus/{id_kasus}/status), bukan alamat sebenarnya, supaya nilai di alamat
+    tidak masuk log. Kode bukti tidak pernah di alamat: ia dikirim di kepala X-Kode-Bukti."""
     rute = scope.get("route")
     return getattr(rute, "path", None) or "-"
 
@@ -200,6 +202,9 @@ def buat_app(setelan: Setelan) -> FastAPI:
     # Di staging dan produksi log berupa JSON satu baris untuk Cloud Logging.
     pasang_log(json_satu_baris=not setelan.pengembangan)
     klien.pasang(setelan)
+    # Kategori, instruksi sistem, dan deklarasi fungsi dibaca sekali. Tidak lengkap berarti
+    # SumberTidakSah dan server tidak menyala.
+    sumber = muat_sumber()
     app = FastAPI(
         title="Tabe' Lontara",
         version=setelan.versi,
@@ -212,6 +217,8 @@ def buat_app(setelan: Setelan) -> FastAPI:
         telemetry={"tracing": False, "metrics": False, "logs": False},
     )
     app.state.setelan = setelan
+    app.state.sumber = sumber
+    app.state.konfigurasi_live = token.konfigurasi_live(sumber, setelan)
 
     app.add_exception_handler(HTTPException, _tangani_http)
     app.add_exception_handler(RequestValidationError, _tangani_validasi)
@@ -222,7 +229,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
         CorsTabe,
         allow_origins=list(setelan.asal_web_diizinkan),
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "Authorization", "X-Firebase-AppCheck"],
+        allow_headers=["Content-Type", "Authorization", "X-Firebase-AppCheck", "X-Kode-Bukti"],
         allow_credentials=False,
         max_age=600,
     )
@@ -235,16 +242,17 @@ def buat_app(setelan: Setelan) -> FastAPI:
     )
 
     app.include_router(sehat.router)
+    app.include_router(token.router)
+    app.include_router(aduan.router)
     return app
 
 
 def _buat_app_dari_lingkungan() -> FastAPI:
     muat_env_lokal()
     try:
-        setelan = baca_setelan(os.environ)
-    except SetelanTidakSah as exc:
+        return buat_app(baca_setelan(os.environ))
+    except (SetelanTidakSah, SumberTidakSah) as exc:
         raise SystemExit(f"Server tidak menyala: {exc}") from None
-    return buat_app(setelan)
 
 
 app = _buat_app_dari_lingkungan()

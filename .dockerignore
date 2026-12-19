@@ -1,0 +1,31 @@
+# Daftar izin untuk image server (Dockerfile di akar). Semua tidak ikut, kecuali yang disebut
+# dengan "!". Bagian "Rahasia" harus sama dengan di .gcloudignore.
+*
+!server
+!data/kategori-lontara.json
+!docs/INSTRUKSI-SISTEM-TABE.md
+
+# Rahasia
+server/**/.env
+server/**/.env.*
+server/**/*.pem
+server/**/*.key
+server/**/serviceAccount*.json
+server/**/*firebase-adminsdk*.json
+server/**/credentials*.json
+
+# Lingkungan Python dan cache
+server/.venv
+server/venv
+server/**/__pycache__
+server/**/*.pyc
+server/.pytest_cache
+server/.ruff_cache
+
+# Uji dan pustaka uji
+server/**/uji
+server/conftest.py
+server/requirements-dev.txt
+
+# Setelan Cloud Run dibaca gcloud saat deploy, bukan oleh server
+server/env.*.yaml

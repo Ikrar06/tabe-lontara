@@ -86,18 +86,21 @@ tabe-lontara/
 |   |-- kode_bukti.py      kode tautan bukti acak dan hash SHA-256-nya
 |   |-- waktu.py           sekarang_wita(), satu sumber waktu server
 |   |-- catat.py           log terstruktur tanpa isi aduan, kontak, atau token
-|   |-- periksa.py         pemeriksaan ulang masukan
-|   |-- simpan.py          akses Firestore dan Storage
+|   |-- sumber.py          membaca data/kategori-lontara.json dan docs/INSTRUKSI-SISTEM-TABE.md saat menyala
+|   |-- periksa.py         pemeriksaan ulang masukan: kategori, data pribadi, nomor HP, titik, foto
+|   |-- geo.py             geohash dan jarak dua titik
+|   |-- simpan.py          akses Firestore dan Storage untuk aduan baru (pencacah kode lacak, dokumen aduan dan lacak, foto)
 |   |-- rute/              sehat, token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
 |   |-- agen/              __init__.py (antarmuka), pengolah, alat, instruksi      [J2]
 |   |-- uji/               uji pytest (conftest.py di server/ menyetel lingkungan uji)
 |   |-- requirements.txt         pustaka produksi, semua versi dikunci
-|   |-- requirements-dev.txt     ditambah pustaka uji, tidak masuk image
-|   |-- Dockerfile               image Cloud Run, berjalan sebagai uid 10001
-|   '-- .dockerignore, .gcloudignore   menahan .env, .venv, dan uji di luar image dan unggahan
+|   '-- requirements-dev.txt     ditambah pustaka uji, tidak masuk image
 |-- adaptor/
 |   |-- isi-form-lontara.js      pengisi form, teruji 13 Des
 |   '-- teruskan-paket.js        pembungkus: PaketLontara masuk, {berhasil, langkah, pesan} keluar
+|-- Dockerfile             image server Cloud Run dari akar repositori, berjalan sebagai uid 10001
+|-- .dockerignore, .gcloudignore   daftar izin: hanya server/, data/kategori-lontara.json, dan
+|                          docs/INSTRUKSI-SISTEM-TABE.md yang masuk image dan unggahan
 |-- firebase.json          hosting dan rewrite /api/**
 |-- firestore.rules
 |-- firestore.indexes.json
