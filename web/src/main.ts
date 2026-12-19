@@ -2,6 +2,7 @@ import './gaya/tabe-token.css';
 import './gaya/tabe-komponen.css';
 import './gaya/tabe-layar.css';
 import './gaya/tabe-setelan.css';
+import { daftarkanCangkang } from './alat/cangkang';
 import { el } from './alat/elemen';
 import { mulaiRouter } from './router';
 import { terapkanTampilan } from './simpan/setelan';
@@ -15,3 +16,4 @@ if (import.meta.env.VITE_LINGKUNGAN === 'staging') {
   document.body.append(el('div', { class: 'tl-pita-uji', role: 'note' }, 'Uji coba'));
 }
 mulaiRouter(akar);
+daftarkanCangkang();
