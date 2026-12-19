@@ -79,8 +79,13 @@ tabe-lontara/
 |-- server/
 |   |-- main.py            aplikasi FastAPI, pagar (kepala keamanan, batas badan, galat seragam), CORS, rute
 |   |-- setelan.py         membaca dan memeriksa variabel lingkungan, menolak menyala bila tidak sah
-|   |-- klien.py           klien Gemini, Firestore, Storage (dibuat sekali)
-|   |-- model.py           model Pydantic, cermin kontrak/tipe.ts
+|   |-- klien.py           klien Gemini, Firestore, Storage, Firebase Admin (dibuat sekali)
+|   |-- model.py           model Pydantic, cermin kontrak/tipe.ts termasuk BATAS
+|   |-- galat.py           GalatApi dan jawaban { "galat": Galat }
+|   |-- penjaga.py         dependensi rute: batas_laju, wajib_app_check, wajib_petugas
+|   |-- kode_bukti.py      kode tautan bukti acak dan hash SHA-256-nya
+|   |-- waktu.py           sekarang_wita(), satu sumber waktu server
+|   |-- catat.py           log terstruktur tanpa isi aduan, kontak, atau token
 |   |-- periksa.py         pemeriksaan ulang masukan
 |   |-- simpan.py          akses Firestore dan Storage
 |   |-- rute/              sehat, token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
@@ -281,6 +286,8 @@ Ringkasan. Rancangan lengkap, pemetaan ke OWASP, dan daftar periksa sebelum alam
 
 Daftar lengkap dan contoh bentuk ada di `.env.example`. Nama model selalu dibaca dari variabel, tidak ditulis di kode.
 
+Di staging dan produksi server menolak menyala bila `GOOGLE_CLOUD_PROJECT`, `BUCKET_FOTO`, `MODEL_LIVE`, `MODEL_FLASH`, `MODEL_EMBEDDING`, `DIMENSI_EMBEDDING`, `AMBANG_KEMIRIPAN`, atau `JARAK_GABUNG_METER` kosong, atau bila `GEMINI_API_KEY` atau `MAPS_API_KEY_SERVER` tidak ada. Kedua kunci hanya diperiksa keberadaannya. Di laptop semuanya boleh kosong; rute yang membutuhkannya akan gagal sendiri (`server/setelan.py`).
+
 | Nama | Dipakai | Isi |
 | --- | --- | --- |
 | `LINGKUNGAN` | Server | `pengembangan`, `staging`, atau `produksi`. Server menolak menyala bila kosong atau tidak dikenal (`docs/LINGKUNGAN.md`) |
@@ -289,7 +296,8 @@ Daftar lengkap dan contoh bentuk ada di `.env.example`. Nama model selalu dibaca
 | `VERSI` | Server | Tujuh huruf pertama hash commit, diisi `skrip/deploy.sh` dan dijawab `/api/sehat`. Di laptop `lokal` |
 | `PORT` | Server | Diisi Cloud Run. Bawaan image 8080 |
 | `GEMINI_API_KEY` | Server | Kunci Gemini API |
-| `MODEL_LIVE`, `MODEL_LIVE_CADANGAN` | Server | `gemini-4-live`, `gemini-3.8-live` |
+| `MODEL_LIVE`, `MODEL_LIVE_CADANGAN` | Server | `gemini-4-live`, `gemini-3.8-live`. Cadangan boleh kosong |
+| `SUARA_LIVE` | Server | Nama suara sesi Live yang dikunci di token, misalnya `Fola`. Boleh kosong (suara bawaan model) |
 | `MODEL_FLASH`, `MODEL_EMBEDDING`, `DIMENSI_EMBEDDING` | Server | `gemini-3.8-flash`, `gemini-embedding-2`, 768 |
 | `MAPS_API_KEY_SERVER` | Server | Kunci Geocoding API, dibatasi ke API itu |
 | `GOOGLE_CLOUD_PROJECT`, `WILAYAH`, `BUCKET_FOTO` | Server | Project, `asia-southeast2`, nama bucket |

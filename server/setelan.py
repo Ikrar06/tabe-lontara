@@ -3,6 +3,11 @@
 Aturan menyala ada di docs/LINGKUNGAN.md bagian "Aturan" butir 4: server menolak menyala bila
 LINGKUNGAN kosong atau tidak dikenal, dan bila LINGKUNGAN bukan pengembangan tetapi
 APP_CHECK_WAJIB bukan 1 atau ASAL_WEB_DIIZINKAN memuat localhost.
+
+Di staging dan produksi, project, bucket, nama model, dan angka agen juga wajib terisi, dan kedua
+kunci (GEMINI_API_KEY, MAPS_API_KEY_SERVER) wajib ada. Kunci hanya diperiksa keberadaannya: nilainya
+tidak disimpan di Setelan, supaya tidak ikut tercetak bila Setelan dicatat. Klien membacanya langsung
+dari lingkungan (klien.py). Di laptop semuanya boleh kosong; rute yang butuh akan gagal sendiri.
 """
 
 import re
@@ -24,6 +29,32 @@ BERKAS_ENV_LOKAL = Path(__file__).with_name(".env")
 _POLA_VERSI = re.compile(r"[0-9a-f]{7}")
 _POLA_ASAL = re.compile(r"https?://([A-Za-z0-9.-]+|\[[0-9A-Fa-f:]+\])(:[0-9]{1,5})?")
 _HOST_LOKAL = frozenset({"localhost", "127.0.0.1", "::1", "0.0.0.0"})
+_POLA_PROJECT = re.compile(r"[a-z][a-z0-9-]{4,28}[a-z0-9]")
+_POLA_BUCKET = re.compile(r"[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]")
+_POLA_MODEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
+_POLA_SUARA = re.compile(r"[A-Za-z][A-Za-z0-9_-]{0,39}")
+
+# Teks yang wajib terisi di staging dan produksi: (nama variabel, pola).
+_WAJIB_TEKS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("GOOGLE_CLOUD_PROJECT", _POLA_PROJECT),
+    ("BUCKET_FOTO", _POLA_BUCKET),
+    ("MODEL_LIVE", _POLA_MODEL),
+    ("MODEL_FLASH", _POLA_MODEL),
+    ("MODEL_EMBEDDING", _POLA_MODEL),
+)
+# Teks pilihan di semua lingkungan, diperiksa bentuknya bila terisi.
+_PILIHAN_TEKS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("MODEL_LIVE_CADANGAN", _POLA_MODEL),
+    ("SUARA_LIVE", _POLA_SUARA),
+)
+# Angka: (nama, jenis, paling kecil, paling besar, nilai di laptop bila kosong).
+_ANGKA: tuple[tuple[str, type, float, float, float], ...] = (
+    ("DIMENSI_EMBEDDING", int, 128, 3072, 768),
+    ("AMBANG_KEMIRIPAN", float, 0.01, 0.99, 0.82),
+    ("JARAK_GABUNG_METER", float, 1, 10_000, 100),
+)
+# Kunci yang wajib ada di staging dan produksi. Hanya keberadaannya yang diperiksa.
+_KUNCI_WAJIB = ("GEMINI_API_KEY", "MAPS_API_KEY_SERVER")
 
 
 class SetelanTidakSah(Exception):
@@ -37,6 +68,18 @@ class Setelan:
     versi: str
     app_check_wajib: bool
     asal_web_diizinkan: tuple[str, ...]
+    # Kosong hanya boleh di laptop.
+    project: str = ""
+    bucket_foto: str = ""
+    model_live: str = ""
+    model_live_cadangan: str = ""
+    # Nama suara sesi Live. Kosong berarti suara bawaan model.
+    suara_live: str = ""
+    model_flash: str = ""
+    model_embedding: str = ""
+    dimensi_embedding: int = 768
+    ambang_kemiripan: float = 0.82
+    jarak_gabung_meter: float = 100.0
 
     @property
     def pengembangan(self) -> bool:
@@ -87,9 +130,50 @@ def baca_setelan(env: Mapping[str, str]) -> Setelan:
     elif not _POLA_VERSI.fullmatch(versi):
         raise SetelanTidakSah("VERSI harus tujuh huruf pertama hash commit (diisi skrip/deploy.sh).")
 
+    teks: dict[str, str] = {}
+    for nama, pola in _WAJIB_TEKS + _PILIHAN_TEKS:
+        nilai = env.get(nama, "").strip()
+        if not nilai:
+            if not pengembangan and (nama, pola) in _WAJIB_TEKS:
+                raise SetelanTidakSah(f"{nama} wajib diisi bila LINGKUNGAN={lingkungan}.")
+        elif not pola.fullmatch(nilai):
+            raise SetelanTidakSah(f"{nama} bentuknya tidak sah.")
+        teks[nama] = nilai
+
+    angka: dict[str, float] = {}
+    for nama, jenis, kecil, besar, bawaan in _ANGKA:
+        mentah = env.get(nama, "").strip()
+        if not mentah:
+            if not pengembangan:
+                raise SetelanTidakSah(f"{nama} wajib diisi bila LINGKUNGAN={lingkungan}.")
+            angka[nama] = bawaan
+            continue
+        try:
+            nilai_angka = jenis(mentah)
+        except ValueError:
+            raise SetelanTidakSah(f"{nama} harus angka.") from None
+        if not kecil <= nilai_angka <= besar:
+            raise SetelanTidakSah(f"{nama} harus di antara {kecil} dan {besar}.")
+        angka[nama] = nilai_angka
+
+    if not pengembangan:
+        for nama in _KUNCI_WAJIB:
+            if not env.get(nama, "").strip():
+                raise SetelanTidakSah(f"{nama} wajib ada bila LINGKUNGAN={lingkungan} (Secret Manager).")
+
     return Setelan(
         lingkungan=lingkungan,
         versi=versi,
         app_check_wajib=app_check_wajib,
         asal_web_diizinkan=asal,
+        project=teks["GOOGLE_CLOUD_PROJECT"],
+        bucket_foto=teks["BUCKET_FOTO"],
+        model_live=teks["MODEL_LIVE"],
+        model_live_cadangan=teks["MODEL_LIVE_CADANGAN"],
+        suara_live=teks["SUARA_LIVE"],
+        model_flash=teks["MODEL_FLASH"],
+        model_embedding=teks["MODEL_EMBEDDING"],
+        dimensi_embedding=int(angka["DIMENSI_EMBEDDING"]),
+        ambang_kemiripan=float(angka["AMBANG_KEMIRIPAN"]),
+        jarak_gabung_meter=float(angka["JARAK_GABUNG_METER"]),
     )
