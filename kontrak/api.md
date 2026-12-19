@@ -24,7 +24,7 @@ Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal tidak menetapkan na
 
 | Status | `kode` | Kapan |
 | --- | --- | --- |
-| 400 | `masukan_tidak_sah`, `kategori_tidak_dikenal`, `teks_terlalu_panjang`, `lokasi_di_luar_makassar` | Masukan ditolak pemeriksaan ulang |
+| 400 | `masukan_tidak_sah`, `kategori_tidak_dikenal`, `teks_terlalu_panjang` | Masukan ditolak pemeriksaan ulang. Lokasi di luar Makassar tidak ditolak |
 | 401 | `tidak_berhak` | Token petugas atau token App Check tidak ada atau tidak sah |
 | 403 | `tidak_berhak` | Token sah tetapi akun tidak berklaim `petugas` |
 | 404 | `tidak_ditemukan` | Kasus, kode lacak, atau kode bukti tidak ada |
@@ -84,11 +84,11 @@ Titik GPS menjadi nama tempat. Masukan: `Titik`. Keluaran: `HasilLokasi`.
 { "lintang": -5.1611, "bujur": 119.4362, "nama_jalan": "Jl. Sultan Alauddin", "kelurahan": "Gunung Sari", "kecamatan": "Rappocini", "di_makassar": true }
 ```
 
-Titik di luar Makassar tetap dijawab 200 dengan `di_makassar: false`; layar yang memutuskan cara menyampaikannya.
+Titik di luar Makassar tetap dijawab 200 dengan `di_makassar: false`. Warga tidak ditolak karena lokasi, dan tanda itu tidak disebutkan kepada warga.
 
 ## 3. POST /api/lokasi/cari
 
-Alamat atau patokan menjadi titik, dibatasi Kota Makassar. Paling banyak tiga hasil. Masukan: `CariLokasi` (`alamat` paling banyak 200 karakter). Keluaran: `HasilCariLokasi`.
+Alamat atau patokan menjadi titik, diutamakan di Kota Makassar; hasil di luar Makassar tetap diberikan dengan `di_makassar: false`. Paling banyak tiga hasil. Masukan: `CariLokasi` (`alamat` paling banyak 200 karakter). Keluaran: `HasilCariLokasi`.
 
 ```json
 { "alamat": "Jalan Veteran Selatan dekat pasar" }
@@ -115,6 +115,7 @@ Masukan: `AduanBaru`. Keluaran: `AduanDiterima` dengan status 201.
   "sejak": "Sepekan lalu",
   "lokasi": { "lintang": -5.1611, "bujur": 119.4362, "sumber": "gps", "nama_jalan": "Jl. Sultan Alauddin", "kelurahan": "Gunung Sari", "kecamatan": "Rappocini" },
   "foto": ["data:image/jpeg;base64,/9j/4AAQ..."],
+  "sumber_foto": ["kamera"],
   "kanal": "suara"
 }
 ```
@@ -127,7 +128,7 @@ Data pribadi: sebelum disimpan, server menyamarkan pola data pribadi di `judul`,
 
 `sejak` bersifat pilihan: sejak kapan masalahnya ada, dengan kata warga ("Sepekan lalu", "Sejak kemarin malam"). Diisi Tabe' lewat `isi_aduan` dan tampil di kartu aduan. Disimpan di dokumen `aduan`.
 
-Pemeriksaan: `judul` 1 sampai 80 karakter, `detail` 1 sampai 1.000, `detail_alamat` paling banyak 200, `sejak` paling banyak 60, `kontak_pelapor` paling banyak 20 dan berbentuk nomor HP, kategori dalam daftar, titik masuk akal (bukan 0,0), foto 0 sampai 3. Lokasi di luar Makassar tetap diterima dan ditandai untuk petugas, tidak ditolak. Bila `dukung_id_kasus` diisi dan kasus itu masih aktif, aduan langsung digabung ke kasus tersebut.
+Pemeriksaan: `judul` 1 sampai 80 karakter, `detail` 1 sampai 1.000, `detail_alamat` paling banyak 200, `sejak` paling banyak 60, `kontak_pelapor` paling banyak 20 dan berbentuk nomor HP, kategori dalam daftar, titik masuk akal (bukan 0,0), foto 0 sampai 3. Lokasi di luar Makassar tetap diterima: server mengisi `di_luar_makassar: true` di dokumen `aduan` dan `kasus` untuk petugas, tidak menyalinnya ke `lacak` atau `kasus_publik`, dan tidak menyebutkannya kepada warga. `sumber_foto` bersifat pilihan; bila ada, panjangnya sama dengan `foto` dan tiap nilainya `kamera` atau `galeri`. Aduan tanpa foto tetap diterima; petugas melihatnya dari `foto` yang kosong. Bila `dukung_id_kasus` diisi dan kasus itu masih aktif, aduan langsung digabung ke kasus tersebut.
 
 ## 5. POST /api/percakapan
 
@@ -368,3 +369,4 @@ Ketentuan:
 | 17 Des 2026 | Pengetatan untuk uji penetrasi: klaim `petugas`, kepala `X-Firebase-AppCheck`, batas badan 2 MB, masa token Live, kode bukti 128 bit, foto lewat alamat bertanda tangan. Bentuk data tidak berubah | Usulan, disepakati bersama kontrak |
 | 18 Des 2026 | Versi awal disepakati (K0). Hanya menambah, tidak ada pemakai yang terputus: isian `sejak` di `KartuAduan`, `AduanBaru`, `Aduan` (PR #9); `catatan_pekerjaan` di `BuktiBaru` dan `Bukti` (PR #10); `kabar_selesai.cek_bukti` di `Lacak` untuk kartu "Diperiksa Tabe'" (PR #9); `lingkungan` di `GET /api/sehat` (`docs/LINGKUNGAN.md`); jawaban alamat 14; batas panjang semua teks dan daftar masukan di `BATAS`; nama tipe untuk tiap masukan dan keluaran (`CariLokasi`, `HasilCariLokasi`, `PermintaanNilaiFoto`, `PermintaanKasusSekitar`, `HasilKasusSekitar`, `UbahStatus`, `StatusManual`, `HasilStatus`, `UbahanTeruskan`, `CaraTeruskan`, `TandaiDiteruskan`, `PisahAduan`, `HasilPisah`, `PutuskanBukti`, `HasilKeputusanBukti`, `CekBukti`, `Sehat`, `Lingkungan`) | Deryl |
 | 18 Des 2026 | Foto tidak lagi lewat `lacak`. Tambah alamat 17 `GET /api/lacak/{kode}/foto` (`FotoLacak`, hanya foto petugas, alamat bertanda tangan 15 menit) dan `kabar_selesai.ada_foto_sesudah` di `Lacak`. `Lacak.foto_sebelum` dan `kabar_selesai.foto_sesudah` ditandai usang: server tidak mengisinya, dan keduanya dihapus (perubahan memutus) setelah `web/` pindah. Alasan: kode lacak bisa ditebak sehingga foto warga di `lacak` bisa dipanen, dan `storage.rules` hanya mengizinkan petugas sehingga alamat foto di dokumen kedaluwarsa atau membuka lubang | Deryl |
+| 19 Des 2026 | Keputusan 19 Des (#33): galat `lokasi_di_luar_makassar` dihapus karena lokasi di luar Makassar tidak ditolak; tambah `di_luar_makassar` di `Aduan` dan `Kasus` (diisi server, hanya untuk petugas, tidak masuk `lacak`); tambah tipe `SumberFoto` dan `sumber_foto` di `KartuAduan`, `AduanBaru`, `Aduan`, sejajar dengan `foto`. Tidak ada pemakai yang terputus: web dan dashboard tidak memakai galat itu, dan isian baru bersifat pilihan | Deryl |

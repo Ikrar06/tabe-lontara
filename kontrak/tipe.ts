@@ -39,6 +39,8 @@ export type Lingkungan = 'pengembangan' | 'staging' | 'produksi';
 
 export type Kanal = 'suara' | 'ketik';
 export type SumberLokasi = 'gps' | 'disebut_warga' | 'foto';
+/** Asal foto di kartu aduan: 'kamera' bila diambil langsung dari kamera, 'galeri' bila dipilih dari berkas di HP. */
+export type SumberFoto = 'kamera' | 'galeri';
 export type Tingkat = 'rendah' | 'sedang' | 'tinggi';
 
 /** Salah satu dari 47 nama di data/kategori-lontara.json. Diperiksa saat jalan, bukan oleh tipe. */
@@ -122,6 +124,8 @@ export interface KartuAduan {
   lokasi?: Lokasi;
   /** Data URL JPEG hasil kompres di HP. Paling banyak BATAS.foto_per_aduan. */
   foto: string[];
+  /** Asal tiap foto, sejajar dengan `foto` (indeks yang sama). Diisi layar, bukan model. */
+  sumber_foto?: SumberFoto[];
   /** Hasil POST /api/foto/nilai, bila ada. */
   nilai_foto?: NilaiFoto;
   /** true bila kategori termasuk darurat_arahkan_ke_112. */
@@ -152,6 +156,8 @@ export interface AduanBaru {
   sejak?: string;
   lokasi: Lokasi;
   foto: string[];
+  /** Lihat KartuAduan.sumber_foto. Bila ada, panjangnya harus sama dengan `foto`. */
+  sumber_foto?: SumberFoto[];
   kanal: Kanal;
   dukung_id_kasus?: string;
   /** Lihat KartuAduan.kontak_pelapor. Server menyimpannya terpisah dari teks aduan. */
@@ -176,8 +182,18 @@ export interface Aduan {
   sejak?: string;
   lokasi: Lokasi;
   geohash: string;
+  /**
+   * Diisi server: true bila titik di luar batas Kota Makassar. Aduan tetap diterima.
+   * Hanya untuk petugas: tidak disalin ke lacak atau kasus_publik dan tidak disebutkan kepada warga.
+   */
+  di_luar_makassar?: boolean;
   /** Alamat berkas di Cloud Storage, bukan data URL. */
   foto: string[];
+  /**
+   * Salinan AduanBaru.sumber_foto, sejajar dengan `foto`. Tidak ada pada aduan lama
+   * atau bila layar tidak mengirimnya; jangan dibaca sebagai 'kamera'.
+   */
+  sumber_foto?: SumberFoto[];
   kanal: Kanal;
   tingkat_kerusakan?: Tingkat;
   /**
@@ -207,6 +223,8 @@ export interface Kasus {
   nama_jalan: string;
   kelurahan: string;
   kecamatan: string;
+  /** Diisi server: true bila titik kasus di luar batas Kota Makassar. Hanya untuk petugas. */
+  di_luar_makassar?: boolean;
   jumlah_pelapor: number;
   id_aduan: string[];
   /** Perkiraan AI. Kosong bila agen gagal atau belum selesai. */
@@ -556,7 +574,6 @@ export type KodeGalat =
   | 'masukan_tidak_sah'
   | 'kategori_tidak_dikenal'
   | 'teks_terlalu_panjang'
-  | 'lokasi_di_luar_makassar'
   | 'foto_terlalu_besar'
   | 'tidak_berhak'
   | 'tidak_ditemukan'
