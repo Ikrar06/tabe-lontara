@@ -38,6 +38,12 @@ function ButirKasus({ kasus, terpilih, kini, padaPilih }: PropButir) {
               <Ikon nama="orang" ukuran={16} />
               {kasus.jumlah_pelapor} pelapor
             </span>
+            {kasus.di_luar_makassar ? (
+              <span className="tl-chip tl-chip--berikut">
+                <Ikon nama="lokasi" ukuran={16} />
+                Di luar Makassar
+              </span>
+            ) : null}
             {kasus.tingkat_mendesak ? (
               <>
                 <span className={kasus.tingkat_mendesak === 'tinggi' ? 'tl-chip pt-chip-tingkat pt-chip-tingkat--tinggi' : 'tl-chip pt-chip-tingkat'}>

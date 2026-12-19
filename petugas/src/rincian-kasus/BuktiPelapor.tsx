@@ -15,6 +15,7 @@ const LABEL_KANAL = { suara: 'Lewat suara', ketik: 'Lewat ketik' } as const;
 /**
  * Lokasi yang tidak berasal dari GPS (disebut warga lewat tanya jawab, atau dari foto) belum terverifikasi,
  * jadi petugas diberi tanda. Tanda ini hanya untuk petugas dan tidak disebutkan kepada warga (keputusan 19 Des 2026).
+ * Tanda "Di luar Makassar" dari server (`di_luar_makassar`) diperlakukan sama: aduan tetap diterima (K-27).
  */
 const lokasiDariWarga = (aduan: Aduan): boolean => aduan.lokasi.sumber !== 'gps';
 
@@ -32,6 +33,12 @@ function CeritaAduan({ aduan, bolehPisah, padaPisah }: { aduan: Aduan; bolehPisa
         <span className="tl-chip tl-chip--berikut pt-cerita__tanda">
           <Ikon nama="lokasi" ukuran={16} />
           Lokasi dari warga
+        </span>
+      ) : null}
+      {aduan.di_luar_makassar ? (
+        <span className="tl-chip tl-chip--berikut pt-cerita__tanda">
+          <Ikon nama="lokasi" ukuran={16} />
+          Di luar Makassar
         </span>
       ) : null}
       {aduan.judul ? <p className="tl-teks-isi-tebal pt-rapat">{aduan.judul}</p> : null}

@@ -13,3 +13,17 @@ export async function ambilTokenPetugas(): Promise<string> {
   }
   return pengguna.getIdToken();
 }
+
+/**
+ * Token App Check untuk kepala X-Firebase-AppCheck. undefined bila App Check belum disetel
+ * atau token gagal diambil; permintaan tetap dikirim dan server yang memutuskan.
+ */
+export async function ambilTokenAppCheck(): Promise<string | undefined> {
+  try {
+    const [{ ambilSambungan }, { getToken }] = await Promise.all([import('./firebase'), import('firebase/app-check')]);
+    const appCheck = ambilSambungan().appCheck;
+    return appCheck ? (await getToken(appCheck, false)).token : undefined;
+  } catch {
+    return undefined;
+  }
+}
