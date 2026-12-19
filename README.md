@@ -55,10 +55,10 @@ Penjelasan lengkap: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Lapisan | Teknologi |
 | --- | --- |
-| Percakapan suara dan kamera | Gemini Live API (rencana lewat `@google/genai`, token sementara dari server; `web/src/live/` belum masuk `main`) |
+| Percakapan suara dan kamera | Gemini Live API dengan token sementara dari server (`POST /api/token-live` di `main`); sambungan di browser lewat `@google/genai` belum masuk `main` |
 | Foto, teks, agen | Gemini Flash, Agent Development Kit (kerangka `server/agen/` di `main`; isi agen belum masuk) |
 | Kemiripan aduan | Gemini Embedding (rencana pada agen pengolah) |
-| Server | Cloud Run, Python 3.13, FastAPI 0.165.2, Starlette 1.10.0, Pydantic 2.14.4, Uvicorn 0.56.0 |
+| Server | Cloud Run, Python 3.13, FastAPI 0.165.2, Starlette 1.10.0, Pydantic 2.14.4, Uvicorn 0.56.0, google-genai 3.9.0, firebase-admin 7.8.0, Pillow 13.0.0 |
 | Data dan pembaruan seketika | Firestore (Jakarta, `asia-southeast2`), Cloud Storage for Firebase, `firebase` 13.5.1 |
 | Web warga | PWA, TypeScript 7.0.2, Vite 8.4.4 |
 | Dashboard | React 19.3.1, TypeScript 7.0.2, Vite 8.4.4, `@vis.gl/react-google-maps` 1.10.2 |
@@ -139,12 +139,15 @@ Sesuai ketentuan orisinalitas, berikut semua yang bukan kode tulisan tangan tim 
 | `firebase` (`^13.5.1`), `vite` (`^8.4.4`), `typescript` (`^7.0.2`), `@types/node` (`^24.0.0`) | Sumber terbuka | Pustaka dan alat bangun `web/` |
 | `react` (`19.3.1`), `react-dom` (`19.3.1`), `@vis.gl/react-google-maps` (`1.10.2`), `firebase` (`13.5.1`), `@vitejs/plugin-react` (`6.3.1`), `vite` (`8.4.4`), `typescript` (`7.0.2`), `@types/react` (`19.3.4`), `@types/react-dom` (`^19.3.0`) | Sumber terbuka | Pustaka dan alat bangun `petugas/` |
 | `fastapi` (`0.165.2`), `starlette` (`1.10.0`), `pydantic` (`2.14.4`), `uvicorn` (`0.56.0`), `python-dotenv` (`1.2.4`), `opentelemetry-api` (`1.45.2`) | Sumber terbuka | Pustaka `server/` untuk produksi (beserta pustaka turunannya yang dikunci di `server/requirements.txt`) |
-| `pytest` (`9.2.0`), `httpx2` (`2.18.1`) | Sumber terbuka | Uji `server/` di laptop (`server/requirements-dev.txt`), tidak masuk image produksi |
-| `firebase-admin` (`7.8.0`), `pip-audit` (`2.10.1`) | Sumber terbuka | Skrip data contoh, peran petugas, dan audit keamanan di `skrip/` (`skrip/requirements.txt`), tidak masuk image produksi |
+| `firebase-admin` (`7.8.0`), `google-cloud-firestore` (`2.34.3`), `google-cloud-storage` (`3.18.2`) | Sumber terbuka (Google) | Server produksi: Firestore, Storage, pemeriksaan token petugas dan App Check |
+| `google-genai` (`3.9.0`), `httpx2` (`2.18.1`) | Sumber terbuka (Google) | Server produksi: token sementara Gemini Live, Gemini Flash, dan embedding. `httpx2` dipakai `google-genai` |
+| `pillow` (`13.0.0`) | Sumber terbuka | Server produksi: menyandi ulang foto dan membuang EXIF (KM6) |
+| `pytest` (`9.2.0`) | Sumber terbuka | Uji `server/` di laptop (`server/requirements-dev.txt`), tidak masuk image produksi |
+| `firebase-admin` (`7.8.0`), `pip-audit` (`2.10.1`) | Sumber terbuka | Skrip data contoh, peran petugas, dan audit keamanan di `skrip/` (`skrip/requirements.txt`). `pip-audit` tidak masuk image produksi; `firebase-admin` juga dipakai server |
 | Huruf Inter | Sumber terbuka (OFL) | Tipografi antarmuka |
 | Set ikon Lucide (`lucide-static` `1.94.0`) | Sumber terbuka (ISC) | Ikon bergaris antarmuka (jalur SVG disalin ke `web/src/komponen/ikon.ts` dan `petugas/src/komponen/Ikon.tsx` tanpa dependensi tambahan) |
 | Antigravity | Google | Lingkungan pengembangan dan agen pengembang (penyusunan dokumentasi dan deklarasi README D1), atas arahan dan tinjauan tim |
-| Claude Code | Anthropic | Agen pengembang untuk jalur J6 (adaptor penerusan Lontara+ A9, data contoh dan skrip D2, skrip pemeriksaan keamanan dan peran petugas KM7), atas arahan dan tinjauan tim |
+| Claude Code | Anthropic | Agen pengembang atas arahan dan tinjauan anggota tim: jalur J4 layar warga, J5 dashboard petugas, dan J7 kirim bukti (Ikrar); jalur J6 adaptor penerusan Lontara+ A9, data contoh dan skrip D2, skrip pemeriksaan keamanan dan peran petugas KM7, serta dokumen dan catatan uji (Irgi); slide pitch beranimasi di luar repositori ini (Ikrar) |
 | Rancangan UI, token desain, maskot, ikon | Dibuat tim selama rangkaian hackathon (4 sampai 19 Des) | Tampilan |
 | Skrip pengisi form Lontara+ (`adaptor/isi-form-lontara.js`) | Dibuat dan diuji tim 13 Des | Penerusan aduan |
 | Daftar 47 kategori (`data/kategori-lontara.json`) | Dibaca dari form Lontara+ 13 Des | Kategori aduan |
@@ -153,7 +156,7 @@ Sesuai ketentuan orisinalitas, berikut semua yang bukan kode tulisan tangan tim 
 
 Sebagian besar kode ditulis dengan bantuan agen pengembang AI atas arahan tim; setiap perubahan dibaca dan dicoba anggota tim sebelum masuk `main`. Riwayat commit hanya memuat anggota tim sebagai penulis; pemakaian alat bantu AI dinyatakan di tabel ini.
 
-<!-- Tambahkan setiap pustaka baru (misalnya @google/genai, google-adk, google-genai, vite-plugin-pwa, geofire-common) dan jalur agen AI lain yang masuk ke main sampai beku kode. -->
+<!-- Tambahkan setiap pustaka baru (misalnya @google/genai, google-adk, vite-plugin-pwa, geofire-common) dan jalur agen AI lain yang masuk ke main sampai beku kode. -->
 
 ## Keamanan
 
@@ -169,7 +172,7 @@ Rancangan kendali, pemetaan ke OWASP Top 10:2025, dan lingkup untuk penguji ada 
 - Pemeriksaan bukti mencocokkan lokasi, waktu, dan adegan; bukan pendeteksi foto buatan AI.
 - Tanpa login, daftar aduan tersimpan di HP itu. Dari HP lain, warga memakai kode lacak.
 - Belum diuji dengan pembaca layar dan belum diuji luas pada HP kelas bawah.
-- Status di `main` per 19 Des: sesi Gemini Live (`web/src/live/`), isi agen pengolah (`server/agen/`), dan rute API bisnis di `server/` masih dalam pengerjaan jalur terkait dan belum tersambung penuh di `main`.
+- Status di `main` per 20 Des dini hari: server sudah punya `POST /api/token-live` dan `POST /api/aduan`. Sambungan Live di browser (`web/src/live/`), isi agen pengolah (`server/agen/`), dan rute server lainnya masih dalam pengerjaan jalur terkait.
 
 <!-- Perbarui sebelum beku kode: hapus poin yang sudah selesai dan tambahkan fitur rancangan yang belum sempat dibangun, misalnya App Check, web push, Tanya layanan, atau cangkang offline. -->
 

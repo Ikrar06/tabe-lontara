@@ -13,6 +13,7 @@
     "uji": "node --test src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/alat/ucapan.uji.ts src/alat/pembaca.uji.ts src/simpan/setelan.uji.ts src/alat/kode-ucapan.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts src/alat/layanan.uji.ts"
   },
   "dependencies": {
+    "@google/genai": "^3.9.0",
     "firebase": "^13.5.1"
   },
   "devDependencies": {

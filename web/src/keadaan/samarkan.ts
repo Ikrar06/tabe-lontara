@@ -26,7 +26,8 @@ const ATURAN: readonly Aturan[] = [
   },
   {
     jenis: 'kata sandi atau kode',
-    pola: /\b(password|kata sandi|sandi|pin|otp|kode verifikasi)\b((?:\s*(?:saya|aku|nya|adalah|itu|:|=))*)\s*(?!\[)[^\s,.;]+/gi,
+    // Kata pengisi seperti "saya" tidak pernah dianggap kata sandinya, sama dengan server/periksa.py.
+    pola: /\b(password|kata sandi|sandi|pin|otp|kode verifikasi)\b((?:\s*(?:saya|aku|nya|adalah|itu|:|=))*)\s*(?!(?:saya|aku|nya|adalah|itu)\b)(?![:=])[^\s,.;[\]]+/gi,
     ganti: '$1$2 [kata sandi atau kode]',
   },
   {
@@ -46,15 +47,35 @@ const ATURAN: readonly Aturan[] = [
   },
 ];
 
-/** Mengganti pola data pribadi dengan penanda seperti "[nomor HP]". Tidak mengubah teks asal. */
-export function samarkan(teks: string): HasilSamar {
+/** Penanda yang sudah ada. Isinya ikut memuat kata pemicu ("kata sandi"), jadi tidak boleh dipindai lagi. */
+const PENANDA = /\[(?:NIK|nomor KK|nomor HP|email|nomor rekening|kata sandi atau kode)\]/g;
+
+function samarkanPotongan(potongan: string, jenis: readonly JenisTersamar[]): HasilSamar {
   return ATURAN.reduce<HasilSamar>(
     (sementara, aturan) => {
       const hasil = sementara.teks.replace(aturan.pola, aturan.ganti);
       if (hasil === sementara.teks) return sementara;
-      return { teks: hasil, jenis: [...sementara.jenis, aturan.jenis] };
+      const jenisBaru = sementara.jenis.includes(aturan.jenis) ? sementara.jenis : [...sementara.jenis, aturan.jenis];
+      return { teks: hasil, jenis: jenisBaru };
     },
-    { teks, jenis: [] },
+    { teks: potongan, jenis: [...jenis] },
+  );
+}
+
+/**
+ * Mengganti pola data pribadi dengan penanda seperti "[nomor HP]". Tidak mengubah teks asal.
+ * Penanda yang sudah ada dilewati utuh, jadi aman dijalankan berulang (sama dengan server/periksa.py).
+ */
+export function samarkan(teks: string): HasilSamar {
+  const bagian = teks.split(PENANDA);
+  const penanda = teks.match(PENANDA) ?? [];
+  return bagian.reduce<HasilSamar>(
+    (sementara, potongan, i) => {
+      const hasil = samarkanPotongan(potongan, sementara.jenis);
+      const sambung = i < penanda.length ? penanda[i] : '';
+      return { teks: sementara.teks + hasil.teks + sambung, jenis: hasil.jenis };
+    },
+    { teks: '', jenis: [] },
   );
 }
 
