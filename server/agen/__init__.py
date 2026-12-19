@@ -4,9 +4,9 @@ Rute di server/rute/ hanya memanggil lima fungsi di berkas ini dan tidak mengimp
 dalam server/agen/. Tanda tangan sama persis dengan ARCHITECTURE.md bagian Alur 3 dan tidak
 diubah tanpa persetujuan pemilik J2.
 
-balas_percakapan sudah berisi (A5, percakapan.py). Empat lainnya masih kerangka (K0), tanpa
-panggilan model, Firestore, atau jaringan; isinya menyusul di A6 (olah_aduan), B2 (nilai_foto),
-B6 (cek_bukti), dan B5 (susun_ringkasan).
+olah_aduan (A6, pengolah.py dengan google-adk) dan balas_percakapan (A5, percakapan.py) sudah
+berisi. Tiga lainnya masih kerangka (K0), tanpa panggilan model, Firestore, atau jaringan; isinya
+menyusul di B2 (nilai_foto), B6 (cek_bukti), dan B5 (susun_ringkasan).
 
 Pegangan untuk pemanggil:
 - olah_aduan tidak melempar galat untuk id_aduan yang sah. Kegagalan agen ditangani di dalam:
@@ -19,6 +19,7 @@ Pegangan untuk pemanggil:
 
 from datetime import datetime, timedelta, timezone
 
+from . import pengolah as _pengolah
 from . import percakapan as _percakapan
 
 __all__ = ["olah_aduan", "balas_percakapan", "nilai_foto", "cek_bukti", "susun_ringkasan"]
@@ -31,10 +32,11 @@ _WITA = timezone(timedelta(hours=8))
 async def olah_aduan(id_aduan: str) -> None:
     """Mengolah satu aduan yang sudah tersimpan. Dipanggil POST /api/aduan sebagai tugas latar.
 
-    Langkahnya kategori, wilayah, gabung kasus, judul usulan, urgensi, dan jejak (A6).
-    Kerangka: tidak mengerjakan apa pun, jadi belum ada kasus yang dibuat.
+    Langkahnya kategori, wilayah, gabung kasus, judul usulan, urgensi, dan jejak (A6). Kegagalan
+    model atau batas waktu internal 14 detik ditangani di dalam: kasus tetap dibuat dengan
+    tanpa_saran_agen. Lihat pengolah.py.
     """
-    return None
+    await _pengolah.olah(id_aduan)
 
 
 async def balas_percakapan(riwayat: list[dict], kartu: dict, lokasi_awal: dict | None = None) -> dict:
