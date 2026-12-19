@@ -19,6 +19,8 @@ interface PropKepala<K extends string> {
   daring: boolean;
   /** Memuat ulang langganan data; tombol Coba lagi hanya tampil bila diisi. */
   padaCobaLagi?(): void;
+  /** Tombol tambahan di samping kolom cari, misalnya Unduh CSV. */
+  aksi?: ReactNode;
   children?: ReactNode;
 }
 
@@ -32,7 +34,7 @@ function useJamPutus(daring: boolean): string {
 }
 
 /** Kepala bergradasi di tiap menu: judul, tab, kolom cari, dan pita sambungan terputus. */
-export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAktif, padaTab, cari, daring, padaCobaLagi, children }: PropKepala<K>) {
+export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAktif, padaTab, cari, daring, padaCobaLagi, aksi, children }: PropKepala<K>) {
   const jamPutus = useJamPutus(daring);
   return (
     <header className="tl-hero tl-hero--dasbor pt-kepala">
@@ -53,19 +55,24 @@ export function KepalaHalaman<K extends string>({ judul, keterangan, tab, tabAkt
             ) : null}
           </div>
         )}
-        {cari ? (
-          <label className="pt-cari">
-            <Ikon nama="cari" />
-            <span className="pt-hanya-pembaca">{cari.petunjuk}</span>
-            <input
-              className="pt-cari__isian tl-teks-isi"
-              type="search"
-              value={cari.nilai}
-              placeholder={cari.petunjuk}
-              maxLength={80}
-              onChange={(kejadian) => cari.padaUbah(kejadian.target.value)}
-            />
-          </label>
+        {cari || aksi ? (
+          <div className="pt-kepala__alat">
+            {cari ? (
+              <label className="pt-cari">
+                <Ikon nama="cari" />
+                <span className="pt-hanya-pembaca">{cari.petunjuk}</span>
+                <input
+                  className="pt-cari__isian tl-teks-isi"
+                  type="search"
+                  value={cari.nilai}
+                  placeholder={cari.petunjuk}
+                  maxLength={80}
+                  onChange={(kejadian) => cari.padaUbah(kejadian.target.value)}
+                />
+              </label>
+            ) : null}
+            {aksi}
+          </div>
         ) : null}
       </div>
       {tab && tab.length > 0 ? (

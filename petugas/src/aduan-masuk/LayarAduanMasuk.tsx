@@ -5,8 +5,11 @@ import type { UbahanTeruskan } from '../api';
 import type { Pantauan } from '../data/kait';
 import { BATAS_KASUS } from '../data/tipe';
 import { Keadaan, Kerangka } from '../komponen/dasar';
+import { Ikon } from '../komponen/Ikon';
+import { useToast } from '../komponen/Toast';
 import { KepalaHalaman } from '../kerangka/KepalaHalaman';
 import { PanelRincian } from '../rincian-kasus/PanelRincian';
+import { namaBerkasCsv, susunCsvKasus, unduhCsv } from '../utilitas/csv';
 import { pesanGalat } from '../utilitas/galat';
 import { useMenitIni } from '../utilitas/kait';
 import { DaftarKasus } from './DaftarKasus';
@@ -44,6 +47,7 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
   const [cari, setCari] = useState('');
   const [ubahan, setUbahan] = useState<Record<string, UbahanTeruskan>>({});
   const kini = useMenitIni();
+  const toast = useToast();
 
   const semua = kasus.keadaan === 'siap' ? kasus.data : [];
   const terpilih = semua.find((k) => k.id_kasus === idTerpilih) ?? null;
@@ -57,6 +61,13 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
   const jumlah = useMemo(() => hitungPerStatus(semua), [semua]);
   const tampil = useMemo(() => saringKasus(semua, tab, cari, urutan), [semua, tab, cari, urutan]);
   const posisi = tampil.findIndex((k) => k.id_kasus === idTerpilih);
+
+  // Ekspor semua kasus yang sedang dimuat (semua status), bukan hanya tab yang terbuka.
+  const unduh = () => {
+    if (semua.length === 0) return;
+    unduhCsv(susunCsvKasus(semua), namaBerkasCsv());
+    toast(`${semua.length} kasus diunduh sebagai CSV`);
+  };
 
   const gantiTab = (baru: Status) => {
     setTab(baru);
@@ -73,6 +84,12 @@ export function LayarAduanMasuk({ kasus, idTerpilih, daring, padaPilih, padaUlan
         cari={{ nilai: cari, petunjuk: 'Cari nomor kasus atau nama jalan', padaUbah: setCari }}
         daring={daring}
         padaCobaLagi={padaUlang}
+        aksi={
+          <button type="button" className="pt-kepala__unduh tl-teks-label-tebal" onClick={unduh} disabled={kasus.keadaan !== 'siap' || semua.length === 0}>
+            <Ikon nama="unduh" ukuran={20} />
+            Unduh CSV
+          </button>
+        }
       />
       <div className="pt-dua-kolom">
         <section className="pt-panel pt-panel--daftar" aria-label="Daftar aduan">
