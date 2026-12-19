@@ -408,7 +408,7 @@ export interface TandaiDiteruskan {
 // Bukti penanganan
 // ---------------------------------------------------------------------------
 
-/** Jawaban GET /api/bukti/{kode}. */
+/** Jawaban GET /api/bukti (kode di kepala X-Kode-Bukti). */
 export interface AcuanBukti {
   judul: string;
   kategori: Kategori;
@@ -417,7 +417,7 @@ export interface AcuanBukti {
   status_tautan: 'aktif' | 'sudah_dipakai' | 'ditutup';
 }
 
-/** Badan POST /api/bukti/{kode}. Foto harus dari kamera langsung. */
+/** Badan POST /api/bukti (kode di kepala X-Kode-Bukti). Foto harus dari kamera langsung. */
 export interface BuktiBaru {
   foto: string;
   lintang: number;
