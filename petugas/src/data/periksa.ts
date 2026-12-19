@@ -77,7 +77,9 @@ export function sebagaiAduan(id: string, d: unknown): Aduan | null {
     detail_alamat: teksAtau(d.detail_alamat, ''),
     lokasi: {
       ...posisi,
-      sumber: lokasi.sumber === 'disebut_warga' || lokasi.sumber === 'foto' ? lokasi.sumber : 'gps',
+      // Hanya 'gps' yang dianggap terverifikasi. Sumber lain atau yang tidak dikenal dibaca sebagai disebut warga,
+      // supaya dasbor menandainya "Lokasi dari warga" alih-alih diam-diam menganggapnya GPS.
+      sumber: lokasi.sumber === 'gps' || lokasi.sumber === 'foto' ? lokasi.sumber : 'disebut_warga',
       nama_jalan: teks(lokasi.nama_jalan) ? lokasi.nama_jalan : undefined,
       kelurahan: teks(lokasi.kelurahan) ? lokasi.kelurahan : undefined,
       kecamatan: teks(lokasi.kecamatan) ? lokasi.kecamatan : undefined,

@@ -28,7 +28,8 @@ function susunAduan(k: BahanKasus, b: BahanAduan, kini: number): Aduan {
     detail: b.detail,
     kategori: k.kategori,
     detail_alamat: b.detailAlamat,
-    lokasi: { lintang: k.lintang, bujur: k.bujur, sumber: 'gps', nama_jalan: k.jalan, kelurahan: k.kelurahan, kecamatan: k.kecamatan },
+    // Aduan ketik di data contoh memakai lokasi yang disebut warga, supaya tanda "Lokasi dari warga" ikut teruji.
+    lokasi: { lintang: k.lintang, bujur: k.bujur, sumber: b.kanal === 'ketik' ? 'disebut_warga' : 'gps', nama_jalan: k.jalan, kelurahan: k.kelurahan, kecamatan: k.kecamatan },
     geohash: '',
     foto: fotoAduan(b),
     kanal: b.kanal,

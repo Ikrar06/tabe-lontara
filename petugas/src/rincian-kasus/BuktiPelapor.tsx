@@ -12,6 +12,12 @@ import { useToast } from '../komponen/Toast';
 
 const LABEL_KANAL = { suara: 'Lewat suara', ketik: 'Lewat ketik' } as const;
 
+/**
+ * Lokasi yang tidak berasal dari GPS (disebut warga lewat tanya jawab, atau dari foto) belum terverifikasi,
+ * jadi petugas diberi tanda. Tanda ini hanya untuk petugas dan tidak disebutkan kepada warga (keputusan 19 Des 2026).
+ */
+const lokasiDariWarga = (aduan: Aduan): boolean => aduan.lokasi.sumber !== 'gps';
+
 function CeritaAduan({ aduan, bolehPisah, padaPisah }: { aduan: Aduan; bolehPisah: boolean; padaPisah(): void }) {
   return (
     <div className="pt-cerita">
@@ -22,6 +28,12 @@ function CeritaAduan({ aduan, bolehPisah, padaPisah }: { aduan: Aduan; bolehPisa
           {LABEL_KANAL[aduan.kanal]}
         </span>
       </div>
+      {lokasiDariWarga(aduan) ? (
+        <span className="tl-chip tl-chip--berikut pt-cerita__tanda">
+          <Ikon nama="lokasi" ukuran={16} />
+          Lokasi dari warga
+        </span>
+      ) : null}
       {aduan.judul ? <p className="tl-teks-isi-tebal pt-rapat">{aduan.judul}</p> : null}
       <p className="tl-teks-isi-sedang pt-rapat pt-cerita__teks">{aduan.detail}</p>
       <dl className="pt-cerita__data tl-teks-label-reguler">
