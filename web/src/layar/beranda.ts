@@ -67,6 +67,15 @@ export function tampil(akar: HTMLElement): () => void {
     isi(wadahDaftar, ...terakhir.map((satu) => kartuLacakMemuat(satu.kode_lacak)));
   }
 
-  isi(akar, hero, el('main', { class: 'tl-isi' }, ajak, el('h2', { class: 'tl-teks-judul-3' }, 'Terakhir diperbarui'), wadahDaftar));
+  // Acuan w01 (Figma): kartu Tanya layanan ada di bawah daftar, di luar layar pertama.
+  const kartuTanya = el(
+    'a',
+    { class: 'tl-kartu-tanya', href: '#/tanya' },
+    el('span', { class: 'tl-kartu-tanya__ikon' }, ikon('cari', 20)),
+    el('span', { class: 'tl-kartu-tanya__teks' }, el('span', { class: 'tl-teks-isi-besar-tebal' }, 'Tanya layanan'), el('span', { class: 'tl-kartu-tanya__sub' }, 'Cara mengurus layanan Pemkot')),
+    ikon('kanan', 20),
+  );
+
+  isi(akar, hero, el('main', { class: 'tl-isi' }, ajak, el('h2', { class: 'tl-teks-judul-3' }, 'Terakhir diperbarui'), wadahDaftar, kartuTanya));
   return () => daftar.henti();
 }

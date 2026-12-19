@@ -192,7 +192,8 @@ button.tl-butir { cursor: pointer; }
 .tl-petak__kerangka { height: 16px; width: 80%; margin-top: 3px; }
 
 /* Ketik */
-.tl-ketik { flex: 1; display: flex; flex-direction: column; gap: var(--tl-spasi-12); height: 100dvh; padding: var(--tl-atas) var(--tl-tepi-layar) var(--tl-bawah); }
+/* max-height: sebagai anak flex, tinggi minimumnya mengikuti isi; tanpa batas ini obrolan panjang mendorong kolom tulis keluar layar. */
+.tl-ketik { flex: 1; display: flex; flex-direction: column; gap: var(--tl-spasi-12); height: 100dvh; max-height: 100dvh; padding: var(--tl-atas) var(--tl-tepi-layar) var(--tl-bawah); }
 .tl-ketik__nama { display: flex; align-items: center; justify-content: center; gap: var(--tl-spasi-8); font: 600 15px/22px var(--tl-huruf); }
 .tl-obrolan__tabe { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; gap: var(--tl-spasi-8); max-width: 92%; }
 .tl-obrolan__tabe > .tl-gelembung { max-width: none; justify-self: start; }
@@ -386,3 +387,19 @@ button.tl-butir { cursor: pointer; }
   .tl-lapis .tl-izin__lembar { animation: none; }
   .tl-lapis { animation-duration: 150ms; }
 }
+
+/* Tanya layanan (w09, Lapis C1) */
+.tl-gelembung--jawab { display: grid; justify-items: start; gap: var(--tl-spasi-8); }
+.tl-gelembung--jawab > p { margin: 0; }
+.tl-jawab__sumber { font-weight: 600; }
+.tl-jawab__buka { background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
+.tl-pilihan--geser { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--tl-tepi-layar)); padding: 0 var(--tl-tepi-layar); }
+.tl-pilihan--geser::-webkit-scrollbar { display: none; }
+.tl-saran { flex-shrink: 0; min-height: var(--tl-sentuh-min); padding: 0 var(--tl-spasi-16); background: var(--tl-kartu); color: var(--tl-teks-utama); font-weight: 600; white-space: nowrap; cursor: pointer; border: 0; }
+.tl-tombol-ikon--dengar { position: relative; background: var(--tl-aksen); color: var(--tl-teks-di-oranye); }
+.tl-tombol-ikon--dengar::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: 0 0 0 2px var(--tl-aksen-lembut); pointer-events: none; animation: tl-dengar 1.4s var(--tl-gerak-keluar) infinite; }
+@media (prefers-reduced-motion: reduce) { .tl-tombol-ikon--dengar::after { animation: none; transform: scale(1.15); } }
+.tl-kartu-tanya { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); color: var(--tl-teks-utama); text-decoration: none; }
+.tl-kartu-tanya__ikon { display: grid; place-items: center; width: var(--tl-sentuh-min); height: var(--tl-sentuh-min); border-radius: 50%; background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
+.tl-kartu-tanya__teks { display: grid; gap: 2px; }
+.tl-kartu-tanya__sub { color: var(--tl-teks-sekunder); font: 400 14px/20px var(--tl-huruf); }
