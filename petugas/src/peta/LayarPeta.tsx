@@ -89,7 +89,12 @@ export function LayarPeta({ kasus, daring, padaPeriksa, padaUlang }: PropLayar) 
           {kasus.keadaan === 'siap' && tampil.length > 0 && pakaiPeta ? (
             <Suspense fallback={<div className="tl-kerangka pt-peta__kerangka" role="status" aria-label="Memuat peta" />}>
               <div className="pt-peta">
-                <p className="pt-peta__legenda tl-teks-label">Angka di titik: jumlah pelapor. Titik hijau: Selesai.</p>
+                <ul className="pt-peta__legenda tl-teks-label" aria-label="Keterangan peta">
+                  <li className="pt-peta__tanda pt-peta__tanda--dipilih">Dipilih</li>
+                  <li className="pt-peta__tanda">Aktif</li>
+                  <li className="pt-peta__tanda pt-peta__tanda--selesai">Selesai</li>
+                  <li className="pt-peta__angka pt-redup">Angka: jumlah pelapor</li>
+                </ul>
                 <PetaGoogle kasus={tampil} idTerpilih={idPilih} padaPilih={setIdPilih} padaGagal={() => setPetaGagal(true)} />
               </div>
             </Suspense>

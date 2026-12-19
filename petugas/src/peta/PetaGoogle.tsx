@@ -1,11 +1,15 @@
 /**
  * Peta dengan Advanced Markers lewat @vis.gl/react-google-maps 1.10.
  * Tidak memakai google.maps.Marker maupun HeatmapLayer. Dimuat malas, hanya
- * bila kunci dan Map ID tersedia. BELUM PERNAH DIJALANKAN dengan kunci
- * sungguhan (lihat catatan/j5.md).
+ * bila kunci dan Map ID tersedia. Sudah dicoba di Chrome dengan kunci staging
+ * dan DEMO_MAP_ID (19 Des 2026); Map ID sungguhan belum dibuat.
+ *
+ * Kontrol bawaan dimatikan kecuali tombol perbesar di kanan atas, mengikuti
+ * docs/layar/p03: pilihan Peta/Satelit bawaan duduk di kiri atas dan
+ * tertimpa legenda.
  */
 import { useState } from 'react';
-import { APIProvider, AdvancedMarker, Map } from '@vis.gl/react-google-maps';
+import { APIProvider, AdvancedMarker, ControlPosition, Map } from '@vis.gl/react-google-maps';
 import type { Kasus } from '@kontrak/tipe';
 import { ID_PETA, KUNCI_PETA } from '../lingkungan';
 
@@ -13,6 +17,8 @@ import { ID_PETA, KUNCI_PETA } from '../lingkungan';
 const PUSAT = { lat: -5.1477, lng: 119.4327 };
 const PERBESARAN = 13;
 const TINGKAT_TERBESAR = 5;
+/** Dibuat sekali di luar komponen supaya Map tidak menyetel ulang kontrol tiap render. */
+const KONTROL_PERBESAR = { position: ControlPosition.RIGHT_TOP };
 
 interface PropPeta {
   kasus: Kasus[];
@@ -34,7 +40,7 @@ export default function PetaGoogle({ kasus, idTerpilih, padaPilih, padaGagal }: 
   return (
     <APIProvider apiKey={KUNCI_PETA} language="id" region="ID" onLoad={() => setSiap(true)} onError={padaGagal}>
       {siap ? null : <div className="tl-kerangka pt-peta__kerangka" role="status" aria-label="Memuat peta" />}
-      <Map className="pt-peta__kanvas" mapId={ID_PETA} defaultCenter={PUSAT} defaultZoom={PERBESARAN} gestureHandling="greedy" disableDefaultUI={false} clickableIcons={false}>
+      <Map className="pt-peta__kanvas" mapId={ID_PETA} defaultCenter={PUSAT} defaultZoom={PERBESARAN} gestureHandling="greedy" disableDefaultUI zoomControl zoomControlOptions={KONTROL_PERBESAR} clickableIcons={false}>
         {kasus.map((k) => (
           <AdvancedMarker
             key={k.id_kasus}

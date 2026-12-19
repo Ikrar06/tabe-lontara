@@ -35,6 +35,9 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .pt-menu__butir { position: relative; display: flex; align-items: center; gap: var(--tl-spasi-8); min-height: var(--tl-spasi-48); padding: 0 18px; overflow: hidden; white-space: nowrap; border-radius: calc(var(--tl-radius-besar) - var(--tl-spasi-16)); color: var(--tl-kaca-teks-redup); text-decoration: none; }
 .pt-menu__butir:hover { background: var(--tl-kaca-isi); }
 .pt-menu__butir[aria-current="page"] { background: var(--tl-gradasi-ikon); color: var(--tl-putih); box-shadow: var(--tl-bayangan-pendar-oranye); }
+/* Cincin fokus digambar di dalam butir: wadah daftar menggulung (overflow) sehingga cincin di luar butir
+   terpotong di kiri-kanan dan tertutup butir berikutnya. Putih supaya terlihat di butir gelap maupun oranye. */
+.pt-menu__butir:focus-visible { outline: 2px solid var(--tl-putih); outline-offset: -3px; }
 .pt-menu__label { flex: 1; min-width: 0; padding-right: var(--tl-spasi-32); white-space: nowrap; }
 .pt-menu__lencana { position: absolute; top: var(--tl-spasi-12); right: var(--tl-spasi-12); display: grid; place-items: center; min-width: var(--tl-spasi-24); height: var(--tl-spasi-24); padding: 0 var(--tl-spasi-8); border-radius: var(--tl-radius-pil); background: var(--tl-aksen); color: var(--tl-putih); }
 .pt-menu__butir[aria-current="page"] .pt-menu__lencana { background: var(--tl-kaca-pembatas); }
