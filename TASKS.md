@@ -45,6 +45,25 @@ Daftar butir kerja sampai beku kode 20 Desember 2026. Pengembangan boleh dimulai
 
 Urutan memotong bila waktu habis: semua C, lalu B7, B5, B4, lalu B6 disederhanakan, lalu B1 turun ke tombol rana, lalu A6 disederhanakan. Tidak dipotong: A2, A4, A7, A8, A9, A10, dan KM1, KM2, KM4, KM5, KM7 (alamat publik tidak dibagikan sebelum kelimanya lolos).
 
+## Pembagian rute server (K-30)
+
+Sejak 19 Des malam, jalur J1 dikerjakan berdua. Nomor rute mengikuti `kontrak/api.md` bagian "Ringkasan alamat". Tiap PR server ditinjau Deryl sebelum digabung. Rute Ikrar dimulai setelah PR kontrak #40 dan PR dasar server A1 masuk `main`.
+
+| Pemegang | Rute | Butir |
+| --- | --- | --- |
+| Ikrar | 2 `POST /api/lokasi/balik`, 3 `POST /api/lokasi/cari`, dan `server/geokode.py` | A3 |
+| Ikrar | 8 `POST /api/kasus/{id}/status` | A7, A8 |
+| Ikrar | 9 `POST /api/kasus/{id}/teruskan`, 10 `POST /api/kasus/{id}/diteruskan` | A9 |
+| Ikrar | 11 `POST /api/kasus/{id}/pisah` | C |
+| Ikrar | 12 `GET /api/bukti/{kode}`, 13 `POST /api/bukti/{kode}`, 14 `POST /api/bukti/{id_bukti}/keputusan` | B6 |
+| Ikrar | 17 `GET /api/lacak/{kode}/foto` dan kabar selesai | B7 |
+| Deryl | 1 `POST /api/token-live`, 4 `POST /api/aduan` | A1 |
+| Deryl | 5 `POST /api/percakapan` | A5 |
+| Deryl | 6 `POST /api/foto/nilai` | B2 |
+| Deryl | 15 `POST /api/ringkasan/perbarui` | B5 |
+| Deryl | 7 `POST /api/kasus-sekitar`, bila sempat | C |
+| Deryl | Bagian server KM1, KM2, KM3, KM5, KM6, lalu agen pengolah, sambungan Live di web, dan deploy | A6, A2, A10 |
+
 ## Titik periksa
 
 | Titik | Kapan | Yang harus jalan | Bila tidak |
@@ -124,7 +143,7 @@ Urutan memotong bila waktu habis: semua C, lalu B7, B5, B4, lalu B6 disederhanak
   - [ ] Tabe' membuka dengan menyebut nama jalan dan kecamatan lalu meminta konfirmasi.
   - [ ] "Bukan di sini, di Jalan Veteran Selatan dekat pasar" memicu `cari_lokasi` dan hasilnya disebutkan.
   - [ ] Izin lokasi ditolak: Tabe' menanyakan lokasi lebih dulu, alur tetap bisa selesai.
-  - [ ] Titik di luar Makassar disampaikan, tidak dipakai diam-diam.
+  - [ ] Titik di luar Makassar diterima dan ditandai untuk petugas, tidak ditolak dan tidak disebut kepada warga (K-27).
 - Cadangan: bila Geocoding lambat atau salah kelurahan, tampilkan nama jalan saja dan biarkan `tentukan_wilayah` di agen mengisi kelurahan.
 
 ### A4 Sudah benar, kirim, Aduan terkirim
