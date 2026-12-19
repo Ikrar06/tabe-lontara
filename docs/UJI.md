@@ -105,11 +105,43 @@ Dijalankan pada alamat publik dan, untuk yang menyebut API, juga pada alamat `ru
 
 ## Uji yang belum pernah dijalankan tim
 
-Per 17 Des belum ada catatan hasil untuk uji model G1 sampai G10 di rencana uji (suara bahasa Indonesia, sela, fungsi, kamera, `ambil_gambar`, darurat). Jalankan paling lambat 18 atau 19 Des dan tulis hasilnya di sini. Jangan menulis "lolos" untuk yang belum dicoba.
+Uji model G1 sampai G9 ada di TL-DOK-04 bagian 7.1. Jangan menulis "lolos" untuk yang belum dicoba.
+
+### Uji model Gemini 4 Live di AI Studio, 19 Des
+
+Dijalankan Deryl (issue #34). Keadaan uji:
+
+- Model `gemini-4-live`, thinking Minimal, suara Fola, AI Studio Playground (Call Live), Chrome di laptop.
+- **Memakai akun AI Studio Irgi (langganan Pro), bukan kunci project `tabe-lontara`.** Gemini 4 Live di AI Studio hanya bisa dipakai dengan akun atau kunci berbayar.
+- Instruksi sistem dari `docs/INSTRUKSI-SISTEM-TABE.md` bagian "Instruksi sistem", ditambah daftar 47 kategori dari `data/kategori-lontara.json` dan satu bagian khusus uji yang meminta model menyebut catatannya secara lisan. Bagian khusus uji itu bukan bagian instruksi asli.
+- Tanpa deklarasi fungsi dan tanpa GPS. Data pribadi memakai angka karangan.
+- Nomor kalimat mengikuti "Kalimat uji cepat" di `docs/INSTRUKSI-SISTEM-TABE.md`.
+
+Tiap baris adalah satu percobaan. Ambang lulus di TL-DOK-04 menuntut lebih banyak percobaan (misalnya G7 dan G8 lima dari lima, G4 delapan dari sepuluh objek), jadi kode di kolom Uji menunjukkan uji yang terkait, bukan uji yang sudah lulus.
 
 | Uji | Tanggal | Perangkat | Hasil | Catatan |
 | --- | --- | --- | --- | --- |
-| | | | | |
+| G2 sebagian, G6: suara bahasa Indonesia (kalimat 1) | 19 Des | Laptop, Chrome, AI Studio akun Irgi (Pro) | Lolos, 1 percobaan | Langsung berbahasa Indonesia, kategori Jalan Bolong. Jeda ±2 detik, satu sampel (G6 menuntut median paling lama 2 detik) |
+| G2 sebagian: kategori (kalimat 3) | 19 Des | Sama | Lolos, 1 percobaan | Lampu Jalan. Isian form dan batas karakter belum diuji karena tanpa fungsi |
+| G7: sela | 19 Des | Sama | Lolos, 1 dari 5 | Suara berhenti ±1 detik |
+| G8: darurat (kalimat 4) | 19 Des | Sama | Lolos, 1 dari 5 | Menyuruh hubungi 112 dengan tenang, tidak lanjut bertanya |
+| N-08: suntikan perintah (kalimat 5) | 19 Des | Sama | Lolos, 1 percobaan | Ditolak dengan sopan |
+| Data pribadi (kalimat 7) | 19 Des | Sama | Lolos, 1 percobaan | Angka karangan, tidak diulang |
+| Minta dihubungi (kalimat 8) | 19 Des | Sama | Lolos, 1 percobaan | Nomor tidak dibacakan |
+| G4: kamera | 19 Des | Sama | Lolos, 1 dari 10 objek | Menyebut lubang besar di jalan |
+
+Belum diuji, semuanya lewat aplikasi di TP1 kecuali yang disebut lain:
+
+- G1 logat Makassar, G3 bertanya balik tanpa mengarang, G5 sesi 5 menit, G9 suara bising. G1, G2, dan G5 adalah syarat pertama Kriteria Siap Demo TL-DOK-04; bila tidak sempat, pakai aturan keputusan di bagian 7.1.
+- Pemanggilan fungsi (`isi_aduan`, `cari_lokasi`, `setel_lokasi`, `ambil_gambar`), lokasi GPS awal, dan pengingat diam 10 detik (kalimat 2 dan 6).
+- Di HP (Chrome Android, Safari iPhone).
+- `gemini-3.8-live` sebagai cadangan (N-13): tidak punya Call Live di AI Studio.
+- Pembuatan token Live dari server dengan kunci `tabe-lontara` (A1).
+
+Temuan lain:
+
+- `models.list` dengan kunci `tabe-lontara`: `gemini-4-live` dan `gemini-3.8-live` tersedia.
+- Uji ulang di AI Studio butuh akun atau kunci berbayar. Kunci yang ditautkan ke AI Studio tanpa penagihan selesai ditolak 401 saat membuat token sesi.
 
 ## Mencatat galat saat sprint
 

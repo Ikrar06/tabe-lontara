@@ -106,7 +106,7 @@ Dicatat supaya agen tidak mengarang jawabannya. Keputusan dicatat di `docs/KEPUT
 | Hal | Keadaan |
 | --- | --- |
 | Penagihan Tier 1 untuk demo | Belum ada dana per 11 Des |
-| Hasil uji G1 sampai G10 (Live, kamera, fungsi) | Belum tercatat |
+| Hasil uji G1 sampai G9 (Live, kamera, fungsi) | Uji awal di AI Studio 19 Des tercatat di `docs/UJI.md`: G2 sebagian, G4, G6, G7, G8 lolos satu percobaan. G1, G3, G5, G9, dan pemanggilan fungsi belum diuji |
 | Daftar 20 sampai 30 layanan untuk Tanya layanan | Belum disusun |
 | Pedoman urgensi | Usulan ada di `docs/INSTRUKSI-SISTEM-TABE.md`, belum disepakati |
 | Ketepatan kelurahan dari Geocoding | Belum diuji |
