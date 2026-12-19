@@ -87,7 +87,13 @@
 .pt-kecamatan__teks { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .pt-peta { position: relative; flex: 1; min-height: 0; }
 .pt-peta__kanvas, .pt-peta__kerangka { width: 100%; height: 100%; }
-.pt-peta__legenda { position: absolute; top: var(--tl-spasi-16); left: var(--tl-spasi-16); z-index: 2; margin: 0; padding: var(--tl-spasi-8) var(--tl-spasi-16); border-radius: var(--tl-radius-pil); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }
+.pt-peta__legenda { position: absolute; top: var(--tl-spasi-16); left: var(--tl-spasi-16); z-index: 2; display: flex; align-items: center; gap: var(--tl-spasi-16); margin: 0; padding: var(--tl-spasi-8) var(--tl-spasi-16); list-style: none; white-space: nowrap; border-radius: var(--tl-radius-pil); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }
+/* Titik warna di legenda sama dengan warna penanda di peta (.pt-titik di bawah). */
+.pt-peta__tanda { display: flex; align-items: center; gap: 6px; }
+.pt-peta__tanda::before { content: ""; flex: none; width: var(--tl-spasi-8); height: var(--tl-spasi-8); border-radius: 50%; background: var(--tl-hitam-hangat); }
+.pt-peta__tanda--dipilih::before { background: var(--tl-aksen); }
+.pt-peta__tanda--selesai::before { background: var(--tl-status-selesai); }
+.pt-peta__angka { padding-left: var(--tl-spasi-16); border-left: 1px solid var(--tl-garis); }
 .pt-titik { display: grid; place-items: center; flex: none; width: var(--tl-spasi-32); height: var(--tl-spasi-32); border: 2px solid var(--tl-putih); border-radius: 50%; background: var(--tl-hitam-hangat); color: var(--tl-putih); box-shadow: var(--tl-bayangan-melayang); }
 .pt-titik--2 { width: var(--tl-spasi-40); height: var(--tl-spasi-40); }
 .pt-titik--3 { width: var(--tl-spasi-48); height: var(--tl-spasi-48); }
