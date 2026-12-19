@@ -25,7 +25,7 @@ import klien
 from catat import jejak_dari_kepala, jejak_permintaan, log, pasang_log
 from galat import PESAN, GalatApi, jawaban_galat
 from model import KodeGalat
-from rute import aduan, sehat, token
+from rute import aduan, kasus, sehat, token
 from setelan import Setelan, SetelanTidakSah, baca_setelan, muat_env_lokal
 from sumber import SumberTidakSah, muat_sumber
 
@@ -244,6 +244,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
     app.include_router(sehat.router)
     app.include_router(token.router)
     app.include_router(aduan.router)
+    app.include_router(kasus.router)
     return app
 
 
