@@ -1,3 +1,4 @@
+import { BATAS } from '@kontrak/tipe';
 import type { AcuanBukti } from '@kontrak/tipe';
 import { acuanBukti, GalatApi, kirimBukti, pesanGalat } from '../api';
 import { el, isi } from '../alat/elemen';
@@ -55,6 +56,16 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
   let galat: string | undefined;
   const kamera = buatKamera();
   const video = el('video', { class: 'tl-bukti-kamera__gambar', playsinline: true, muted: true, 'aria-label': 'Tampilan kamera' });
+  // Dibuat sekali di luar gambar(), supaya isinya tidak hilang saat layar digambar ulang.
+  const catatan = el('input', {
+    id: 'catatan-pekerjaan',
+    class: 'tl-bukti-catatan__isian',
+    type: 'text',
+    maxlength: String(BATAS.catatan_pekerjaan),
+    placeholder: 'Misalnya: lampu diganti baru',
+    autocomplete: 'off',
+    enterkeyhint: 'done',
+  });
 
   const cariLokasi = (): void => {
     lokasi = { jenis: 'mencari' };
@@ -104,7 +115,15 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
     galat = undefined;
     gambar();
     try {
-      const bukti = await kirimBukti(kode, { foto: tangkapan.foto, lintang: lokasi.titik.lintang, bujur: lokasi.titik.bujur, ketepatan_m: lokasi.titik.ketepatan_m, waktu_perangkat: tangkapan.waktu });
+      const teksCatatan = catatan.value.trim().slice(0, BATAS.catatan_pekerjaan);
+      const bukti = await kirimBukti(kode, {
+        foto: tangkapan.foto,
+        lintang: lokasi.titik.lintang,
+        bujur: lokasi.titik.bujur,
+        ketepatan_m: lokasi.titik.ketepatan_m,
+        waktu_perangkat: tangkapan.waktu,
+        ...(teksCatatan ? { catatan_pekerjaan: teksCatatan } : {}),
+      });
       if (aktif) isi(akar, tampilanTerkirim(bukti));
     } catch (sebab) {
       mengirim = false;
@@ -162,6 +181,12 @@ export function tampil(akar: HTMLElement, kode: string): () => void {
           lokasi.jenis === 'gagal' ? el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang tl-tombol--kedua', onclick: () => { cariLokasi(); gambar(); } }, 'Coba lagi baca lokasi') : null,
           barisCatat('jam', 'Waktu', tangkapan ? tanggalLengkap(tangkapan.waktu) : 'Dicatat saat foto diambil', Boolean(tangkapan)),
           barisCatat('kamera', 'Sumber foto', 'Langsung dari kamera, bukan galeri', Boolean(tangkapan)),
+        ),
+        el(
+          'div',
+          { class: 'tl-bukti-catatan' },
+          el('label', { class: 'tl-teks-label-tebal tl-redup', for: 'catatan-pekerjaan' }, 'Catatan pekerjaan'),
+          el('div', { class: 'tl-bukti-catatan__kotak' }, ikon('pensil', 20), catatan, el('span', { class: 'tl-redup tl-teks-label-reguler' }, 'Opsional')),
         ),
         galat ? pitaGalat('Belum berhasil', galat) : null,
         el('div', { class: 'tl-kaki' }, tombol),
