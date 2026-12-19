@@ -1,0 +1,40 @@
+# Yang diunggah gcloud saat skrip/deploy.sh menjalankan `gcloud run deploy --source .` dari akar.
+# Daftar izin: semua isi akar tidak ikut, kecuali yang disebut dengan "!". Tanpa berkas ini gcloud
+# hanya membuang .git dan .gitignore, sehingga .env, node_modules, dan .venv ikut terunggah ke
+# Cloud Storage. Dockerfile dan .dockerignore sengaja diunggah karena dipakai Cloud Build.
+# Bagian "Rahasia" harus sama dengan di .dockerignore.
+/*
+!/Dockerfile
+!/.dockerignore
+!/server/
+!/data/
+/data/*
+!/data/kategori-lontara.json
+!/docs/
+/docs/*
+!/docs/INSTRUKSI-SISTEM-TABE.md
+
+# Rahasia
+.env
+.env.*
+*.pem
+*.key
+serviceAccount*.json
+*firebase-adminsdk*.json
+credentials*.json
+
+# Lingkungan Python dan cache
+/server/.venv/
+/server/venv/
+__pycache__/
+*.pyc
+/server/.pytest_cache/
+/server/.ruff_cache/
+
+# Uji dan pustaka uji
+uji/
+/server/conftest.py
+/server/requirements-dev.txt
+
+# Setelan Cloud Run dibaca gcloud dari laptop, bukan oleh server
+/server/env.*.yaml

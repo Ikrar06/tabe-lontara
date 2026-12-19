@@ -46,11 +46,24 @@ class FormatTeks(logging.Formatter):
         return teks
 
 
+class _KeStdout(logging.StreamHandler):
+    """Menulis ke sys.stdout yang berlaku saat menulis, bukan yang dipegang saat dipasang, supaya
+    log tetap keluar bila sys.stdout diganti (misalnya oleh penangkap keluaran pytest)."""
+
+    @property
+    def stream(self):  # type: ignore[override]
+        return sys.stdout
+
+    @stream.setter
+    def stream(self, _nilai: object) -> None:
+        pass
+
+
 def pasang_log(json_satu_baris: bool) -> None:
     """Memasang keluaran logger "tabe" ke stdout. Dipanggil sekali saat aplikasi dibuat."""
     for lama in list(log.handlers):
         log.removeHandler(lama)
-    keluaran = logging.StreamHandler(sys.stdout)
+    keluaran = _KeStdout()
     keluaran.setFormatter(FormatJson() if json_satu_baris else FormatTeks())
     log.addHandler(keluaran)
     log.setLevel(logging.INFO)
