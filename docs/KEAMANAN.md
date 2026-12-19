@@ -206,7 +206,7 @@ CORS di server: hanya asal di `ASAL_WEB_DIIZINKAN` (domain hosting, dan `localho
 - Sebelum deploy: `python skrip/periksa-keamanan.py --bangun` (pasang sekali `python -m pip install -r skrip/requirements.txt`). Skrip menjalankan `npm audit --omit=dev` di `web/` dan `petugas/`, `pip-audit` pada `server/requirements.txt` dan `skrip/requirements.txt`, lalu memeriksa hasil build, berkas terlacak, histori git, dan pesan commit (T6, T12, T32). Keluar dengan kode 1 bila ada yang GAGAL. Temuan tinggi atau kritis diperbaiki atau dicatat alasannya. Untuk build produksi, jalankan di laptop yang punya `.env.production`.
 - Pustaka baru hanya dengan alasan, dan periksa nama paketnya benar (salah ketik nama paket adalah cara serangan yang umum, termasuk nama yang dikarang agen).
 - Di GitHub: nyalakan Secret scanning, Push protection, dan Dependabot alerts. Cabang `main` tanpa dorong paksa.
-- `Dockerfile`: citra dasar resmi `python:3.13-slim`, berjalan sebagai pengguna bukan root, hanya menyalin folder `server/`.
+- `Dockerfile` di akar repo: citra dasar resmi `python:3.13-slim`, berjalan sebagai pengguna bukan root. Image dibangun dari akar repo dengan daftar izin (`.dockerignore`, `.gcloudignore`, dan `COPY` per jalur): hanya `server/`, `data/kategori-lontara.json`, dan `docs/INSTRUKSI-SISTEM-TABE.md` yang ikut (K-31).
 - Agen tidak membaca `.env` dan tidak menjalankan deploy (ditolak lewat setelan agen di laptop tiap anggota).
 
 ## Serangan klasik dan jawabannya

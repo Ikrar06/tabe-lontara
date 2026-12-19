@@ -12,6 +12,7 @@ Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal tidak menetapkan na
 - Foto dikirim sebagai data URL JPEG (`data:image/jpeg;base64,...`) yang sudah dikompres di HP sampai sekitar 200 sampai 300 KB, paling besar 400 KB per foto, paling banyak 3 foto per aduan.
 - Rute bertanda **Petugas** wajib membawa `Authorization: Bearer <ID token Firebase Authentication>`. Server memeriksa token itu dan menuntut klaim `petugas: true`; akun tanpa klaim dijawab 403. Rute lain tanpa login.
 - Rute tanpa login (kecuali `GET /api/sehat`) wajib membawa kepala `X-Firebase-AppCheck` berisi token App Check. Tanpa token yang sah dijawab 401 `tidak_berhak`. Di laptop dipakai token debug.
+- Rute 12 dan 13 (Kirim bukti) membawa kode tautan bukti di kepala `X-Kode-Bukti`, tidak pernah di alamat. Log permintaan Cloud Run mencatat alamat utuh, sedangkan `docs/KEAMANAN.md` hanya membolehkan 4 karakter pertama kode bukti masuk log.
 - Badan permintaan paling besar 2 MB. Isian yang tidak dikenal ditolak (400 `masukan_tidak_sah`).
 - Batas laju per alamat IP dan rute ada di `docs/KEAMANAN.md`. Bila terlampaui dijawab 429 `terlalu_sering`.
 - Server memeriksa ulang semua masukan. Kategori harus salah satu dari 47 nama di `data/kategori-lontara.json`.
@@ -49,8 +50,8 @@ Versi awal disepakati 18 Des 2026 (butir K0). Dokumen formal tidak menetapkan na
 | 9 | `POST /api/kasus/{id}/teruskan` | Dashboard, **Petugas** | A9 | J1 |
 | 10 | `POST /api/kasus/{id}/diteruskan` | Dashboard, **Petugas** | A9 | J1 |
 | 11 | `POST /api/kasus/{id}/pisah` | Dashboard, **Petugas** | C | J1 |
-| 12 | `GET /api/bukti/{kode}` | HP petugas lapangan | B6 | J1 |
-| 13 | `POST /api/bukti/{kode}` | HP petugas lapangan | B6 | J1, cek oleh J2 |
+| 12 | `GET /api/bukti` (kode di kepala `X-Kode-Bukti`) | HP petugas lapangan | B6 | J1 |
+| 13 | `POST /api/bukti` (kode di kepala `X-Kode-Bukti`) | HP petugas lapangan | B6 | J1, cek oleh J2 |
 | 14 | `POST /api/bukti/{id_bukti}/keputusan` | Dashboard, **Petugas** | B6 | J1 |
 | 15 | `POST /api/ringkasan/perbarui` | Dashboard, **Petugas** | B5 | J1, isi oleh J2 |
 | 16 | `GET /api/sehat` | Uji asap, deploy | A10 | J1 |
@@ -239,17 +240,17 @@ Memisahkan satu aduan dari kasus gabungan menjadi kasus sendiri. Masukan: `Pisah
 
 Keluaran: `{ "id_kasus_baru": "K-044" }`
 
-## 12. GET /api/bukti/{kode}
+## 12. GET /api/bukti
 
-Ringkasan kasus dan foto warga sebagai acuan untuk petugas lapangan. Tanpa login; kode di alamat adalah kuncinya. Kode dibuat server, acak 22 karakter (128 bit); contoh pendek di berkas ini hanya bentuk. Server menyimpan hash kodenya. `foto_acuan` adalah alamat bertanda tangan yang berlaku paling lama 60 menit. Keluaran: `AcuanBukti`.
+Ringkasan kasus dan foto warga sebagai acuan untuk petugas lapangan. Tanpa login; kode di kepala `X-Kode-Bukti` adalah kuncinya. Halaman `/bukti/<kode>` mengambil kode dari alamat halamannya sendiri lalu mengirimnya di kepala itu; kode tidak pernah ditaruh di alamat API. Kepala yang tidak ada atau bentuknya salah dijawab sama seperti kode yang tidak ada: 404 `tidak_ditemukan`. Kode dibuat server, acak 22 karakter (128 bit); contoh pendek di berkas ini hanya bentuk. Server menyimpan hash kodenya. `foto_acuan` adalah alamat bertanda tangan yang berlaku paling lama 60 menit. Keluaran: `AcuanBukti`.
 
 ```json
 { "judul": "Jalan berlubang di Jl. Sultan Alauddin", "kategori": "Jalan Bolong", "nama_jalan": "Jl. Sultan Alauddin", "foto_acuan": ["https://firebasestorage.googleapis.com/..."], "status_tautan": "aktif" }
 ```
 
-## 13. POST /api/bukti/{kode}
+## 13. POST /api/bukti
 
-Menerima foto bukti dari kamera langsung beserta lokasi dan waktu, lalu menjalankan pemeriksaan. Masukan: `BuktiBaru`. Keluaran: `Bukti` (tanpa `id_kasus` tidak masalah untuk HP lapangan).
+Menerima foto bukti dari kamera langsung beserta lokasi dan waktu, lalu menjalankan pemeriksaan. Kode di kepala `X-Kode-Bukti`, sama seperti alamat 12. Masukan: `BuktiBaru`. Keluaran: `Bukti` (tanpa `id_kasus` tidak masalah untuk HP lapangan).
 
 ```json
 { "foto": "data:image/jpeg;base64,/9j/4AAQ...", "lintang": -5.1612, "bujur": 119.4361, "ketepatan_m": 12, "waktu_perangkat": "2026-12-20T15:40:00+08:00", "catatan_pekerjaan": "Lubang sudah ditambal" }
@@ -370,3 +371,4 @@ Ketentuan:
 | 18 Des 2026 | Versi awal disepakati (K0). Hanya menambah, tidak ada pemakai yang terputus: isian `sejak` di `KartuAduan`, `AduanBaru`, `Aduan` (PR #9); `catatan_pekerjaan` di `BuktiBaru` dan `Bukti` (PR #10); `kabar_selesai.cek_bukti` di `Lacak` untuk kartu "Diperiksa Tabe'" (PR #9); `lingkungan` di `GET /api/sehat` (`docs/LINGKUNGAN.md`); jawaban alamat 14; batas panjang semua teks dan daftar masukan di `BATAS`; nama tipe untuk tiap masukan dan keluaran (`CariLokasi`, `HasilCariLokasi`, `PermintaanNilaiFoto`, `PermintaanKasusSekitar`, `HasilKasusSekitar`, `UbahStatus`, `StatusManual`, `HasilStatus`, `UbahanTeruskan`, `CaraTeruskan`, `TandaiDiteruskan`, `PisahAduan`, `HasilPisah`, `PutuskanBukti`, `HasilKeputusanBukti`, `CekBukti`, `Sehat`, `Lingkungan`) | Deryl |
 | 18 Des 2026 | Foto tidak lagi lewat `lacak`. Tambah alamat 17 `GET /api/lacak/{kode}/foto` (`FotoLacak`, hanya foto petugas, alamat bertanda tangan 15 menit) dan `kabar_selesai.ada_foto_sesudah` di `Lacak`. `Lacak.foto_sebelum` dan `kabar_selesai.foto_sesudah` ditandai usang: server tidak mengisinya, dan keduanya dihapus (perubahan memutus) setelah `web/` pindah. Alasan: kode lacak bisa ditebak sehingga foto warga di `lacak` bisa dipanen, dan `storage.rules` hanya mengizinkan petugas sehingga alamat foto di dokumen kedaluwarsa atau membuka lubang | Deryl |
 | 19 Des 2026 | Keputusan 19 Des (#33): galat `lokasi_di_luar_makassar` dihapus karena lokasi di luar Makassar tidak ditolak; tambah `di_luar_makassar` di `Aduan` dan `Kasus` (diisi server, hanya untuk petugas, tidak masuk `lacak`); tambah tipe `SumberFoto` dan `sumber_foto` di `KartuAduan`, `AduanBaru`, `Aduan`, sejajar dengan `foto`. Tidak ada pemakai yang terputus: web dan dashboard tidak memakai galat itu, dan isian baru bersifat pilihan | Deryl |
+| 20 Des 2026 | **Memutus pemakai.** Kode tautan bukti pindah dari alamat ke kepala `X-Kode-Bukti`: alamat 12 menjadi `GET /api/bukti`, alamat 13 menjadi `POST /api/bukti`. Bentuk badan dan jawaban tidak berubah; kepala tanpa kode atau kode berbentuk salah dijawab 404 `tidak_ditemukan`, sama dengan kode yang tidak ada. Halaman `/bukti/<kode>` dan `tautan_bukti` di paket tidak berubah. Alasan: log permintaan Cloud Run mencatat alamat utuh, sedangkan `docs/KEAMANAN.md` hanya membolehkan 4 karakter pertama kode bukti masuk log. Pemakai yang harus diubah: `acuanBukti(kode)` dan `kirimBukti(kode, bukti)` di `web/src/api.ts` (nama dan parameter fungsi tetap) | Deryl |
