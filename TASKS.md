@@ -67,7 +67,7 @@ Urutan memotong bila waktu habis: semua C, lalu B7, B5, B4, lalu B6 disederhanak
   2. Baca `kontrak/tipe.ts` dan `kontrak/api.md` bersama; betulkan yang tidak cocok dengan layar. Commit `feat(kontrak): sepakati versi awal kontrak` dengan kaki `Refs: K0`.
   3. Buat proyek Vite kosong di `web/` (TypeScript) dan `petugas/` (React 19, `base: '/petugas/'`), keduanya dengan alias `@kontrak` ke `../kontrak` dan penerus `/api` ke `localhost:8080`, serta skrip `dev`, `build`, `typecheck`.
   4. Buat `server/main.py` dengan `GET /api/sehat` (menjawab versi dan lingkungan), `requirements.txt`, `Dockerfile`. Server membaca `LINGKUNGAN` dan menolak menyala bila setelannya tidak cocok (aturan di `docs/LINGKUNGAN.md`). Web dan dashboard punya skrip `build:staging` dan `build:produksi`, serta pita "Uji coba" yang hanya tampil di staging.
-  5. Buat kerangka `server/agen/__init__.py` (lima fungsi sesuai `ARCHITECTURE.md`, isi sementara mengembalikan nilai kosong) dan `web/src/live/sesi.ts` (antarmuka `SesiTabe` dengan mode tiruan yang memutar satu percakapan contoh).
+  5. Buat kerangka `server/agen/__init__.py` (lima fungsi sesuai `ARCHITECTURE.md`, isi sementara mengembalikan nilai kosong) dan `web/src/live/sesi.ts` (antarmuka `SesiTabe`, kerangka tanpa sambungan Live). Percakapan contoh untuk mode tiruan dipegang J4 di `web/src/tiruan/sesi-tiruan.ts`.
   6. Buat `web/src/api.ts` dan `petugas/src/api.ts` dengan mode tiruan untuk semua alamat.
 - Selesai bila:
   - [ ] `npm run typecheck && npm run build` lolos di `web/` dan `petugas/`.
