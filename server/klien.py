@@ -42,6 +42,11 @@ def _setelan_terpasang() -> Setelan:
     return _setelan
 
 
+def setelan() -> Setelan:
+    """Setelan yang dipasang buat_app(), untuk modul yang tidak memegang request (agen)."""
+    return _setelan_terpasang()
+
+
 @functools.cache
 def firebase() -> firebase_admin.App:
     """Aplikasi Firebase Admin untuk Firestore, Storage, Authentication, dan App Check."""

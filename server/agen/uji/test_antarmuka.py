@@ -11,8 +11,11 @@ import inspect
 from datetime import datetime, timedelta
 
 import pytest
+from google.genai import types
 
 import agen
+import klien
+from setelan import Setelan
 
 TANDA_TANGAN = {
     "olah_aduan": "(id_aduan: str) -> None",
@@ -52,20 +55,45 @@ def test_olah_aduan_tidak_melempar_galat():
     assert asyncio.run(agen.olah_aduan("A-0001")) is None
 
 
+class GeminiTiruan:
+    """Klien Gemini tiruan: satu jawaban teks, tanpa jaringan."""
+
+    def __init__(self):
+        self.aio = self
+        self.models = self
+        self.jumlah = 0
+
+    async def generate_content(self, *, model, contents, config):
+        self.jumlah += 1
+        return types.GenerateContentResponse(
+            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text="Lokasinya di mana?")]))]
+        )
+
+
+@pytest.fixture
+def gemini(monkeypatch):
+    tiruan = GeminiTiruan()
+    klien.pasang(
+        Setelan(lingkungan="pengembangan", versi="lokal", app_check_wajib=False, asal_web_diizinkan=(), model_flash="flash-uji")
+    )
+    monkeypatch.setattr(klien, "gemini", lambda: tiruan)
+    return tiruan
+
+
 @pytest.mark.parametrize("lokasi_awal", [None, LOKASI_AWAL])
-def test_balas_percakapan_berbentuk_jawaban_percakapan(lokasi_awal):
+def test_balas_percakapan_berbentuk_jawaban_percakapan(gemini, lokasi_awal):
     kartu = {"foto": []}
     kartu_awal = copy.deepcopy(kartu)
 
     hasil = asyncio.run(agen.balas_percakapan(RIWAYAT, kartu, lokasi_awal))
 
     assert set(hasil) == {"jawaban", "panggilan"}
-    assert isinstance(hasil["jawaban"], str) and hasil["jawaban"]
-    assert hasil["panggilan"] == []
+    assert hasil == {"jawaban": "Lokasinya di mana?", "panggilan": []}
     assert kartu == kartu_awal
+    assert gemini.jumlah == 1
 
 
-def test_balas_percakapan_tanpa_lokasi_awal():
+def test_balas_percakapan_tanpa_lokasi_awal(gemini):
     hasil = asyncio.run(agen.balas_percakapan(RIWAYAT, {"foto": []}))
     assert hasil["panggilan"] == []
 

@@ -192,7 +192,7 @@ Status: **Tetap** (sudah diputuskan tim atau tertulis di dokumen formal), **Usul
 - 19 Des 2026, Deryl dan Ikrar. Tetap.
 - Keputusan: rute 2, 3 (dengan `server/geokode.py`), 8, 9, 10, 11, 12, 13, 14, dan 17 di `kontrak/api.md`, beserta kabar selesai, dikerjakan Ikrar. Deryl tetap memegang rute 1, 4, 5, 6, 7, 15, bagian server KM1, KM2, KM3, KM5, KM6, agen pengolah, sambungan Live di web, dan deploy. Tiap PR server ditinjau Deryl sebelum digabung.
 - Alasan: semua butir yang tidak boleh dipotong bergantung pada server, dan satu orang tidak cukup untuk menyelesaikannya sebelum beku kode.
-- Akibat: `TASKS.md` bagian "Pembagian rute server". Baris jalur di `AGENTS.md` dan `CONTRIBUTING.md` diubah Deryl.
+- Akibat: `TASKS.md` bagian "Pembagian rute server". Baris jalur ada di `CONTRIBUTING.md` (#42). `AGENTS.md` hanya ada di laptop (K-24), jadi tiap anggota menyalin baris jalurnya sendiri.
 
 ## K-31 Server membaca instruksi sistem dari `docs/INSTRUKSI-SISTEM-TABE.md`
 - 19 Des 2026, Deryl. Tetap, berlaku mulai PR kedua A1.

@@ -4,9 +4,9 @@ Rute di server/rute/ hanya memanggil lima fungsi di berkas ini dan tidak mengimp
 dalam server/agen/. Tanda tangan sama persis dengan ARCHITECTURE.md bagian Alur 3 dan tidak
 diubah tanpa persetujuan pemilik J2.
 
-Isi sekarang adalah kerangka (K0), tanpa panggilan model, Firestore, atau jaringan. Isi
-sebenarnya menyusul di A6 (olah_aduan), A5 (balas_percakapan), B2 (nilai_foto), B6 (cek_bukti),
-dan B5 (susun_ringkasan).
+balas_percakapan sudah berisi (A5, percakapan.py). Empat lainnya masih kerangka (K0), tanpa
+panggilan model, Firestore, atau jaringan; isinya menyusul di A6 (olah_aduan), B2 (nilai_foto),
+B6 (cek_bukti), dan B5 (susun_ringkasan).
 
 Pegangan untuk pemanggil:
 - olah_aduan tidak melempar galat untuk id_aduan yang sah. Kegagalan agen ditangani di dalam:
@@ -19,14 +19,13 @@ Pegangan untuk pemanggil:
 
 from datetime import datetime, timedelta, timezone
 
+from . import percakapan as _percakapan
+
 __all__ = ["olah_aduan", "balas_percakapan", "nilai_foto", "cek_bukti", "susun_ringkasan"]
 
 # Sementara sampai J1 membuat sekarang_wita() di A1 (aturan server: waktu dibuat satu fungsi).
 # WITA tidak memakai waktu musim panas, jadi selisih tetap +08:00 cukup tanpa basis data zona.
 _WITA = timezone(timedelta(hours=8))
-
-# Kalimat tetap jalur ketik bila balasan tidak bisa disusun (cadangan A5).
-_KALIMAT_ULANG = "Maaf, bisa diulang?"
 
 
 async def olah_aduan(id_aduan: str) -> None:
@@ -39,11 +38,13 @@ async def olah_aduan(id_aduan: str) -> None:
 
 
 async def balas_percakapan(riwayat: list[dict], kartu: dict, lokasi_awal: dict | None = None) -> dict:
-    """Balasan Tabe' untuk jalur ketik (POST /api/percakapan), berbentuk JawabanPercakapan.
+    """Balasan Tabe' untuk jalur ketik (POST /api/percakapan), berbentuk JawabanPercakapan (A5).
 
-    Kerangka: kalimat tetap tanpa panggilan fungsi, jadi kartu di HP warga tidak berubah.
+    Flash dengan instruksi dan fungsi yang sama dengan sesi Live; riwayat dan kartu diperlakukan
+    sebagai data. Galat Gemini dilempar (rute menjawab 502). Keluaran yang tidak bisa dipakai
+    diminta ulang sekali, lalu dijawab "Maaf, bisa diulang?" tanpa panggilan. Lihat percakapan.py.
     """
-    return {"jawaban": _KALIMAT_ULANG, "panggilan": []}
+    return await _percakapan.balas(riwayat, kartu, lokasi_awal)
 
 
 async def nilai_foto(foto: bytes) -> dict:

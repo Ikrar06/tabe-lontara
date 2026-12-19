@@ -6,7 +6,7 @@
 import type { Bukti, Galat, HasilTeruskan, Kategori, Ringkasan, Status, Waktu } from '@kontrak/tipe';
 import { ALAMAT_API } from './lingkungan';
 import { sebagaiRingkasan } from './data/periksa';
-import { ambilTokenPetugas } from './sesi/token';
+import { ambilTokenAppCheck, ambilTokenPetugas } from './sesi/token';
 import { laporDitolakHak } from './sesi/usir';
 import { GalatApi, PESAN_SAMBUNGAN, PESAN_UMUM } from './utilitas/galat';
 
@@ -53,10 +53,14 @@ async function kirim(jalur: string, badan: Kamus): Promise<unknown> {
 }
 
 async function kirimSekali(jalur: string, badan: Kamus): Promise<unknown> {
-  const token = await ambilTokenPetugas();
+  const [token, tokenAppCheck] = await Promise.all([ambilTokenPetugas(), ambilTokenAppCheck()]);
   const jawaban = await fetch(`${ALAMAT_API}${jalur}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+      ...(tokenAppCheck ? { 'X-Firebase-AppCheck': tokenAppCheck } : {}),
+    },
     body: JSON.stringify(badan),
     credentials: 'omit',
     cache: 'no-store',

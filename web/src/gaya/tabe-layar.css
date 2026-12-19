@@ -313,6 +313,11 @@ button.tl-butir { cursor: pointer; }
 .tl-bukti-kamera__waktu { position: absolute; left: var(--tl-spasi-12); bottom: var(--tl-spasi-12); background: var(--tl-hitam-hangat); color: var(--tl-tombol-teks); }
 .tl-bukti-kamera .tl-bukti__tanda { top: var(--tl-spasi-12); left: var(--tl-spasi-12); bottom: auto; }
 .tl-catat { gap: 0; }
+.tl-bukti-catatan { display: grid; gap: var(--tl-spasi-8); }
+.tl-bukti-catatan__kotak { display: grid; grid-template-columns: auto 1fr auto; gap: var(--tl-spasi-12); align-items: center; min-height: 52px; padding: 0 var(--tl-spasi-16); border: 1.5px solid var(--tl-garis); border-radius: var(--tl-radius-besar); background: var(--tl-kartu); color: var(--tl-teks-sekunder); }
+.tl-bukti-catatan__kotak:focus-within { border-color: var(--tl-aksen); }
+.tl-bukti-catatan__isian { min-width: 0; min-height: 44px; border: 0; background: transparent; color: var(--tl-teks-utama); font: 400 16px/24px var(--tl-huruf); }
+.tl-bukti-catatan__isian:focus { outline: none; }
 .tl-catat__baris { display: grid; grid-template-columns: 44px 1fr auto; gap: var(--tl-spasi-12); align-items: center; padding: var(--tl-spasi-12) 0; border-top: 1px solid var(--tl-garis); }
 .tl-catat .tl-kartu__kepala { padding-bottom: var(--tl-spasi-12); }
 .tl-catat__tanda { display: grid; color: var(--tl-status-selesai); }

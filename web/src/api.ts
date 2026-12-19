@@ -62,22 +62,30 @@ function bacaGalat(badan: unknown, status: number): Galat {
   return PESAN_BAWAAN[status] ?? PESAN_UMUM;
 }
 
-async function kepala(adaBadan: boolean): Promise<Record<string, string>> {
-  const token = await tokenAppCheck();
+interface OpsiPanggil {
+  /** Token App Check sekali pakai, untuk rute yang menghabiskannya (token Live). */
+  sekaliPakai?: boolean;
+  /** Kode tautan bukti. Dikirim di kepala X-Kode-Bukti, tidak pernah di alamat (kontrak 12, 13). */
+  kodeBukti?: string;
+}
+
+async function kepala(adaBadan: boolean, opsi: OpsiPanggil): Promise<Record<string, string>> {
+  const token = await tokenAppCheck(opsi.sekaliPakai === true);
   return {
     Accept: 'application/json',
+    ...(opsi.kodeBukti !== undefined ? { 'X-Kode-Bukti': opsi.kodeBukti } : {}),
     ...(adaBadan ? { 'Content-Type': 'application/json' } : {}),
     ...(token ? { 'X-Firebase-AppCheck': token } : {}),
   };
 }
 
-async function panggil<T>(metode: 'GET' | 'POST', jalur: string, badan?: unknown): Promise<T> {
+async function panggil<T>(metode: 'GET' | 'POST', jalur: string, badan?: unknown, opsi: OpsiPanggil = {}): Promise<T> {
   const pemutus = new AbortController();
   const batas = setTimeout(() => pemutus.abort(), BATAS_TUNGGU_MS);
   try {
     const jawaban = await fetch(`${ALAMAT_DASAR}${jalur}`, {
       method: metode,
-      headers: await kepala(badan !== undefined),
+      headers: await kepala(badan !== undefined, opsi),
       ...(badan !== undefined ? { body: JSON.stringify(badan) } : {}),
       signal: pemutus.signal,
       credentials: 'omit',
@@ -103,11 +111,10 @@ function wajib<T>(isi: T, sah: (isi: T) => boolean): T {
 }
 
 const tiruan = () => import('./tiruan/api-tiruan');
-const aman = (teks: string): string => encodeURIComponent(teks);
 
 export async function mintaTokenLive(): Promise<TokenLive> {
   if (TIRUAN) return (await tiruan()).mintaTokenLive();
-  return wajib(await panggil<TokenLive>('POST', '/token-live', {}), (t) => typeof t.token === 'string' && typeof t.model === 'string');
+  return wajib(await panggil<TokenLive>('POST', '/token-live', {}, { sekaliPakai: true }), (t) => typeof t.token === 'string' && typeof t.model === 'string');
 }
 
 export async function lokasiBalik(titik: Titik): Promise<HasilLokasi> {
@@ -146,10 +153,10 @@ export async function kasusSekitar(titik: Titik, kategori: Kategori): Promise<Ka
 
 export async function acuanBukti(kode: string): Promise<AcuanBukti> {
   if (TIRUAN) return (await tiruan()).acuanBukti(kode);
-  return wajib(await panggil<AcuanBukti>('GET', `/bukti/${aman(kode)}`), (a) => typeof a.judul === 'string' && Array.isArray(a.foto_acuan));
+  return wajib(await panggil<AcuanBukti>('GET', '/bukti', undefined, { kodeBukti: kode }), (a) => typeof a.judul === 'string' && Array.isArray(a.foto_acuan));
 }
 
 export async function kirimBukti(kode: string, bukti: BuktiBaru): Promise<Bukti> {
   if (TIRUAN) return (await tiruan()).kirimBukti(kode, bukti);
-  return wajib(await panggil<Bukti>('POST', `/bukti/${aman(kode)}`, bukti), (b) => typeof b.id_bukti === 'string' && typeof b.cek === 'object');
+  return wajib(await panggil<Bukti>('POST', '/bukti', bukti, { kodeBukti: kode }), (b) => typeof b.id_bukti === 'string' && typeof b.cek === 'object');
 }
