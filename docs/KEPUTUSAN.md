@@ -167,3 +167,35 @@ Status: **Tetap** (sudah diputuskan tim atau tertulis di dokumen formal), **Usul
 - Alasan: tiap perubahan dicoba orang kedua sebelum sampai ke staging, yang belum diuji tertulis di PR, dan histori `main` tetap satu commit per butir.
 - Akibat: `CONTRIBUTING.md` bagian "Pull request", `docs/LINGKUNGAN.md`, `.github/pull_request_template.md`. Menggantikan alur lama `rebase` lalu dorong ke `main`. K-23 tidak berubah: model cabang tetap berbasis `main`.
 - Ditinjau ulang bila: pada hari sprint tinjauan menjadi penghambat. Cadangannya tetap PR, dengan tinjauan singkat lewat grup.
+
+## K-26 Aduan tanpa login, tetapi tidak anonim
+- 19 Des 2026, Ikrar (issue #33). Tetap.
+- Keputusan: warga melapor tanpa login. Aduan tetap bisa dipertanggungjawabkan: tiap aduan punya kode lacak, foto dengan lokasi dan waktu, dan diperiksa petugas sebelum diteruskan.
+- Akibat: tidak ada perubahan kode; sudah sesuai dengan A1, A4, A7.
+
+## K-27 Tidak ada warga yang ditolak karena lokasi
+- 19 Des 2026, Ikrar (issue #33). Tetap.
+- Keputusan: lokasi GPS diambil otomatis. Lokasi yang bukan dari GPS diberi tanda "Lokasi dari warga" di dashboard. Lokasi di luar Makassar diterima dan ditandai untuk petugas, tidak ditolak. Kedua tanda tidak disebutkan kepada warga.
+- Akibat: instruksi sistem bagian LOKASI (#37), web (#31), dashboard (#32), kontrak (#40: tanda luar Makassar, galat `lokasi_di_luar_makassar` dihapus), `docs/UJI.md` R6, `TASKS.md` A3.
+
+## K-28 Nomor HP menurut kelompok kategori
+- 19 Des 2026, Ikrar (issue #33). Usulan.
+- Keputusan: belum diterapkan ke kode selama sprint.
+- Akibat: tidak ada. `kontak_pelapor` tetap seperti aturan keras nomor 10.
+
+## K-29 Sambungan API resmi Lontara+ sesudah lomba
+- 19 Des 2026, Ikrar (issue #33). Tetap.
+- Keputusan: selama sprint penerusan tetap lewat adaptor di browser petugas dan berhenti di Simpan Draft. Sambungan API resmi dikerjakan sesudah lomba. Di Lontara+ terbaru, email dan nomor terisi otomatis sesudah login, dan aduan juga bisa dikirim lewat WhatsApp; dokumen dan layar tidak boleh menyatakan sebaliknya.
+- Akibat: README bagian "Masalah" dan "Rencana lanjutan", `docs/PRD.md` (#37). Cabang `akhir === 'kirim'` di `adaptor/isi-form-lontara.js` tidak dipakai dashboard dan tidak diubah saat sprint; dihapus atau diberi catatan sesudah lomba.
+
+## K-30 Ikrar mengerjakan sebagian rute server
+- 19 Des 2026, Deryl dan Ikrar. Tetap.
+- Keputusan: rute 2, 3 (dengan `server/geokode.py`), 8, 9, 10, 11, 12, 13, 14, dan 17 di `kontrak/api.md`, beserta kabar selesai, dikerjakan Ikrar. Deryl tetap memegang rute 1, 4, 5, 6, 7, 15, bagian server KM1, KM2, KM3, KM5, KM6, agen pengolah, sambungan Live di web, dan deploy. Tiap PR server ditinjau Deryl sebelum digabung.
+- Alasan: semua butir yang tidak boleh dipotong bergantung pada server, dan satu orang tidak cukup untuk menyelesaikannya sebelum beku kode.
+- Akibat: `TASKS.md` bagian "Pembagian rute server". Baris jalur di `AGENTS.md` dan `CONTRIBUTING.md` diubah Deryl.
+
+## K-31 Server membaca instruksi sistem dari `docs/INSTRUKSI-SISTEM-TABE.md`
+- 19 Des 2026, Deryl. Tetap, berlaku mulai PR kedua A1.
+- Keputusan: saat menyala, server mengambil blok `text` di bawah "## Instruksi sistem" dan blok `json` di bawah "## Deklarasi fungsi" dari berkas itu, tanpa salinan di kode. Server menolak menyala bila blok hilang, JSON rusak, atau nama fungsi tidak cocok dengan `NamaFungsi` di `kontrak/tipe.ts`. Image Cloud Run dibangun dari akar repo dengan daftar izin: `server/`, `data/kategori-lontara.json`, dan `docs/INSTRUKSI-SISTEM-TABE.md`.
+- Alasan: instruksi yang diuji tim sama persis dengan yang dikirim ke model, dan perubahan isi ikut deploy berikutnya tanpa langkah salin.
+- Akibat: judul bagian dan pagar blok di berkas itu tidak boleh diubah, dan JSON-nya harus sah. Isinya tetap disetel J6, dan Deryl dikabari tiap kali berubah supaya diuji sebelum deploy. `docs/KEAMANAN.md` dan `skrip/deploy.sh` disesuaikan bersama PR kedua A1.

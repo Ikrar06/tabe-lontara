@@ -100,7 +100,7 @@ Dijalankan pada alamat publik dan, untuk yang menyebut API, juga pada alamat `ru
 | R3 | Matikan data seluler di tengah percakapan | Layar sinyal lemah; kartu tidak hilang; bisa sambung ulang atau mengetik |
 | R4 | Server mati saat kirim | Pita galat dan tombol coba lagi; isian tidak hilang |
 | R5 | Agen pengolah dimatikan (kunci salah) | Aduan tetap terkirim, kasus tampil tanpa saran |
-| R6 | Lokasi di luar Makassar | Disampaikan, aduan ditandai untuk petugas |
+| R6 | Lokasi di luar Makassar | Aduan diterima dan ditandai untuk petugas; Tabe' tidak menolak dan tidak menyebut tandanya kepada warga (K-27) |
 | R7 | Tab Lontara+ belum login saat Teruskan | Pesan jelas dan tawaran Salin paket |
 
 ## Uji yang belum pernah dijalankan tim

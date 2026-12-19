@@ -2,6 +2,8 @@
 
 Draf untuk sesi Gemini Live. Disimpan di server dan dikunci dalam token sementara, tidak dikirim dari browser. Diuji sebagian di AI Studio 19 Des tanpa fungsi (hasil di `docs/UJI.md`); setel ulang saat sprint. Aturan lokasi di luar Makassar mengikuti keputusan 19 Des (issue #33): diterima dan ditandai untuk petugas, tidak ditolak dan tidak disebut kepada warga.
 
+**Berkas ini dibaca server (K-31).** Saat menyala, server mengambil blok `text` di bawah "## Instruksi sistem" dan blok `json` di bawah "## Deklarasi fungsi", dan menolak menyala bila bloknya hilang, JSON-nya rusak, atau nama fungsinya tidak cocok dengan `NamaFungsi` di `kontrak/tipe.ts`. Jangan mengubah kedua judul bagian dan pagar bloknya. Isinya boleh disetel; kabari Deryl tiap kali mengubahnya supaya diuji sebelum deploy.
+
 ## Instruksi sistem
 
 ```text
