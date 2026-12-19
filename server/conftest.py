@@ -6,6 +6,15 @@ lewat buat_app() untuk tiap lingkungan.
 """
 
 import os
+from pathlib import Path
+
+import setelan
+
+# server/.env di laptop memuat kunci sungguhan. Uji tidak boleh membacanya: kunci sungguhan berarti
+# panggilan sungguhan ke Gemini dan Firestore. Pemuatnya diarahkan ke berkas yang tidak ada.
+setelan.BERKAS_ENV_LOKAL = Path(__file__).with_name(".env-tidak-dipakai-uji")
+for nama in ("GEMINI_API_KEY", "MAPS_API_KEY_SERVER"):
+    os.environ.pop(nama, None)
 
 os.environ["LINGKUNGAN"] = "pengembangan"
 os.environ["APP_CHECK_WAJIB"] = "1"

@@ -48,6 +48,12 @@ export function PanelRincian({ kasus, ubahan, daring, padaUbahan, sebelum, berik
               </Keterangan>
               <Keterangan ikon="jam">Masuk {tanggalJamWita(kasus.waktu_dibuat)}</Keterangan>
               <Keterangan ikon="orang">{kasus.jumlah_pelapor} pelapor</Keterangan>
+              {kasus.di_luar_makassar ? (
+                <span className="tl-chip tl-chip--berikut">
+                  <Ikon nama="lokasi" ukuran={16} />
+                  Di luar Makassar
+                </span>
+              ) : null}
             </div>
           </div>
           <div className="pt-rincian__pindah">

@@ -143,6 +143,19 @@ Temuan lain:
 - `models.list` dengan kunci `tabe-lontara`: `gemini-4-live` dan `gemini-3.8-live` tersedia.
 - Uji ulang di AI Studio butuh akun atau kunci berbayar. Kunci yang ditautkan ke AI Studio tanpa penagihan selesai ditolak 401 saat membuat token sesi.
 
+### Uji keamanan, 19 Des
+
+Belum di alamat publik. KM4 dan KM7 baru lolos bila uji yang sama lolos di alamat publik setelah A10.
+
+| Uji | Tanggal | Perangkat | Hasil | Catatan |
+| --- | --- | --- | --- | --- |
+| T3, T4, T18: aturan Firestore | 19 Des | Staging `tabe-lontara`, dijalankan Deryl | Lolos 13 dari 13 | Setelah aturan dan indeks dari `main` dipasang. Tanpa login tidak bisa membaca `aduan`, `kasus`, `bukti`, `tautan_bukti`, atau daftar `lacak`, dan tidak bisa menulis ke `lacak`, `aduan`, maupun `kasus_publik` |
+| T6: hasil build | 19 Des | Laptop Irgi, `python skrip/periksa-keamanan.py --bangun` di `main` | Lolos | `web/dist` dan `petugas/dist` tanpa kunci, kunci akun layanan, atau peta sumber. Build laptop tanpa setelan staging, jadi kunci web Firebase dan Maps belum ikut diperiksa; ulang pada build staging |
+| T12: atribusi agen | 19 Des | Sama | Lolos | Tanpa atribusi agen di commit |
+| T32: pustaka, berkas, histori | 19 Des | Sama | Lolos sebagian | `npm audit` web dan petugas 0 temuan; `pip-audit` server 0 celah dari 15 paket, skrip 0 dari 54; tanpa `.env` atau berkas kunci terlacak; tanpa kunci di histori. Tab Security di GitHub belum diperiksa |
+
+T17 (akun tanpa klaim `petugas`) sudah dijalankan Deryl di staging 19 Des; hasilnya dicatat setelah ditulis di issue #25.
+
 ## Mencatat galat saat sprint
 
 Satu baris per galat di grup tim: jalur, layar atau alamat, langkah, yang terjadi, yang diharapkan. Contoh: "J4, layar Periksa, tekan kirim dua kali, dua aduan terbuat, harusnya satu."
