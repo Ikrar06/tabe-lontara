@@ -25,9 +25,9 @@ import klien
 from catat import jejak_dari_kepala, jejak_permintaan, log, pasang_log
 from galat import PESAN, GalatApi, jawaban_galat
 from model import KodeGalat
-from rute import aduan, sehat, token
+from rute import aduan, percakapan, sehat, token
 from setelan import Setelan, SetelanTidakSah, baca_setelan, muat_env_lokal
-from sumber import SumberTidakSah, muat_sumber
+from sumber import SumberTidakSah, sumber_aktif
 
 # Diekspor ulang untuk pemakai lama (uji K0). Tempat aslinya galat.py.
 __all__ = ["BATAS_BADAN", "KEPALA_KEAMANAN", "PESAN", "GalatApi", "app", "buat_app", "jawaban_galat"]
@@ -204,7 +204,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
     klien.pasang(setelan)
     # Kategori, instruksi sistem, dan deklarasi fungsi dibaca sekali. Tidak lengkap berarti
     # SumberTidakSah dan server tidak menyala.
-    sumber = muat_sumber()
+    sumber = sumber_aktif()
     app = FastAPI(
         title="Tabe' Lontara",
         version=setelan.versi,
@@ -244,6 +244,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
     app.include_router(sehat.router)
     app.include_router(token.router)
     app.include_router(aduan.router)
+    app.include_router(percakapan.router)
     return app
 
 
