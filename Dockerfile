@@ -26,8 +26,8 @@ USER 10001:10001
 WORKDIR /app/server
 
 # Cloud Run mengisi PORT (bawaan 8080) dan meminta server mendengar di 0.0.0.0.
-# Tanpa kepala "server: uvicorn". Log akses uvicorn dimatikan karena memuat alamat lengkap
-# (termasuk kode di /api/bukti/{kode}) dan alamat IP; log permintaan sudah dicatat Cloud Run.
+# Tanpa kepala "server: uvicorn". Log akses uvicorn dimatikan karena memuat alamat lengkap dan
+# alamat IP; log permintaan sudah dicatat Cloud Run.
 ENV PORT=8080
 EXPOSE 8080
 CMD ["sh", "-c", "exec uvicorn main:app --host 0.0.0.0 --port \"$PORT\" --no-server-header --no-access-log"]

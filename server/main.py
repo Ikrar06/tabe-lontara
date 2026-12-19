@@ -91,7 +91,8 @@ async def _tangani_galat_api(request: Request, exc: GalatApi) -> Response:
 
 
 def _rute(scope: Scope) -> str:
-    """Pola rute (misalnya /api/bukti/{kode}), bukan alamat sebenarnya, supaya kode tidak masuk log."""
+    """Pola rute (misalnya /api/kasus/{id_kasus}/status), bukan alamat sebenarnya, supaya nilai di alamat
+    tidak masuk log. Kode bukti tidak pernah di alamat: ia dikirim di kepala X-Kode-Bukti."""
     rute = scope.get("route")
     return getattr(rute, "path", None) or "-"
 
@@ -228,7 +229,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
         CorsTabe,
         allow_origins=list(setelan.asal_web_diizinkan),
         allow_methods=["GET", "POST"],
-        allow_headers=["Content-Type", "Authorization", "X-Firebase-AppCheck"],
+        allow_headers=["Content-Type", "Authorization", "X-Firebase-AppCheck", "X-Kode-Bukti"],
         allow_credentials=False,
         max_age=600,
     )
