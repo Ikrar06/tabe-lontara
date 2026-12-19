@@ -9,6 +9,7 @@ Jalurnya relatif terhadap folder server/ (../data, ../docs), sama di laptop dan 
 """
 
 import copy
+import functools
 import json
 import re
 from dataclasses import dataclass
@@ -108,6 +109,12 @@ def _susun_instruksi(instruksi: str, kategori: tuple[str, ...], darurat: frozens
         f"{daftar}\n\n"
         f"Kategori yang termasuk darurat (arahkan ke Call Center 112): {daftar_darurat}."
     )
+
+
+@functools.cache
+def sumber_aktif() -> Sumber:
+    """Sumber dari berkas di repo, dibaca sekali per proses (main.buat_app dan agen)."""
+    return muat_sumber()
 
 
 def muat_sumber(berkas_kategori: Path = BERKAS_KATEGORI, berkas_instruksi: Path = BERKAS_INSTRUKSI) -> Sumber:

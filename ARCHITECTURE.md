@@ -91,7 +91,7 @@ tabe-lontara/
 |   |-- geo.py             geohash dan jarak dua titik
 |   |-- simpan.py          akses Firestore dan Storage untuk aduan baru (pencacah kode lacak, dokumen aduan dan lacak, foto)
 |   |-- rute/              sehat, token, lokasi, aduan, percakapan, foto, kasus, bukti, ringkasan, lacak
-|   |-- agen/              __init__.py (antarmuka), pengolah, alat, instruksi      [J2]
+|   |-- agen/              __init__.py (antarmuka), percakapan (jalur ketik), pengolah, alat, instruksi   [J2]
 |   |-- uji/               uji pytest (conftest.py di server/ menyetel lingkungan uji)
 |   |-- requirements.txt         pustaka produksi, semua versi dikunci
 |   '-- requirements-dev.txt     ditambah pustaka uji, tidak masuk image
