@@ -80,7 +80,7 @@ Empat tahap, urut. Nilai di data huruf kecil, label layar huruf besar di awal.
 | --- | --- |
 | F-01 sampai F-16 | Kebutuhan fungsional (ringkasan di `docs/PRD.md`) |
 | NF-01 sampai NF-16 | Kebutuhan non-fungsional |
-| U-xx, N-xx, G1 sampai G10 | Kasus uji di rencana pengujian formal (TL-DOK-04) |
+| U-xx, N-xx, G1 sampai G9 | Kasus uji di rencana pengujian formal (TL-DOK-04) |
 | S1 sampai S10, T1 sampai T15, R1 sampai R7 | Uji hari sprint di `docs/UJI.md` |
 | K-01 dan seterusnya | Catatan keputusan di `docs/KEPUTUSAN.md` |
 | W01 sampai W14, P01 sampai P04, L01 | Layar warga, layar petugas, layar petugas lapangan di Figma dan `docs/layar/` |
