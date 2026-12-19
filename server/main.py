@@ -10,9 +10,7 @@ Batas badan bawaan FastAPI (max_body_size) tidak dipakai karena menjawab 413 seb
 di luar lapisan kita, tanpa bentuk galat kontrak dan tanpa kepala keamanan.
 """
 
-import logging
 import os
-from collections.abc import Mapping
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -20,14 +18,18 @@ from starlette.datastructures import Headers
 from starlette.exceptions import HTTPException
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
-from starlette.responses import JSONResponse, Response
+from starlette.responses import Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
-from model import Galat, JawabanGalat, KodeGalat
+import klien
+from catat import jejak_dari_kepala, jejak_permintaan, log, pasang_log
+from galat import PESAN, GalatApi, jawaban_galat
+from model import KodeGalat
 from rute import sehat
 from setelan import Setelan, SetelanTidakSah, baca_setelan, muat_env_lokal
 
-log = logging.getLogger("tabe")
+# Diekspor ulang untuk pemakai lama (uji K0). Tempat aslinya galat.py.
+__all__ = ["BATAS_BADAN", "KEPALA_KEAMANAN", "PESAN", "GalatApi", "app", "buat_app", "jawaban_galat"]
 
 # Badan permintaan paling besar 2 MB (kontrak/api.md, "Ketentuan umum").
 BATAS_BADAN = 2_000_000
@@ -48,21 +50,6 @@ _KEPALA_CSP = b"content-security-policy"
 # dari luar, jadi CSP API tidak dipasang di halaman itu.
 _HALAMAN_DOKUMENTASI = frozenset({"/docs", "/docs/oauth2-redirect", "/redoc"})
 
-# Pesan bawaan untuk setiap kode. Boleh ditampilkan ke warga atau petugas.
-PESAN: dict[KodeGalat, str] = {
-    "masukan_tidak_sah": "Permintaan tidak bisa diproses. Periksa isian lalu coba lagi.",
-    "kategori_tidak_dikenal": "Kategori aduan tidak dikenali. Coba pilih ulang.",
-    "teks_terlalu_panjang": "Teksnya terlalu panjang. Persingkat lalu coba lagi.",
-    "lokasi_di_luar_makassar": "Lokasinya di luar Makassar. Periksa titik lokasi lalu coba lagi.",
-    "foto_terlalu_besar": "Kiriman terlalu besar. Kurangi foto lalu coba lagi.",
-    "tidak_berhak": "Tidak berhak membuka ini.",
-    "tidak_ditemukan": "Yang dicari tidak ditemukan.",
-    "tautan_tidak_aktif": "Tautan ini sudah tidak aktif.",
-    "terlalu_sering": "Terlalu sering. Tunggu sebentar lalu coba lagi.",
-    "model_gagal": "Tabe' sedang tidak bisa menjawab. Coba lagi sebentar lagi.",
-    "galat_server": "Ada gangguan di server. Coba lagi sebentar lagi.",
-}
-
 _KODE_MENURUT_STATUS: dict[int, KodeGalat] = {
     401: "tidak_berhak",
     403: "tidak_berhak",
@@ -70,27 +57,6 @@ _KODE_MENURUT_STATUS: dict[int, KodeGalat] = {
     413: "foto_terlalu_besar",
     429: "terlalu_sering",
 }
-
-
-def jawaban_galat(
-    status: int,
-    kode: KodeGalat,
-    pesan: str | None = None,
-    headers: Mapping[str, str] | None = None,
-) -> JSONResponse:
-    isi = JawabanGalat(galat=Galat(kode=kode, pesan=pesan or PESAN[kode]))
-    return JSONResponse(isi.model_dump(), status_code=status, headers=headers)
-
-
-class GalatApi(Exception):
-    """Dilempar rute untuk menjawab gagal dengan kode dari kontrak, misalnya
-    `raise GalatApi(400, "kategori_tidak_dikenal", "Kategori aduan tidak dikenali.")`."""
-
-    def __init__(self, status: int, kode: KodeGalat, pesan: str | None = None) -> None:
-        super().__init__(kode)
-        self.status = status
-        self.kode: KodeGalat = kode
-        self.pesan = pesan
 
 
 class BadanTerlaluBesar(HTTPException):
@@ -154,17 +120,27 @@ class Pagar:
         batas_badan: int,
         tanpa_csp: frozenset[str] = frozenset(),
         log_rinci: bool = False,
+        project: str = "",
     ) -> None:
         self.app = app
         self.batas_badan = batas_badan
         self.tanpa_csp = tanpa_csp
         self.log_rinci = log_rinci
+        self.project = project
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
+        # Baris log dari permintaan ini membawa jejak Cloud Trace (catat.py).
+        jejak = jejak_dari_kepala(Headers(scope=scope).get("x-cloud-trace-context"), self.project)
+        token_jejak = jejak_permintaan.set(jejak)
+        try:
+            await self._layani(scope, receive, send)
+        finally:
+            jejak_permintaan.reset(token_jejak)
 
+    async def _layani(self, scope: Scope, receive: Receive, send: Send) -> None:
         kepala = KEPALA_KEAMANAN
         if scope["path"] in self.tanpa_csp:
             kepala = tuple(k for k in KEPALA_KEAMANAN if k[0] != _KEPALA_CSP)
@@ -221,6 +197,9 @@ class Pagar:
 
 def buat_app(setelan: Setelan) -> FastAPI:
     dokumentasi = setelan.pengembangan
+    # Di staging dan produksi log berupa JSON satu baris untuk Cloud Logging.
+    pasang_log(json_satu_baris=not setelan.pengembangan)
+    klien.pasang(setelan)
     app = FastAPI(
         title="Tabe' Lontara",
         version=setelan.versi,
@@ -252,6 +231,7 @@ def buat_app(setelan: Setelan) -> FastAPI:
         batas_badan=BATAS_BADAN,
         tanpa_csp=_HALAMAN_DOKUMENTASI if dokumentasi else frozenset(),
         log_rinci=setelan.pengembangan,
+        project=setelan.project,
     )
 
     app.include_router(sehat.router)
