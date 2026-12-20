@@ -81,16 +81,30 @@ async function siapkanTab() {
     tab = await chrome.tabs.update(tab.id, { url: ALAMAT_FORM });
   }
   await tungguMuat(tab.id);
+  // Kerangka Flutter muncul jauh sebelum form selesai digambar. Form dianggap
+  // siap bila kolom "Cari alamat" sudah ada di lapisan aksesibilitas, yang
+  // dinyalakan di sini (aman diulang). Tanpa ini adaptor bisa mulai terlalu
+  // dini dan gagal dengan 'kolom "Cari alamat" tidak ditemukan' (20 Des 2026).
   const mulai = Date.now();
+  let kerangka = 0;
   while (Date.now() - mulai < BATAS_MUAT_MS) {
     const kini = await chrome.tabs.get(tab.id);
-    const [{ result: siap } = {}] = await chrome.scripting.executeScript({
+    const [{ result: keadaan } = {}] = await chrome.scripting.executeScript({
       target: { tabId: tab.id },
       world: 'MAIN',
-      func: () => Boolean(document.querySelector('flt-glass-pane, flutter-view, flt-semantics-placeholder, flt-semantics')),
+      func: () => {
+        if (!document.querySelector('flutter-view, flt-glass-pane')) return 'muat';
+        document.querySelector('flt-semantics-placeholder')?.click();
+        return document.querySelector('flt-semantics input[aria-label^="Cari alamat"], flt-semantics textarea[aria-label^="Cari alamat"]') ? 'form' : 'kerangka';
+      },
     });
-    if (siap && diFormLontara(kini.url)) return kini;
-    if (siap && !diFormLontara(kini.url)) throw new Error('login: form Lontara+ tidak terbuka');
+    if (keadaan === 'form' && diFormLontara(kini.url)) {
+      await tidur(800);
+      return kini;
+    }
+    if (keadaan !== 'muat') kerangka += 1;
+    // Flutter sudah jalan cukup lama tetapi alamatnya bukan form: biasanya diarahkan ke halaman login.
+    if (kerangka >= 10 && !diFormLontara(kini.url)) throw new Error('login: form Lontara+ tidak terbuka');
     await tidur(500);
   }
   throw new Error('persiapan: form Lontara+ tidak muncul');
@@ -135,7 +149,7 @@ function pesanGagal(galat) {
   return hasil(false, 'persiapan', 'Ekstensi tidak bisa mengisi form Lontara+. Pakai Salin paket.');
 }
 
-async function teruskan(paket, idJendelaDasbor) {
+async function teruskan(paket, tabDasbor) {
   const foto = await unduhFoto(paket.foto);
   const tab = await siapkanTab();
   await chrome.windows.update(tab.windowId, { focused: true });
@@ -148,7 +162,11 @@ async function teruskan(paket, idJendelaDasbor) {
     if (!result || typeof result.berhasil !== 'boolean') return hasil(false, 'draft', 'Hasil dari form Lontara+ tidak terbaca. Periksa daftar draf di Lontara+.');
     return hasil(result.berhasil, String(result.langkah || ''), String(result.pesan || '').slice(0, 600));
   } finally {
-    if (typeof idJendelaDasbor === 'number') await chrome.windows.update(idJendelaDasbor, { focused: true }).catch(() => undefined);
+    // Kembali ke tab dashboard, juga bila form Lontara+ dibuka di jendela yang sama.
+    if (tabDasbor && typeof tabDasbor.id === 'number') {
+      await chrome.windows.update(tabDasbor.windowId, { focused: true }).catch(() => undefined);
+      await chrome.tabs.update(tabDasbor.id, { active: true }).catch(() => undefined);
+    }
   }
 }
 
@@ -171,7 +189,7 @@ chrome.runtime.onMessageExternal.addListener((mentah, pengirim, jawab) => {
     return false;
   }
   sibuk = true;
-  denganBatas(teruskan(pesan.paket, pengirim.tab && pengirim.tab.windowId), BATAS_SELURUH_MS, 'habis: lewat batas waktu')
+  denganBatas(teruskan(pesan.paket, pengirim.tab), BATAS_SELURUH_MS, 'habis: lewat batas waktu')
     .then(jawab, (galat) => jawab(pesanGagal(galat)))
     .finally(() => {
       sibuk = false;
