@@ -1,6 +1,7 @@
 """Dua berkas sumber yang dibaca server saat menyala (keputusan Deryl 18 Des, catatan/j1.md).
 
-- data/kategori-lontara.json: 47 kategori Lontara+ dan daftar kategori darurat.
+- data/kategori-lontara.json: 47 kategori Lontara+, daftar kategori darurat, dan kebutuhan nomor HP
+  per kelompok kategori (K-28).
 - docs/INSTRUKSI-SISTEM-TABE.md: blok ```text di bawah "## Instruksi sistem" dan blok ```json di
   bawah "## Deklarasi fungsi".
 
@@ -14,7 +15,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, get_args
+from typing import Any, Literal, get_args
 
 from model import NamaFungsi
 
@@ -24,6 +25,10 @@ BERKAS_INSTRUKSI = AKAR_REPO / "docs" / "INSTRUKSI-SISTEM-TABE.md"
 
 JUMLAH_KATEGORI = 47
 NAMA_FUNGSI: frozenset[str] = frozenset(get_args(NamaFungsi))
+
+KebutuhanKontak = Literal["tidak", "wajib", "opsional", "darurat"]
+# Kelompok yang ditulis di berkas. Kategori yang tidak disebut berarti "tidak".
+KELOMPOK_KONTAK: tuple[KebutuhanKontak, ...] = ("wajib", "opsional", "darurat")
 
 
 class SumberTidakSah(Exception):
@@ -39,10 +44,18 @@ class Sumber:
     instruksi_live: str
     # Deklarasi fungsi sesi Live; enum kategori isi_aduan sudah diisi 47 nama.
     deklarasi_fungsi: tuple[dict[str, Any], ...]
+    # Kategori per kelompok nomor HP (K-28). Kategori lain tidak meminta nomor.
+    kelompok_kontak: tuple[tuple[KebutuhanKontak, frozenset[str]], ...] = ()
 
     @property
     def kategori_sah(self) -> frozenset[str]:
         return frozenset(self.kategori)
+
+    def kebutuhan_kontak(self, kategori: str) -> KebutuhanKontak:
+        for kelompok, anggota in self.kelompok_kontak:
+            if kategori in anggota:
+                return kelompok
+        return "tidak"
 
 
 def _blok_di_bawah(teks: str, judul: str, bahasa: str) -> str:
@@ -59,7 +72,34 @@ def _blok_di_bawah(teks: str, judul: str, bahasa: str) -> str:
     return blok.group(1).strip()
 
 
-def _baca_kategori(berkas: Path) -> tuple[tuple[str, ...], frozenset[str]]:
+def _baca_kebutuhan_kontak(
+    data: dict, kategori: tuple[str, ...], darurat: frozenset[str], nama_berkas: str
+) -> tuple[tuple[KebutuhanKontak, frozenset[str]], ...]:
+    """Kelompok wajib, opsional, darurat: daftar nama kategori yang sah, tidak saling tumpang tindih.
+    Kelompok darurat harus bagian dari darurat_arahkan_ke_112 supaya arahan 112 tetap satu sumber."""
+    mentah = data.get("kebutuhan_kontak")
+    salah = f'"kebutuhan_kontak" di {nama_berkas}'
+    if not isinstance(mentah, dict) or set(mentah) != set(KELOMPOK_KONTAK):
+        raise SumberTidakSah(f"{salah} harus objek dengan kunci {', '.join(KELOMPOK_KONTAK)}.")
+    sah = set(kategori)
+    sudah: set[str] = set()
+    hasil: list[tuple[KebutuhanKontak, frozenset[str]]] = []
+    for kelompok in KELOMPOK_KONTAK:
+        anggota = mentah[kelompok]
+        if not isinstance(anggota, list) or not all(isinstance(k, str) and k in sah for k in anggota):
+            raise SumberTidakSah(f"{salah}.{kelompok} harus daftar nama dari \"kategori\".")
+        if sudah & set(anggota) or len(set(anggota)) != len(anggota):
+            raise SumberTidakSah(f"{salah}: satu kategori hanya boleh ada di satu kelompok.")
+        sudah |= set(anggota)
+        hasil.append((kelompok, frozenset(anggota)))
+    if not dict(hasil)["darurat"] <= darurat:
+        raise SumberTidakSah(f'{salah}.darurat harus bagian dari "darurat_arahkan_ke_112".')
+    return tuple(hasil)
+
+
+def _baca_kategori(
+    berkas: Path,
+) -> tuple[tuple[str, ...], frozenset[str], tuple[tuple[KebutuhanKontak, frozenset[str]], ...]]:
     try:
         data = json.loads(berkas.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
@@ -75,7 +115,8 @@ def _baca_kategori(berkas: Path) -> tuple[tuple[str, ...], frozenset[str]]:
     darurat = data.get("darurat_arahkan_ke_112", [])
     if not isinstance(darurat, list) or not set(darurat) <= set(kategori):
         raise SumberTidakSah(f'"darurat_arahkan_ke_112" di {berkas.name} harus bagian dari "kategori".')
-    return tuple(kategori), frozenset(darurat)
+    kelompok = _baca_kebutuhan_kontak(data, tuple(kategori), frozenset(darurat), berkas.name)
+    return tuple(kategori), frozenset(darurat), kelompok
 
 
 def _baca_fungsi(teks_json: str, kategori: tuple[str, ...]) -> tuple[dict[str, Any], ...]:
@@ -99,15 +140,29 @@ def _baca_fungsi(teks_json: str, kategori: tuple[str, ...]) -> tuple[dict[str, A
     return tuple(hasil)
 
 
-def _susun_instruksi(instruksi: str, kategori: tuple[str, ...], darurat: frozenset[str]) -> str:
+def _susun_instruksi(
+    instruksi: str,
+    kategori: tuple[str, ...],
+    darurat: frozenset[str],
+    kelompok: tuple[tuple[KebutuhanKontak, frozenset[str]], ...] = (),
+) -> str:
     daftar = "\n".join(f"- {k}" for k in kategori)
-    daftar_darurat = ", ".join(k for k in kategori if k in darurat)
+
+    def urut(anggota: frozenset[str]) -> str:
+        return ", ".join(k for k in kategori if k in anggota) or "tidak ada"
+
+    per_kelompok = dict(kelompok)
     return (
         f"{instruksi}\n\n"
         "DAFTAR KATEGORI RESMI\n"
         "Untuk isi_aduan, pilih tepat salah satu nama di bawah, ditulis persis sama.\n"
         f"{daftar}\n\n"
-        f"Kategori yang termasuk darurat (arahkan ke Call Center 112): {daftar_darurat}."
+        f"Kategori yang termasuk darurat (arahkan ke Call Center 112): {urut(darurat)}.\n\n"
+        "KELOMPOK NOMOR HP\n"
+        f"Kategori yang perlu nomor HP (minta sekali, sebut alasannya): {urut(per_kelompok.get('wajib', frozenset()))}.\n"
+        "Kategori sensitif (tawarkan nomor HP, boleh ditolak, nomor dirahasiakan): "
+        f"{urut(per_kelompok.get('opsional', frozenset()))}.\n"
+        "Kategori lain tidak memerlukan nomor HP."
     )
 
 
@@ -119,7 +174,7 @@ def sumber_aktif() -> Sumber:
 
 def muat_sumber(berkas_kategori: Path = BERKAS_KATEGORI, berkas_instruksi: Path = BERKAS_INSTRUKSI) -> Sumber:
     """Membaca dan memeriksa kedua berkas. Melempar SumberTidakSah bila tidak lengkap."""
-    kategori, darurat = _baca_kategori(berkas_kategori)
+    kategori, darurat, kelompok = _baca_kategori(berkas_kategori)
     try:
         teks = berkas_instruksi.read_text(encoding="utf-8")
     except OSError as exc:
@@ -129,6 +184,7 @@ def muat_sumber(berkas_kategori: Path = BERKAS_KATEGORI, berkas_instruksi: Path 
     return Sumber(
         kategori=kategori,
         darurat=darurat,
-        instruksi_live=_susun_instruksi(instruksi, kategori, darurat),
+        instruksi_live=_susun_instruksi(instruksi, kategori, darurat, kelompok),
         deklarasi_fungsi=fungsi,
+        kelompok_kontak=kelompok,
     )

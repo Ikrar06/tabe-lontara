@@ -23,5 +23,6 @@
       "@maskot/*": ["../web/src/maskot/*"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.uji.ts"]
 }
