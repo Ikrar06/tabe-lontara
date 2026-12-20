@@ -1,133 +1,171 @@
+<div align="center">
+
 # Tabe' Lontara
 
-Lapor masalah kota Makassar cukup dengan bercerita. Tanpa download, tanpa login. Setiap aduan diteruskan ke Lontara+.
+**Lapor masalah kota Makassar cukup dengan bercerita.**<br>
+Tanpa unduh aplikasi, tanpa login. Tabe' menyusun aduannya, petugas memeriksa, lalu aduan diteruskan ke Lontara+.
 
-Tim Bersatu Berserikat, Makassar Hackathon 2026, tema Public Services.
+[Coba di HP](https://tabe-lontara.web.app)&emsp;[Rancangan UI di Figma](https://www.figma.com/design/BykMT0dto5AtJjRVE6LxZW/Tabe-Lontara)&emsp;[Arsitektur](ARCHITECTURE.md)&emsp;[Keamanan](docs/KEAMANAN.md)
 
-<!--
-CATATAN UNTUK TIM (hapus blok ini sebelum code freeze)
-README ini terus diperbarui sepanjang sprint oleh jalur J6 (Irgi).
-Aturan sebelum beku kode:
-1. Tulis hanya yang benar-benar jalan saat beku pada bagian "Yang bisa dilakukan MVP ini". Hapus baris fitur yang belum jadi.
-2. Ganti semua <...> dengan nilai sebenarnya dan tambahkan tangkapan layar atau GIF alur utuh.
-3. Coba bagian "Menjalankan" di laptop yang bersih.
-4. Lengkapi tabel deklarasi setiap ada pustaka, alat bantu AI, atau bahan baru yang masuk ke main.
-5. Perbarui bagian "Keamanan" dengan nomor uji dari docs/UJI.md yang lolos di alamat publik.
--->
+Tim Bersatu Berserikat, Makassar Hackathon 2026, tema Public Services
+
+</div>
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/tangkapan/warga-beranda.png" width="200" alt="Beranda warga dengan tombol Laporkan masalah dan aduan yang sedang diproses"><br><sub>Beranda</sub></td>
+    <td align="center"><img src="docs/tangkapan/warga-bicara.png" width="200" alt="Warga bercerita lewat suara, kartu aduan terisi selama mengobrol"><br><sub>Bercerita lewat suara</sub></td>
+    <td align="center"><img src="docs/tangkapan/warga-periksa.png" width="200" alt="Layar Sudah benar dengan kategori perkiraan AI dan laporan serupa di dekat lokasi"><br><sub>Periksa sebelum kirim</sub></td>
+    <td align="center"><img src="docs/tangkapan/warga-terkirim.png" width="200" alt="Aduan terkirim dengan nomor lacak dan langkah yang dikerjakan Tabe'"><br><sub>Terkirim, dengan kode lacak</sub></td>
+  </tr>
+</table>
+
+<sub>Tangkapan layar dari aplikasi dengan data contoh (mode tiruan), 20 Des 2026.</sub>
 
 | | |
 | --- | --- |
-| Coba langsung | `<alamat hosting>` |
-| Dashboard petugas | `<alamat hosting>/petugas` (akun demo diberikan saat penjurian) |
-| Deck | `<tautan deck>` |
+| Coba langsung | https://tabe-lontara.web.app (buka di HP; izinkan mikrofon, kamera, dan lokasi) |
+| Dashboard petugas | https://tabe-lontara.web.app/petugas/ (akun demo diberikan saat penjurian) |
 | Rancangan UI | https://www.figma.com/design/BykMT0dto5AtJjRVE6LxZW/Tabe-Lontara |
-| Video alur utuh | `<tautan video>` |
 
-<!-- Tangkapan layar atau GIF alur utuh di sini -->
+<!-- Tambahkan baris Deck dan Video alur utuh begitu tautannya ada. -->
 
 ## Masalah
 
-Melapor masalah kota lewat aplikasi Lontara+ mensyaratkan login dengan akun, lalu mengisi form bertahap mulai dari foto, titik lokasi, detail alamat, detail aduan, judul, hingga memilih satu dari 47 kategori. Bagi lansia dan warga yang baru pertama kali melapor, form panjang ini menjadi penghalang. Tabe' Lontara hadir sebagai pintu masuk yang sederhana: warga cukup bercerita tanpa mengunduh aplikasi dan tanpa login, lalu aduan dirapikan dan diperiksa petugas sebelum diteruskan ke Lontara+.
+Melapor masalah kota lewat aplikasi Lontara+ mensyaratkan login dengan akun, lalu mengisi form bertahap mulai dari foto, titik lokasi, detail alamat, detail aduan, judul, hingga memilih satu dari 47 kategori. Bagi lansia dan warga yang baru pertama kali melapor, form panjang ini menjadi penghalang.
 
-<!-- Samakan angka dan kutipan pendukung dengan deck (slide 02 sampai 04) bila perlu ditambahkan sebelum beku kode; jangan mengarang angka baru. -->
+Tabe' Lontara adalah pintu masuk yang sederhana: warga cukup bercerita tanpa mengunduh aplikasi dan tanpa login, lalu aduan dirapikan agen AI dan diperiksa petugas sebelum diteruskan ke Lontara+.
 
-## Yang bisa dilakukan MVP ini
+## Cara kerjanya
 
-<!-- Hapus baris yang belum jadi saat beku. Bagian ini diisi final saat beku kode. -->
+1. **Warga bercerita.** Tekan Laporkan, lalu ceritakan masalahnya lewat suara atau ketik. Tabe' bertanya balik bila ada yang kurang, mengambil lokasi dari GPS, dan bisa memotret sendiri lewat kamera.
+2. **Warga memeriksa.** Kategori, cerita, dan alamat ditampilkan sekali lagi. Bila sudah ada laporan serupa di dekat situ, warga bisa bergabung ke laporan itu.
+3. **Agen merapikan.** Server memilih kategori dari 47 kategori resmi Lontara+, mengisi kelurahan, menggabungkan aduan yang sama, dan mengusulkan urgensi. Setiap langkah dicatat dan bisa dibaca petugas.
+4. **Petugas memeriksa dan meneruskan.** Di dashboard, petugas melihat aduan di daftar dan peta, lalu menekan Teruskan. Form Buat Aduan Lontara+ yang asli terisi sendiri dan berhenti di draf tersimpan.
+5. **Warga melihat kabarnya.** Status berubah seketika di HP warga, sampai foto bukti penanganan dari petugas.
 
-- Warga menekan Laporkan lalu bercerita. Tabe' menjawab dengan suara dan mengisi aduan selama mengobrol.
-- Lokasi diambil dari GPS dan dikonfirmasi lisan.
-- Kamera langsung: Tabe' melihat, memandu arah, dan memotret sendiri.
-- Aduan diolah agen: kategori dari 47 kategori resmi Lontara+, kelurahan, penggabungan aduan serupa, usulan urgensi, dengan jejak yang bisa dibaca.
-- Status berubah seketika di HP warga, tanpa login.
-- Petugas memeriksa di dashboard lalu meneruskan: form Buat Aduan Lontara+ yang asli terisi sendiri dan tersimpan sebagai draf.
-- Bukti penanganan lewat tautan: foto dari kamera, lokasi dan waktu dicatat otomatis, dicocokkan dengan foto warga.
+## Fitur
+
+**Untuk warga** (PWA, tanpa login)
+
+- Bercerita lewat suara dengan Gemini Live. Kartu aduan terisi selama mengobrol.
+- Jalur ketik untuk yang tidak bisa bersuara, dengan alur yang sama.
+- Kamera langsung: Tabe' menyebut yang dilihat, memandu arah, dan memotret sendiri.
+- Kalimat darurat (kebakaran, kecelakaan, dan sejenisnya) langsung diarahkan ke 112.
+- Lacak aduan dengan kode `TL-xxxx`, juga dari HP lain.
+- Peta masalah di sekitar: aduan warga lain dalam 1 km, lokasinya dibulatkan sekitar 150 m.
+- Data pribadi yang tidak perlu (NIK, nomor HP di cerita, email, rekening) disamarkan di browser dan di server.
+
+**Untuk petugas** (dashboard, login dengan klaim `petugas`)
+
+- Aduan masuk, rincian kasus dengan jejak kerja agen, dan semua pelapor dalam satu kasus.
+- Peta kasus, ringkasan harian dari Tabe', dan penanda lokasi yang bukan dari GPS atau di luar Makassar.
+- Teruskan ke Lontara+ lewat ekstensi Chrome Tabe' Teruskan: form asli terisi sendiri sampai draf.
+- Tautan bukti penanganan: foto dari kamera, lokasi dan waktu dicatat otomatis, dicocokkan dengan foto warga.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/tangkapan/warga-ketik.png" width="200" alt="Jalur ketik: Tabe' membalas dan mencatat lokasi"><br><sub>Jalur ketik</sub></td>
+    <td align="center"><img src="docs/tangkapan/warga-darurat.png" width="200" alt="Layar darurat dengan tombol telepon 112"><br><sub>Arahan darurat 112</sub></td>
+  </tr>
+</table>
+
+**Dashboard petugas**
+
+<img src="docs/tangkapan/petugas-beranda.png" alt="Beranda dashboard petugas: jumlah aduan per tahap dan ringkasan kasus paling mendesak dari Tabe'">
+
+<img src="docs/tangkapan/petugas-peta.png" alt="Peta kasus di dashboard petugas dengan titik kasus dan jumlah pelapor">
+
+<sub>Dashboard staging dengan data contoh, 20 Des 2026.</sub>
 
 ## Arsitektur
 
-```
-HP warga (PWA) ---> Gemini Live (suara, kamera)
-     |
-     '---> Cloud Run (FastAPI + agen ADK) ---> Firestore ---> Dashboard petugas ---> form Lontara+
+```mermaid
+flowchart LR
+  W["HP warga<br>PWA"] -- suara dan kamera --> L["Gemini Live"]
+  W -- aduan --> S["Cloud Run<br>FastAPI + agen ADK"]
+  S --> G["Gemini Flash<br>dan Embedding"]
+  S --> F[("Firestore<br>dan Storage")]
+  F -- status seketika --> W
+  F --> P["Dashboard petugas"]
+  P -- ekstensi Chrome --> X["Form Lontara+<br>berhenti di draf"]
 ```
 
-Penjelasan lengkap: [ARCHITECTURE.md](ARCHITECTURE.md).
+Browser warga tidak pernah memegang kunci API. Server membuat token sementara sekali pakai untuk sesi Live, semua penulisan data lewat server, dan aturan Firestore menutup akses langsung. Penjelasan lengkap ada di [ARCHITECTURE.md](ARCHITECTURE.md).
 
 | Lapisan | Teknologi |
 | --- | --- |
-| Percakapan suara dan kamera | Gemini Live API dengan token sementara dari server (`POST /api/token-live` di `main`); sambungan di browser lewat `@google/genai` belum masuk `main` |
-| Foto, teks, agen | Gemini Flash, Agent Development Kit (kerangka `server/agen/` di `main`; isi agen belum masuk) |
-| Kemiripan aduan | Gemini Embedding (rencana pada agen pengolah) |
-| Server | Cloud Run, Python 3.13, FastAPI 0.165.2, Starlette 1.10.0, Pydantic 2.14.4, Uvicorn 0.56.0, google-genai 3.9.0, firebase-admin 7.8.0, Pillow 13.0.0 |
-| Data dan pembaruan seketika | Firestore (Jakarta, `asia-southeast2`), Cloud Storage for Firebase, `firebase` 13.5.1 |
-| Web warga | PWA, TypeScript 7.0.2, Vite 8.4.4 |
-| Dashboard | React 19.3.1, TypeScript 7.0.2, Vite 8.4.4, `@vis.gl/react-google-maps` 1.10.2 |
-| Hosting dan login petugas | Firebase Hosting, Firebase Authentication (klaim `petugas`) |
-| Lokasi | Geocoding API (rencana di rute lokasi server) |
-| Alat bangun | Antigravity, Claude Code |
+| Percakapan suara dan kamera | Gemini Live API lewat `@google/genai` di browser, dengan token sementara dari `POST /api/token-live` |
+| Foto, teks, agen | Gemini Flash, Agent Development Kit (`google-adk`) di `server/agen/` |
+| Kemiripan aduan | Gemini Embedding, untuk menggabungkan aduan yang sama |
+| Server | Cloud Run, Python 3.13, FastAPI, Pydantic, firebase-admin, Pillow |
+| Data dan pembaruan seketika | Firestore (Jakarta, `asia-southeast2`), Cloud Storage for Firebase |
+| Web warga | PWA, TypeScript tanpa kerangka, Vite |
+| Dashboard | React 19, `@vis.gl/react-google-maps` |
+| Lokasi | Geocoding API di server, geohash untuk aduan di sekitar |
+| Hosting dan pengaman | Firebase Hosting, Firebase Authentication (klaim `petugas`), App Check (reCAPTCHA) |
+| Penerusan | Ekstensi Chrome Tabe' Teruskan dan `adaptor/isi-form-lontara.js` |
+| Alat bangun | Antigravity, Claude Code (lihat tabel deklarasi) |
 
-<!-- Perbarui versi paket dan hapus catatan "belum masuk" saat fitur yang bersangkutan sudah digabung ke main sebelum beku kode. -->
+## Menjalankan di laptop
 
-## Menjalankan
-
-Prasyarat: Node.js LTS, Python 3.13, project Google Cloud dengan Gemini API, Firestore, Cloud Storage, dan Geocoding API aktif.
+Prasyarat: Node.js LTS, Python 3.13, dan project Google Cloud dengan Gemini API, Firestore, Cloud Storage, serta Geocoding API aktif.
 
 ```bash
 # sekali setelah clone (dari akar repo, memasang git hook)
 sh skrip/pasang.sh            # Windows: powershell -File skrip\pasang.ps1
 
-# server (dari akar repo)
+# server
 cd server
 cp ../.env.example .env       # isi bagian Server
 pip install -r requirements.txt
 uvicorn main:app --reload --port 8080
-
-# uji server (opsional, dari folder server/)
-pip install -r requirements-dev.txt
-pytest -q
 cd ..
 
-# web warga (dari akar repo)
+# web warga
 cd web
 cp ../.env.example .env       # isi bagian Web
 npm install
 npm run dev                   # http://localhost:5173
-npm run uji                   # uji unit web
 cd ..
 
-# dashboard petugas (dari akar repo)
+# dashboard petugas
 cd petugas
 cp ../.env.example .env
 npm install
 npm run dev                   # http://localhost:5174/petugas/
 cd ..
-
-# uji adaptor Lontara+ (dari akar repo)
-node --test adaptor/teruskan-paket.uji.js
-
-# skrip data contoh dan pemeriksaan keamanan (opsional, dari akar repo)
-pip install -r skrip/requirements.txt
-python skrip/uji_data_contoh.py
-python skrip/uji_keamanan.py
 ```
 
-Tanpa server dan tanpa kunci, web dan dashboard bisa dicoba dengan data tiruan: setel `VITE_API_TIRUAN=1` dan `VITE_LIVE_TIRUAN=1` di `.env`.
+Tanpa server dan tanpa kunci, web warga bisa dicoba dengan data tiruan: setel `VITE_API_TIRUAN=1` dan `VITE_LIVE_TIRUAN=1` di `web/.env`.
 
-Deploy: lihat [docs/DEPLOY.md](docs/DEPLOY.md).
+**Ekstensi Teruskan ke Lontara+.** Buka `chrome://extensions`, nyalakan Developer mode, pilih Load unpacked, lalu arahkan ke folder `adaptor/ekstensi/`. Petugas login ke Lontara+ sendiri di Chrome yang sama. Rinciannya ada di [adaptor/README.md](adaptor/README.md).
+
+**Uji.**
+
+```bash
+cd server && pip install -r requirements-dev.txt && pytest -q && cd ..
+cd web && npm run uji && cd ..
+cd petugas && npm run uji && cd ..
+node --test adaptor/teruskan-paket.uji.js adaptor/ekstensi/pesan.uji.js
+python skrip/periksa-keamanan.py --bangun     # pemeriksaan sebelum alamat dibagikan (KM7)
+```
+
+Deploy hanya dilakukan satu anggota tim; langkahnya di [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ## Susunan repositori
 
 | Folder | Isi |
 | --- | --- |
-| `web/` | PWA warga, antarmuka bicara/ketik/lacak, halaman kirim bukti (`src/bukti/`), dan rencana sesi Live (`src/live/`) |
-| `petugas/` | Dashboard petugas (beranda, aduan masuk, rincian kasus, peta kasus, bukti penanganan, penerusan) |
-| `server/` | API FastAPI, pagar keamanan (KM1), dan kerangka agen pengolah (`agen/`) |
-| `adaptor/` | Pengisi form Lontara+ (`isi-form-lontara.js`, `teruskan-paket.js`) dan ujinya |
+| `web/` | PWA warga: bicara, ketik, kamera, lacak, peta sekitar, halaman kirim bukti (`src/bukti/`), dan sesi Live (`src/live/`) |
+| `petugas/` | Dashboard petugas: beranda, aduan masuk, rincian kasus, peta kasus, bukti penanganan, penerusan |
+| `server/` | API FastAPI, pagar keamanan, dan agen pengolah (`agen/`) |
+| `adaptor/` | Pengisi form Lontara+ dan ekstensi Chrome Tabe' Teruskan (`ekstensi/`) |
 | `kontrak/` | Bentuk data (`tipe.ts`) dan daftar alamat API (`api.md`) |
-| `data/`, `skrip/` | 47 kategori resmi, data contoh (`data/contoh/`), skrip pasang, isi/bersihkan data contoh, peran petugas, dan pemeriksaan keamanan |
-| `docs/` | Kebutuhan, lingkup, rencana sprint, keputusan, keamanan, lingkungan, uji, deploy, tangkapan rancangan |
+| `data/`, `skrip/` | 47 kategori resmi, data contoh, skrip pasang, isi dan bersihkan data contoh, peran petugas, pemeriksaan keamanan |
+| `docs/` | Kebutuhan, keputusan, keamanan, lingkungan, uji, deploy, tangkapan rancangan (`layar/`) dan tangkapan aplikasi (`tangkapan/`) |
 
-Dokumen untuk yang ingin membaca lebih jauh: [docs/PRD.md](docs/PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN.md](DESIGN.md), [TASKS.md](TASKS.md), [docs/KEPUTUSAN.md](docs/KEPUTUSAN.md).
+Bacaan lanjutan: [docs/PRD.md](docs/PRD.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DESIGN.md](DESIGN.md), [docs/KEPUTUSAN.md](docs/KEPUTUSAN.md), [TASKS.md](TASKS.md).
 
 ## Deklarasi pihak ketiga, alat bantu AI, dan yang dibuat sebelum sprint
 
@@ -162,9 +200,15 @@ Sebagian besar kode ditulis dengan bantuan agen pengembang AI atas arahan tim; s
 
 ## Keamanan
 
-Rancangan kendali, pemetaan ke OWASP Top 10:2025, dan lingkup untuk penguji ada di [docs/KEAMANAN.md](docs/KEAMANAN.md). Cara melapor celah ada di [SECURITY.md](SECURITY.md).
+Produk ini dipasang di alamat publik, jadi pengaman dirancang sejak awal:
 
-<!-- Tulis hanya yang sudah diuji di alamat publik, dengan nomor uji dari docs/UJI.md. -->
+- Kunci API hanya ada di server. Browser memegang token sementara sekali pakai.
+- Rute petugas menuntut ID token dengan klaim `petugas`. Rute warga memeriksa App Check dan punya batas laju.
+- Aturan Firestore dan Storage tertutup; browser tidak menulis langsung ke basis data.
+- Foto disandi ulang tanpa EXIF dan GPS. Keluaran model diperiksa ulang sebelum disimpan.
+- Halaman publik dan peta warga tidak memuat foto, cerita, nama, nomor HP, atau koordinat presisi.
+
+Pemetaan ke OWASP Top 10:2025 dan lingkup untuk penguji ada di [docs/KEAMANAN.md](docs/KEAMANAN.md), hasil uji di [docs/UJI.md](docs/UJI.md). Cara melapor celah ada di [SECURITY.md](SECURITY.md).
 
 ## Batas yang kami ketahui
 
@@ -173,10 +217,8 @@ Rancangan kendali, pemetaan ke OWASP Top 10:2025, dan lingkup untuk penguji ada 
 - Usulan kategori, tingkat kerusakan, dan urgensi adalah perkiraan AI dan dipastikan petugas.
 - Pemeriksaan bukti mencocokkan lokasi, waktu, dan adegan; bukan pendeteksi foto buatan AI.
 - Tanpa login, daftar aduan tersimpan di HP itu. Dari HP lain, warga memakai kode lacak.
+- Tanya layanan (C1) belum berisi data, karena isinya harus dari sumber resmi Pemkot. Kabar lewat web push (C4) belum dibuat.
 - Belum diuji dengan pembaca layar dan belum diuji luas pada HP kelas bawah.
-- Status di `main` per 20 Des dini hari: server sudah punya `POST /api/token-live` dan `POST /api/aduan`. Sambungan Live di browser (`web/src/live/`), isi agen pengolah (`server/agen/`), dan rute server lainnya masih dalam pengerjaan jalur terkait.
-
-<!-- Perbarui sebelum beku kode: hapus poin yang sudah selesai dan tambahkan fitur rancangan yang belum sempat dibangun, misalnya App Check, web push, Tanya layanan, atau cangkang offline. -->
 
 ## Rencana lanjutan
 
