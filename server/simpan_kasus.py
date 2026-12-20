@@ -8,6 +8,7 @@ di `tautan_bukti` dengan id dokumen = hash kode; kodenya sendiri tidak pernah di
 import asyncio
 import functools
 import secrets
+from dataclasses import dataclass
 from datetime import timedelta
 from typing import Any
 
@@ -17,6 +18,7 @@ from google.cloud import firestore
 from google.cloud.firestore_v1.base_query import FieldFilter
 
 import klien
+import model
 import simpan
 from geo import jarak_m
 from kode_bukti import buat_kode_bukti
@@ -359,3 +361,155 @@ async def unduh_foto(jalur: str) -> bytes:
         raise ValueError("jalur foto tidak sah")
     return await asyncio.to_thread(_unduh, jalur)
 
+
+
+# ---------------------------------------------------------------------------
+# Pisah aduan dari kasus gabungan (alamat 11, C8)
+# ---------------------------------------------------------------------------
+
+# Sama dengan agen/alat.py: satu pencacah nomor kasus untuk agen dan rute pisah.
+DOKUMEN_PENCACAH_KASUS = "kasus"
+
+
+class PisahTidakBisa(Exception):
+    """Aduan tidak bisa dipisah. Pesannya boleh ditampilkan ke petugas (400 masukan_tidak_sah)."""
+
+
+@dataclass(frozen=True)
+class RencanaPisah:
+    """Semua tulisan satu transaksi pisah, disusun tanpa Firestore supaya bisa diuji."""
+
+    kasus_baru: dict[str, Any]
+    ubah_kasus_lama: dict[str, Any]
+    kode_dipisah: str | None
+    ubah_lacak_dipisah: dict[str, Any]
+    kode_lain: list[str]
+    jumlah_lama: int
+
+
+def nomor_kasus_berikut(nomor_lama: int) -> int:
+    """Nomor kasus berikutnya, melewati rentang data contoh (K-9000 sampai K-9999)."""
+    nomor = nomor_lama + 1
+    if nomor in simpan._RENTANG_CONTOH:
+        nomor = simpan._RENTANG_CONTOH.stop
+    return nomor
+
+
+def _titik_aduan(aduan: dict[str, Any]) -> dict[str, float]:
+    lokasi = aduan.get("lokasi") or {}
+    return {"lintang": float(lokasi["lintang"]), "bujur": float(lokasi["bujur"])}
+
+
+def _kasus_dari_aduan(lama: dict[str, Any], aduan: dict[str, Any], id_baru: str, waktu: str) -> dict[str, Any]:
+    lokasi = aduan.get("lokasi") or {}
+    diterima = str(aduan.get("waktu") or waktu)
+    kategori = str(aduan.get("kategori") or lama.get("kategori") or "")
+    dokumen: dict[str, Any] = {
+        "id_kasus": id_baru,
+        "status": "diterima",
+        "kategori": kategori,
+        "judul_usulan": str(aduan.get("judul") or lama.get("judul_usulan") or ""),
+        "kategori_usulan": kategori,
+        "titik": _titik_aduan(aduan),
+        "geohash": str(aduan.get("geohash") or lama.get("geohash") or ""),
+        # Wilayah aduan bila ada; bila tidak, wilayah kasus lama (aduan digabung karena berdekatan).
+        "nama_jalan": str(lokasi.get("nama_jalan") or lama.get("nama_jalan") or ""),
+        "kelurahan": str(lokasi.get("kelurahan") or lama.get("kelurahan") or ""),
+        "kecamatan": str(lokasi.get("kecamatan") or lama.get("kecamatan") or ""),
+        "jumlah_pelapor": 1,
+        "id_aduan": [str(aduan["id_aduan"])],
+        "foto": [str(f) for f in aduan.get("foto") or []],
+        # Saran agen milik kasus lama; kasus hasil pisah diperiksa petugas tanpa saran.
+        "tanpa_saran_agen": True,
+        "waktu_dibuat": waktu,
+        "waktu_diubah": waktu,
+        "waktu_status": {"diterima": diterima},
+    }
+    if aduan.get("di_luar_makassar") is True:
+        dokumen["di_luar_makassar"] = True
+    if aduan.get("tingkat_kerusakan") in ("rendah", "sedang", "tinggi"):
+        dokumen["tingkat_kerusakan"] = aduan["tingkat_kerusakan"]
+    model.Kasus.model_validate(dokumen)
+    return dokumen
+
+
+def rencana_pisah(
+    kasus: dict[str, Any], aduan_kasus: list[dict[str, Any]], id_aduan: str, id_baru: str, waktu: str
+) -> RencanaPisah:
+    """Menyusun tulisan untuk memisahkan `id_aduan` dari `kasus` menjadi kasus `id_baru`.
+
+    `aduan_kasus` adalah dokumen aduan milik kasus, urut waktu. Melempar PisahTidakBisa bila kasus
+    sudah selesai, aduan bukan bagian kasus, atau kasus tinggal satu aduan.
+    """
+    if kasus.get("status") == "selesai":
+        raise PisahTidakBisa("Kasus yang sudah selesai tidak bisa dipisah.")
+    daftar_id = [str(i) for i in kasus.get("id_aduan") or []]
+    if id_aduan not in daftar_id:
+        raise PisahTidakBisa("Aduan ini bukan bagian kasus tersebut.")
+    if len(daftar_id) < 2:
+        raise PisahTidakBisa("Kasus ini tinggal satu aduan.")
+    dipisah = next((a for a in aduan_kasus if a.get("id_aduan") == id_aduan), None)
+    if dipisah is None:
+        raise PisahTidakBisa("Aduan ini tidak ditemukan.")
+
+    sisa_id = [i for i in daftar_id if i != id_aduan]
+    sisa = [a for a in aduan_kasus if a.get("id_aduan") != id_aduan]
+    foto_dipisah = {str(f) for f in dipisah.get("foto") or []}
+    ubah_lama: dict[str, Any] = {
+        "id_aduan": sisa_id,
+        "jumlah_pelapor": len(sisa_id),
+        "foto": [str(f) for f in kasus.get("foto") or [] if str(f) not in foto_dipisah],
+        "waktu_diubah": waktu,
+    }
+    # Judul dan titik kasus berasal dari aduan pertama; bila itu yang dipisah, pakai aduan berikutnya.
+    if aduan_kasus and aduan_kasus[0].get("id_aduan") == id_aduan and sisa:
+        ubah_lama["judul_usulan"] = str(sisa[0].get("judul") or kasus.get("judul_usulan") or "")
+        ubah_lama["titik"] = _titik_aduan(sisa[0])
+        ubah_lama["geohash"] = str(sisa[0].get("geohash") or kasus.get("geohash") or "")
+
+    baru = _kasus_dari_aduan(kasus, dipisah, id_baru, waktu)
+    kode = dipisah.get("kode_lacak")
+    return RencanaPisah(
+        kasus_baru=baru,
+        ubah_kasus_lama=ubah_lama,
+        kode_dipisah=kode if isinstance(kode, str) else None,
+        ubah_lacak_dipisah={"jumlah_pelapor": 1, "status": "diterima", "waktu_status": dict(baru["waktu_status"])},
+        kode_lain=_kode_lacak(sisa),
+        jumlah_lama=len(sisa_id),
+    )
+
+
+async def pisah_aduan(id_kasus: str, id_aduan: str, waktu: str) -> str:
+    """Memisahkan aduan menjadi kasus baru dalam satu transaksi: kasus baru, kasus lama, aduan,
+    lacak semua pelapor, dan kasus_publik bila ada. Mengembalikan id kasus baru.
+    Melempar KasusTidakAda atau PisahTidakBisa."""
+    db = klien.firestore()
+    ref_pencacah = db.collection(simpan.KOLEKSI_PENCACAH).document(DOKUMEN_PENCACAH_KASUS)
+
+    @firestore.async_transactional
+    async def jalankan(tx: firestore.AsyncTransaction) -> str:
+        # Semua baca sebelum tulis (aturan transaksi Firestore).
+        ref_kasus, kasus = await _baca_kasus(db, tx, id_kasus)
+        aduan_kasus = await _aduan_kasus(db, tx, kasus)
+        snap_pencacah = await ref_pencacah.get(transaction=tx)
+        nomor_lama = int((snap_pencacah.to_dict() or {}).get("nilai", 0)) if snap_pencacah.exists else 0
+        ref_publik = db.collection(KOLEKSI_KASUS_PUBLIK).document(id_kasus)
+        ada_publik = (await ref_publik.get(transaction=tx)).exists
+
+        nomor = nomor_kasus_berikut(nomor_lama)
+        id_baru = f"K-{nomor:03d}"
+        r = rencana_pisah(kasus, aduan_kasus, id_aduan, id_baru, waktu)
+
+        tx.set(ref_pencacah, {"nilai": nomor})
+        tx.create(db.collection(simpan.KOLEKSI_KASUS).document(id_baru), r.kasus_baru)
+        tx.update(ref_kasus, r.ubah_kasus_lama)
+        tx.update(db.collection(simpan.KOLEKSI_ADUAN).document(id_aduan), {"id_kasus": id_baru})
+        if r.kode_dipisah:
+            tx.update(db.collection(simpan.KOLEKSI_LACAK).document(r.kode_dipisah), r.ubah_lacak_dipisah)
+        for kode in r.kode_lain:
+            tx.update(db.collection(simpan.KOLEKSI_LACAK).document(kode), {"jumlah_pelapor": r.jumlah_lama})
+        if ada_publik:
+            tx.update(ref_publik, {"jumlah_pelapor": r.jumlah_lama})
+        return id_baru
+
+    return await jalankan(db.transaction())
