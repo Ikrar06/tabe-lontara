@@ -94,6 +94,8 @@ export function buatSesi(): SesiTabe {
 
   let berjalan = false;
   let tersambung = false;
+  /** Saat false, potongan suara mikrofon tidak dikirim; sambungan tetap terbuka. */
+  let mikNyala = true;
   /** Naik setiap mulai() dan berhenti(), supaya langkah mulai() yang lama berhenti setelah menunggu. */
   let putaran = 0;
   let sesiLive: Session | undefined;
@@ -309,6 +311,7 @@ export function buatSesi(): SesiTabe {
       kartu = salinKartu(opsi?.kartu);
       lokasiAwal = opsi?.lokasi_awal;
       ingatan = INGATAN_AWAL;
+      mikNyala = true;
       keadaanKini = undefined;
       setelKeadaan('menyambung');
 
@@ -350,7 +353,7 @@ export function buatSesi(): SesiTabe {
         tersambung = true;
 
         lepasMik = await alirkanMikrofon(konteks, mik, (data) => {
-          sesiLive?.sendRealtimeInput({ audio: { data, mimeType: MIME_MIK } });
+          if (mikNyala) sesiLive?.sendRealtimeInput({ audio: { data, mimeType: MIME_MIK } });
         });
         if (!masihBerlaku()) return;
         void konteks.resume().catch(() => undefined);
@@ -365,6 +368,17 @@ export function buatSesi(): SesiTabe {
     berhenti() {
       putaran += 1;
       bersihkan();
+    },
+    setelMikrofon(nyala) {
+      if (mikNyala === nyala) return;
+      mikNyala = nyala;
+      if (nyala || !tersambung) return;
+      try {
+        // Deteksi suara otomatis Gemini menutup giliran warga; potongan suara berikutnya membuka aliran lagi.
+        sesiLive?.sendRealtimeInput({ audioStreamEnd: true });
+      } catch {
+        // Sambungan tertutup; penutupan ditangani onclose.
+      }
     },
     async nyalakanKamera(elemenVideo) {
       // Galat izin dilempar sebagai GalatKamera; layar menampilkan lapisan kamera ditolak (w21).

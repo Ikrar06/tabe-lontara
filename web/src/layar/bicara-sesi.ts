@@ -29,6 +29,8 @@ const SAMBUNG_LAMBAT_MS = 8000;
 const TUTUP_OTOMATIS_DETIK = 8;
 /** Batas panjang satu percakapan suara, supaya sesi yang terlupa tidak terus berjalan. */
 const BATAS_SESI_MS = 8 * 60_000;
+/** Tekanan pada tombol mik yang lebih lama dari ini dianggap ditahan (bicara selama ditahan), bukan ketukan. */
+const TAHAN_MS = 300;
 
 function aksi(gambar: NamaIkon, label: string, utama = false): HTMLButtonElement {
   return el('button', { type: 'button', class: utama ? 'tl-aksi tl-aksi--utama' : 'tl-aksi' }, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
@@ -53,7 +55,12 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   const wadahGalat = el('div', {});
   const kartu = buatKartuSusun(ambilKartu());
   const tombolKamera = aksi('kamera', 'Kamera');
-  const tombolSelesai = aksi('centang', 'Selesai', true);
+  const tombolSelesai = el('button', { type: 'button', class: 'tl-tombol tl-tombol--sedang' }, ikon('centang', 20), el('span', { class: 'tl-tombol__label' }, 'Selesai'));
+  // Ketuk: mik menyala atau mati. Tahan: mik menyala selama ditahan, mati saat dilepas.
+  const tombolMik = aksi('mikrofon', 'Mik nyala', true);
+  tombolMik.classList.add('tl-aksi--mik');
+  tombolMik.setAttribute('aria-pressed', 'true');
+  tombolMik.setAttribute('aria-label', 'Mikrofon. Ketuk untuk menyalakan atau mematikan, tahan untuk bicara');
   const tombolKetik = aksi('papanKetik', 'Ketik');
   // Acuan w03: selama kamera menyala, Ketik diganti Potret manual.
   const tombolPotret = aksi('bidik', 'Potret manual');
@@ -147,6 +154,45 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   }, SAMBUNG_LAMBAT_MS);
   tombolSelesai.addEventListener('click', () => keluar(alamatSetelahSusun(), false));
 
+  let mikNyala = true;
+  const setelMik = (nyala: boolean): void => {
+    mikNyala = nyala;
+    sesi.setelMikrofon(nyala);
+    gantiAksi(tombolMik, nyala ? 'mikrofon' : 'mikrofonMati', nyala ? 'Mik nyala' : 'Mik mati');
+    tombolMik.setAttribute('aria-pressed', String(nyala));
+    utama.toggleAttribute('data-mik-mati', !nyala);
+  };
+  let tekanPada = 0;
+  let nyalaSebelumTekan = true;
+  let ditekan = false;
+  tombolMik.addEventListener('pointerdown', (e) => {
+    if (e.button !== 0) return;
+    ditekan = true;
+    tekanPada = performance.now();
+    nyalaSebelumTekan = mikNyala;
+    tombolMik.setPointerCapture(e.pointerId);
+    tombolMik.classList.add('tl-aksi--ditahan');
+    batalHitungTutup();
+    if (!mikNyala) setelMik(true);
+  });
+  const lepasTekan = (batal: boolean): void => {
+    if (!ditekan) return;
+    ditekan = false;
+    tombolMik.classList.remove('tl-aksi--ditahan');
+    if (batal) return setelMik(nyalaSebelumTekan);
+    const ditahan = performance.now() - tekanPada >= TAHAN_MS;
+    setelMik(ditahan ? false : !nyalaSebelumTekan);
+  };
+  tombolMik.addEventListener('pointerup', () => lepasTekan(false));
+  tombolMik.addEventListener('pointercancel', () => lepasTekan(true));
+  tombolMik.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Enter atau Spasi dari papan ketik memicu click tanpa pointer (detail 0): ketukan biasa.
+  tombolMik.addEventListener('click', (e) => {
+    if (e.detail !== 0) return;
+    batalHitungTutup();
+    setelMik(!mikNyala);
+  });
+
   let hitungTutup: ReturnType<typeof setInterval> | undefined;
   const batalHitungTutup = (): void => {
     if (hitungTutup === undefined) return;
@@ -219,14 +265,14 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
 
   isi(
     utama,
-    el('div', { class: 'tl-kepala' }, el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup dan batalkan aduan', onclick: () => keluar('/', true) }, ikon('tutup', 20)), pil, el('div', { class: 'tl-kepala__kanan' })),
+    el('div', { class: 'tl-kepala' }, el('button', { type: 'button', class: 'tl-tombol-ikon tl-tombol-ikon--kaca', 'aria-label': 'Tutup dan batalkan aduan', onclick: () => keluar('/', true) }, ikon('tutup', 20)), pil, el('div', { class: 'tl-kepala__kanan' }, tombolSelesai)),
     video,
     el('div', { class: 'tl-bicara__tengah' }, maskot.elemen, status),
     wadahWarga,
     ucapanTabe,
     wadahGalat,
     kartu.elemen,
-    el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolSelesai, tombolKetik, tombolPotret),
+    el('div', { class: 'tl-aksi-bawah' }, tombolKamera, tombolMik, tombolKetik, tombolPotret),
     pilihGaleri,
   );
   isi(akar, utama);
