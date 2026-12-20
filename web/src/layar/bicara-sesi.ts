@@ -24,6 +24,11 @@ const KETERANGAN: Record<KeadaanSesi, string> = { menyambung: 'Menyambung...', m
 const UCAPAN_WARGA_TAMPIL = 2;
 /** Setelah selama ini masih menyambung, warga ditawari mengetik (acuan w15). */
 const SAMBUNG_LAMBAT_MS = 8000;
+/** Setelah Tabe' selesai bicara dan warga diam 10 detik, percakapan ditutup sendiri bila warga tetap diam
+ * selama hitungan ini. Hasilnya sama dengan menekan Selesai: yang sudah dicatat tetap tersimpan. */
+const TUTUP_OTOMATIS_DETIK = 8;
+/** Batas panjang satu percakapan suara, supaya sesi yang terlupa tidak terus berjalan. */
+const BATAS_SESI_MS = 8 * 60_000;
 
 function aksi(gambar: NamaIkon, label: string, utama = false): HTMLButtonElement {
   return el('button', { type: 'button', class: utama ? 'tl-aksi tl-aksi--utama' : 'tl-aksi' }, el('span', { class: 'tl-aksi__bulat' }, ikon(gambar, 24)), label);
@@ -141,6 +146,30 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     );
   }, SAMBUNG_LAMBAT_MS);
   tombolSelesai.addEventListener('click', () => keluar(alamatSetelahSusun(), false));
+
+  let hitungTutup: ReturnType<typeof setInterval> | undefined;
+  const batalHitungTutup = (): void => {
+    if (hitungTutup === undefined) return;
+    clearInterval(hitungTutup);
+    hitungTutup = undefined;
+  };
+  const tulisHitungTutup = (sisa: number): void => {
+    ucapanTabe.textContent = `Kalau sudah selesai, percakapan saya tutup dalam ${sisa} detik. Bicara saja bila masih mau lanjut.`;
+  };
+  function mulaiHitungTutup(): void {
+    batalHitungTutup();
+    let sisa = TUTUP_OTOMATIS_DETIK;
+    tulisHitungTutup(sisa);
+    hitungTutup = setInterval(() => {
+      sisa -= 1;
+      if (sisa > 0) return tulisHitungTutup(sisa);
+      batalHitungTutup();
+      if (aktif) keluar(alamatSetelahSusun(), false);
+    }, 1000);
+  }
+  const batasSesi = setTimeout(() => {
+    if (aktif) keluar(alamatSetelahSusun(), false);
+  }, BATAS_SESI_MS);
   tombolKetik.addEventListener('click', () => keluar('/ketik', false));
 
   const lepas = [
@@ -154,11 +183,13 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
         clearTimeout(lambat);
         if (wadahGalat.querySelector('.tl-kartu--kaca')) isi(wadahGalat);
       }
+      if (keadaan === 'bicara') batalHitungTutup();
       if (keadaan === 'terputus') penangan.terputus();
     }),
     sesi.pada('tingkatSuara', (tingkat) => maskot.setelTingkatSuara(tingkat)),
     sesi.pada('teks', (ucapan) => {
       const aman = samarkan(ucapan.teks.slice(0, 600)).teks;
+      batalHitungTutup();
       if (ucapan.peran === 'tabe') {
         ucapanTabe.textContent = aman;
       } else if (ucapan.akhir) {
@@ -172,9 +203,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       if (baru.dukung_id_kasus) terapkanIsian({ dukung_id_kasus: baru.dukung_id_kasus });
     }),
     sesi.pada('gambarDiambil', (dataUrl) => void kompresDataUrl(dataUrl).then(simpanFoto)),
-    sesi.pada('diam', () => {
-      ucapanTabe.textContent = 'Saya masih di sini. Lanjutkan, atau tekan Selesai.';
-    }),
+    sesi.pada('diam', mulaiHitungTutup),
     sesi.pada('galat', (sebab) => galat('Ada kendala', typeof sebab.pesan === 'string' ? sebab.pesan.slice(0, 200) : 'Coba lagi sebentar.')),
     pantauKartu((terkini, berubah) => {
       kartu.perbarui(terkini, berubah);
@@ -208,6 +237,8 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     maskot.hancurkan();
     clearInterval(detak);
     clearTimeout(lambat);
+    clearTimeout(batasSesi);
+    batalHitungTutup();
     lepas.forEach((l) => l());
   };
 }

@@ -1,5 +1,6 @@
 import type { HasilLokasi, SesiTabe } from '@kontrak/tipe';
 import { ringkasTempat, lokasiHp } from '../alat/lokasi';
+import { GalatApi } from '../api';
 import { ambilKartu, kelengkapan, setelKanal } from '../keadaan/kartu';
 import { buatSesi } from '../sesi';
 import { tampilIzin, tampilKendala, tampilMikrofonDitolak, tampilTanpaInternet } from './bicara-izin';
@@ -12,6 +13,9 @@ import { tampilSesi } from './bicara-sesi';
 
 /** Browser tahu HP sedang tanpa jaringan sama sekali. Bernilai false tidak menjamin internet ada. */
 const luring = (): boolean => navigator.onLine === false;
+
+/** Server menolak karena token Live diminta terlalu sering dari jaringan ini (429). */
+const terlaluSering = (sebab: unknown): boolean => sebab instanceof GalatApi && sebab.status === 429;
 
 const izinDitolak = (sebab: unknown): boolean => sebab instanceof DOMException && (sebab.name === 'NotAllowedError' || sebab.name === 'SecurityError');
 
@@ -34,7 +38,7 @@ export function tampil(akar: HTMLElement): () => void {
     sesi = undefined;
   };
 
-  const kendala = (jenis: 'mikrofon' | 'belum_ada' | 'sinyal'): void => {
+  const kendala = (jenis: 'mikrofon' | 'belum_ada' | 'sering' | 'sinyal'): void => {
     hentikan();
     if (!aktif) return;
     const ketik = { gambar: 'papanKetik', judul: 'Lanjut dengan mengetik', penjelasan: 'Paling hemat kuota. Yang sudah dicatat tetap ada.', alamat: '#/ketik' } as const;
@@ -43,6 +47,8 @@ export function tampil(akar: HTMLElement): () => void {
       tampilMikrofonDitolak(akar, () => void mulai());
     } else if (luring()) {
       tampilTanpaInternet(akar, () => void mulai());
+    } else if (jenis === 'sering') {
+      tampilKendala(akar, 'tanpaSinyal', 'Terlalu sering memulai percakapan', 'Tunggu beberapa menit, lalu coba lagi. Atau lanjut dengan mengetik.', [ketik, ulang], ringkasKartu());
     } else if (jenis === 'belum_ada') {
       tampilKendala(akar, 'tanpaSinyal', 'Percakapan suara belum bisa dipakai', 'Anda tetap bisa melapor dengan mengetik.', [ketik, ulang], ringkasKartu());
     } else {
@@ -79,7 +85,7 @@ export function tampil(akar: HTMLElement): () => void {
       await baru.mulai({ ...(lokasi_awal ? { lokasi_awal } : {}), kartu: ambilKartu() });
       if (!aktif) baru.berhenti();
     } catch (sebab) {
-      if (aktif) kendala(izinDitolak(sebab) ? 'mikrofon' : 'belum_ada');
+      if (aktif) kendala(izinDitolak(sebab) ? 'mikrofon' : terlaluSering(sebab) ? 'sering' : 'belum_ada');
       else hentikan();
     }
   }

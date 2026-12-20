@@ -19,14 +19,18 @@ import klien
 from catat import peristiwa
 from galat import GalatApi
 from model import BadanKosong, TokenLive
-from penjaga import batas_laju, wajib_app_check
+from penjaga import batas_laju_app_check
 from setelan import Setelan
 from sumber import Sumber
 from waktu import format_wita, sekarang
 
 router = APIRouter()
 
-BATAS_TOKEN_PER_IP = 6
+# Per alamat IP per 10 menit. Warga yang keluar lalu memulai lagi memakai token baru, dan HP di satu
+# wifi berbagi alamat, jadi permintaan dengan App Check sah diberi batas longgar. Tanpa App Check
+# sah tetap ketat (T35), dan hitungannya terpisah supaya tidak menghabiskan jatah HP yang sah.
+BATAS_TOKEN_SAH_PER_IP = 60
+BATAS_TOKEN_GAGAL_PER_IP = 6
 BERLAKU = timedelta(minutes=10)
 MULAI_SESI_DALAM = timedelta(minutes=1)
 BATAS_WAKTU_GEMINI_DETIK = 10.0
@@ -81,7 +85,16 @@ async def _buat_token(model: str, konfigurasi: types.LiveConnectConfig) -> tuple
 @router.post(
     "/api/token-live",
     response_model=TokenLive,
-    dependencies=[Depends(batas_laju("token_live", BATAS_TOKEN_PER_IP)), Depends(wajib_app_check)],
+    dependencies=[
+        Depends(
+            batas_laju_app_check(
+                "token_live",
+                BATAS_TOKEN_SAH_PER_IP,
+                BATAS_TOKEN_GAGAL_PER_IP,
+                tanpa_batas_sah=lambda setelan: setelan.token_live_tanpa_batas,
+            )
+        )
+    ],
 )
 async def token_live(badan: BadanKosong, request: Request) -> TokenLive:
     setelan: Setelan = request.app.state.setelan

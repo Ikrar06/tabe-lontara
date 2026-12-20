@@ -324,3 +324,61 @@ def test_kunci_kedaluwarsa_dibersihkan_berkala():
     jam.kini += 601
     laju.izinkan([("baru", 1)])
     assert len(laju) == 1
+
+
+# --- Batas laju bertingkat (token Live) -------------------------------------------
+
+
+def _klien_bertingkat(app_check_wajib: bool = True) -> TestClient:
+    app = buat_app(
+        Setelan(lingkungan="produksi", versi="a1b2c3d", app_check_wajib=app_check_wajib, asal_web_diizinkan=(ASAL_WEB,))
+    )
+
+    @app.post("/uji/live", dependencies=[Depends(penjaga.batas_laju_app_check("uji-live", sah=20, gagal=3))])
+    async def live() -> dict:
+        return {"ok": True}
+
+    return TestClient(app, raise_server_exceptions=False)
+
+
+def test_bertingkat_permintaan_sah_dapat_batas_longgar(pemeriksa):
+    klien = _klien_bertingkat()
+    for _ in range(20):
+        assert klien.post("/uji/live", headers=_app_check()).status_code == 200
+    _cek_galat(klien.post("/uji/live", headers=_app_check()), 429, "terlalu_sering")
+
+
+def test_bertingkat_tanpa_token_dan_token_palsu_dapat_batas_ketat(pemeriksa):
+    klien = _klien_bertingkat()
+    _cek_galat(klien.post("/uji/live"), 401, "tidak_berhak")
+    _cek_galat(klien.post("/uji/live", headers=_app_check("token-karangan")), 401, "tidak_berhak")
+    _cek_galat(klien.post("/uji/live", headers=_app_check("x" * 5000)), 401, "tidak_berhak")
+    _cek_galat(klien.post("/uji/live"), 429, "terlalu_sering")
+    _cek_galat(klien.post("/uji/live", headers=_app_check("token-karangan")), 429, "terlalu_sering")
+    # Token tanpa kepala dan token kepanjangan tidak pernah diperiksa.
+    assert pemeriksa.app_check == ["token-karangan", "token-karangan"]
+
+
+def test_bertingkat_penyerbu_tanpa_app_check_tidak_menahan_hp_sah_di_wifi_yang_sama(pemeriksa):
+    klien = _klien_bertingkat()
+    wifi = "198.51.100.7, 203.0.113.9"
+    for _ in range(10):
+        klien.post("/uji/live", headers={"X-Forwarded-For": wifi})
+    for _ in range(20):
+        assert klien.post("/uji/live", headers=_app_check(xff=wifi)).status_code == 200
+
+
+def test_bertingkat_pemeriksa_meledak_berarti_menolak(monkeypatch, pemeriksa):
+    async def meledak(token: str) -> None:
+        raise RuntimeError("jaringan putus")
+
+    monkeypatch.setattr(penjaga, "_periksa_token_app_check", meledak)
+    _cek_galat(_klien_bertingkat().post("/uji/live", headers=_app_check()), 401, "tidak_berhak")
+
+
+def test_bertingkat_tanpa_app_check_di_pengembangan_tetap_berbatas(pemeriksa):
+    klien = _klien_bertingkat(app_check_wajib=False)
+    for _ in range(20):
+        assert klien.post("/uji/live").status_code == 200
+    assert klien.post("/uji/live").status_code == 429
+    assert pemeriksa.app_check == []

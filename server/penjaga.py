@@ -191,6 +191,52 @@ async def wajib_app_check(request: Request) -> None:
         raise GalatApi(401, "tidak_berhak") from None
 
 
+async def _app_check_sah(request: Request) -> tuple[bool, str]:
+    """(sah, sebab gagal). Tidak melempar: galat pemeriksa dihitung tidak sah."""
+    token = request.headers.get(KEPALA_APP_CHECK, "").strip()
+    if not token or len(token) > PANJANG_TOKEN_MAKS:
+        return False, "tanpa_token"
+    try:
+        await _periksa_token_app_check(token)
+    except Exception as exc:
+        return False, type(exc).__name__
+    return True, ""
+
+
+def batas_laju_app_check(
+    nama: str, sah: int, gagal: int, tanpa_batas_sah: Callable[[Any], bool] | None = None
+) -> Callable[[Request], Awaitable[None]]:
+    """Dependensi pengganti batas_laju + wajib_app_check untuk rute mahal yang dipakai berulang
+    (token Live): App Check diperiksa dulu, lalu dua batas terpisah per alamat IP per 10 menit.
+
+    - Token App Check sah: `sah` permintaan. HP warga di satu wifi berbagi alamat IP, jadi batas
+      ini longgar supaya warga bisa keluar lalu memulai percakapan lagi.
+    - Tanpa token atau token tidak sah: `gagal` permintaan, lalu 429. Hitungannya terpisah, jadi
+      penyerbu tanpa App Check di wifi yang sama tidak menghabiskan jatah HP yang sah.
+
+    Gagal memeriksa tetap berarti menolak (401). Bila APP_CHECK_WAJIB=0 (hanya pengembangan),
+    semua permintaan memakai batas `sah`. Bila `tanpa_batas_sah(setelan)` benar (sakelar demo,
+    tidak pernah di produksi), permintaan dengan App Check sah tidak dibatasi.
+    """
+
+    async def periksa_batas_laju_app_check(request: Request) -> None:
+        if not request.app.state.setelan.app_check_wajib:
+            _periksa_laju_ip(request, nama, sah)
+            return
+        lolos, sebab = await _app_check_sah(request)
+        if lolos:
+            setelan = request.app.state.setelan
+            if tanpa_batas_sah is not None and tanpa_batas_sah(setelan) and setelan.lingkungan != "produksi":
+                return
+            _periksa_laju_ip(request, nama, sah)
+            return
+        _periksa_laju_ip(request, f"{nama}|gagal", gagal)
+        peristiwa("app_check_gagal", logging.WARNING, rute=_rute(request), sebab=sebab)
+        raise GalatApi(401, "tidak_berhak")
+
+    return periksa_batas_laju_app_check
+
+
 # ---------------------------------------------------------------------------
 # Hak petugas (KM2)
 # ---------------------------------------------------------------------------

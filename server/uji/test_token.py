@@ -199,11 +199,28 @@ def test_badan_selain_objek_kosong_ditolak(gemini: GeminiTiruan, badan: object) 
     assert gemini.permintaan == []
 
 
-def test_permintaan_ketujuh_dalam_10_menit_429(gemini: GeminiTiruan) -> None:
+def test_app_check_sah_dapat_batas_longgar_lalu_429(gemini: GeminiTiruan) -> None:
     klien_uji = klien_app()
-    hasil = [minta(klien_uji).status_code for _ in range(7)]
-    assert hasil == [200] * 6 + [429]
-    assert len(gemini.permintaan) == 6
+    batas = rute_token.BATAS_TOKEN_SAH_PER_IP
+    hasil = [minta(klien_uji).status_code for _ in range(batas + 1)]
+    assert hasil == [200] * batas + [429]
+    assert len(gemini.permintaan) == batas
+
+
+def test_tanpa_app_check_429_setelah_batas_ketat(gemini: GeminiTiruan) -> None:
+    # T35: permintaan cepat tanpa App Check sah sebagian dijawab 429, dan Gemini tidak dipanggil.
+    klien_uji = klien_app()
+    batas = rute_token.BATAS_TOKEN_GAGAL_PER_IP
+    hasil = [minta(klien_uji, kepala={}).status_code for _ in range(batas + 4)]
+    assert hasil == [401] * batas + [429] * 4
+    assert gemini.permintaan == []
+
+
+def test_penyerbu_tanpa_app_check_tidak_menghabiskan_jatah_hp_sah(gemini: GeminiTiruan) -> None:
+    klien_uji = klien_app()
+    for _ in range(20):
+        minta(klien_uji, kepala={"X-Firebase-AppCheck": "token-karangan"})
+    assert minta(klien_uji).status_code == 200
 
 
 def test_konfigurasi_dibuat_dari_berkas_sumber() -> None:
@@ -211,3 +228,24 @@ def test_konfigurasi_dibuat_dari_berkas_sumber() -> None:
     assert konfigurasi.system_instruction == muat_sumber().instruksi_live
     assert konfigurasi.response_modalities == [types.Modality.AUDIO]
     assert len(konfigurasi.tools[0].function_declarations) == 6
+
+
+def test_sakelar_demo_membuka_batas_untuk_app_check_sah(gemini: GeminiTiruan) -> None:
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="staging")
+    hasil = [minta(klien_uji).status_code for _ in range(rute_token.BATAS_TOKEN_SAH_PER_IP + 10)]
+    assert hasil == [200] * (rute_token.BATAS_TOKEN_SAH_PER_IP + 10)
+
+
+def test_sakelar_demo_tidak_membuka_app_check(gemini: GeminiTiruan) -> None:
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="staging")
+    batas = rute_token.BATAS_TOKEN_GAGAL_PER_IP
+    hasil = [minta(klien_uji, kepala={}).status_code for _ in range(batas + 2)]
+    assert hasil == [401] * batas + [429] * 2
+    assert gemini.permintaan == []
+
+
+def test_sakelar_demo_tidak_berlaku_di_produksi(gemini: GeminiTiruan) -> None:
+    # Lapis kedua bila Setelan dibuat tanpa baca_setelan: produksi tetap dibatasi.
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="produksi")
+    hasil = [minta(klien_uji).status_code for _ in range(rute_token.BATAS_TOKEN_SAH_PER_IP + 1)]
+    assert hasil[-1] == 429

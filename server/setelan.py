@@ -80,6 +80,9 @@ class Setelan:
     dimensi_embedding: int = 768
     ambang_kemiripan: float = 0.82
     jarak_gabung_meter: float = 100.0
+    # Sakelar demo: /api/token-live tanpa batas laju untuk permintaan dengan App Check sah.
+    # Hanya diterima di pengembangan dan staging; App Check tetap wajib.
+    token_live_tanpa_batas: bool = False
 
     @property
     def pengembangan(self) -> bool:
@@ -111,6 +114,12 @@ def baca_setelan(env: Mapping[str, str]) -> Setelan:
         if app_check != "1":
             raise SetelanTidakSah(f"APP_CHECK_WAJIB harus 1 bila LINGKUNGAN={lingkungan}.")
         app_check_wajib = True
+
+    tanpa_batas = env.get("TOKEN_LIVE_TANPA_BATAS", "").strip()
+    if tanpa_batas not in ("", "0", "1"):
+        raise SetelanTidakSah("TOKEN_LIVE_TANPA_BATAS harus 0 atau 1.")
+    if tanpa_batas == "1" and lingkungan == "produksi":
+        raise SetelanTidakSah("TOKEN_LIVE_TANPA_BATAS hanya boleh di pengembangan atau staging (demo).")
 
     asal = tuple(a.strip() for a in env.get("ASAL_WEB_DIIZINKAN", "").split(",") if a.strip())
     for satu in asal:
@@ -176,4 +185,5 @@ def baca_setelan(env: Mapping[str, str]) -> Setelan:
         dimensi_embedding=int(angka["DIMENSI_EMBEDDING"]),
         ambang_kemiripan=float(angka["AMBANG_KEMIRIPAN"]),
         jarak_gabung_meter=float(angka["JARAK_GABUNG_METER"]),
+        token_live_tanpa_batas=tanpa_batas == "1",
     )
