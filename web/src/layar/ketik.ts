@@ -80,23 +80,34 @@ export function tampil(akar: HTMLElement): () => void {
     gulir();
   };
 
+  const cariLalu = async (alamat: string): Promise<void> => {
+    try {
+      const calon = await cariLokasi(alamat.slice(0, 200));
+      if (!aktif) return;
+      if (calon.length === 0) {
+        tabeBilang('Saya belum menemukan tempat itu. Bisa sebutkan nama jalan atau patokan lain?');
+        tawarkanLokasi([]);
+      } else if (calon.length === 1 && calon[0]) pakaiLokasi(calon[0], 'disebut_warga');
+      else {
+        tabeBilang('Ada beberapa tempat yang cocok. Yang mana?');
+        tawarkanLokasi(calon);
+      }
+    } catch {
+      if (!aktif) return;
+      tabeBilang('Lokasinya belum ketemu. Sebutkan nama jalannya lagi, atau pakai lokasi HP.');
+      tawarkanLokasi([]);
+    }
+  };
+
+  // Isian kartu diterapkan lebih dulu, apa pun urutan panggilan dari model: pencarian lokasi yang gagal
+  // (sinyal lemah, Geocoding belum siap) tidak boleh membuang judul, kategori, dan cerita yang sudah ada.
   const jalankan = async (panggilan: readonly PanggilanFungsi[]): Promise<void> => {
     for (const satu of panggilan) {
-      if (satu.nama === 'isi_aduan') {
-        terapkanIsianModel(satu.argumen);
-      } else if (satu.nama === 'setel_lokasi') {
-        terapkanIsian({ lokasi: { ...satu.argumen, sumber: 'disebut_warga' } });
-      } else if (satu.nama === 'cari_lokasi' && typeof satu.argumen.alamat === 'string') {
-        const calon = await cariLokasi(satu.argumen.alamat.slice(0, 200));
-        if (!aktif) return;
-        if (calon.length === 0) tabeBilang('Saya belum menemukan tempat itu. Bisa sebutkan nama jalan atau patokan lain?');
-        else if (calon.length === 1 && calon[0]) pakaiLokasi(calon[0], 'disebut_warga');
-        else {
-          tabeBilang('Ada beberapa tempat yang cocok. Yang mana?');
-          tawarkanLokasi(calon);
-        }
-      }
+      if (satu.nama === 'isi_aduan') terapkanIsianModel(satu.argumen);
+      else if (satu.nama === 'setel_lokasi') terapkanIsian({ lokasi: { ...satu.argumen, sumber: 'disebut_warga' } });
     }
+    const cari = panggilan.find((satu) => satu.nama === 'cari_lokasi' && typeof satu.argumen.alamat === 'string');
+    if (cari && typeof cari.argumen.alamat === 'string') await cariLalu(cari.argumen.alamat);
   };
 
   const kirim = async (): Promise<void> => {
@@ -115,11 +126,7 @@ export function tampil(akar: HTMLElement): () => void {
       tunggu.remove();
       if (!aktif) return;
       tabeBilang(jawab.jawaban.slice(0, 600));
-      try {
-        await jalankan(jawab.panggilan.slice(0, 6));
-      } catch {
-        if (aktif) tabeBilang('Lokasinya belum ketemu. Sebutkan nama jalannya lagi, atau pakai lokasi HP.');
-      }
+      await jalankan(jawab.panggilan.slice(0, 6));
     } catch (sebab) {
       tunggu.remove();
       riwayat = riwayat.slice(0, -1);
