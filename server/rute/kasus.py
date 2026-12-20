@@ -1,4 +1,5 @@
-"""Alamat 8, 9, 10: ubah status, susun paket Lontara+, tandai diteruskan (A8, A9, B7).
+"""Alamat 8, 9, 10, 11: ubah status, susun paket Lontara+, tandai diteruskan, pisah aduan
+(A8, A9, B7, C8).
 
 Semua rute di sini untuk Petugas: dependensi wajib_petugas menuntut ID token sah dan klaim
 `petugas: true`. Log hanya memuat id kasus, status, dan jumlah; tidak memuat judul, detail,
@@ -18,9 +19,11 @@ from kode_bukti import untuk_log
 from model import (
     BATAS,
     POLA_ID_KASUS,
+    HasilPisah,
     HasilStatus,
     HasilTeruskan,
     PaketLontara,
+    PisahAduan,
     TandaiDiteruskan,
     UbahanTeruskan,
     UbahStatus,
@@ -246,3 +249,20 @@ async def tandai_diteruskan(
         raise _tidak_ada(id_kasus, "diteruskan") from None
     peristiwa("kasus_diteruskan", id_kasus=id_kasus, cara=badan.cara, jumlah_lacak=jumlah, uid=uid)
     return HasilStatus(id_kasus=id_kasus, status="diteruskan", waktu=waktu)
+
+
+@router.post("/api/kasus/{id_kasus}/pisah", response_model=HasilPisah)
+async def pisah(
+    badan: PisahAduan,
+    id_kasus: str = IdKasusAlamat,
+    uid: str = Depends(wajib_petugas),
+) -> HasilPisah:
+    try:
+        id_baru = await simpan_kasus.pisah_aduan(id_kasus, badan.id_aduan, sekarang_wita())
+    except simpan_kasus.KasusTidakAda:
+        raise _tidak_ada(id_kasus, "pisah") from None
+    except simpan_kasus.PisahTidakBisa as galat:
+        peristiwa("pisah_ditolak", logging.WARNING, id_kasus=id_kasus, id_aduan=badan.id_aduan)
+        raise GalatApi(400, "masukan_tidak_sah", str(galat)) from None
+    peristiwa("aduan_dipisah", id_kasus=id_kasus, id_aduan=badan.id_aduan, id_kasus_baru=id_baru, uid=uid)
+    return HasilPisah(id_kasus_baru=id_baru)
