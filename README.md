@@ -136,27 +136,29 @@ Sesuai ketentuan orisinalitas, berikut semua yang bukan kode tulisan tangan tim 
 | Bahan | Asal | Dipakai untuk |
 | --- | --- | --- |
 | Gemini API, Agent Development Kit, Firebase, Google Cloud, Maps Platform | Google | Layanan AI, basis data, hosting, autentikasi, dan peta (lihat tabel arsitektur) |
-| `firebase` (`^13.5.1`), `vite` (`^8.4.4`), `typescript` (`^7.0.2`), `@types/node` (`^24.0.0`) | Sumber terbuka | Pustaka dan alat bangun `web/` |
+| `@google/genai` (`^3.9.0`), `firebase` (`^13.5.1`), `vite` (`^8.4.4`), `typescript` (`^7.0.2`), `@types/node` (`^24.0.0`) | Sumber terbuka | Pustaka dan alat bangun `web/`. `@google/genai` membuka sesi Gemini Live dari browser dengan token sementara buatan server |
 | `react` (`19.3.1`), `react-dom` (`19.3.1`), `@vis.gl/react-google-maps` (`1.10.2`), `firebase` (`13.5.1`), `@vitejs/plugin-react` (`6.3.1`), `vite` (`8.4.4`), `typescript` (`7.0.2`), `@types/react` (`19.3.4`), `@types/react-dom` (`^19.3.0`) | Sumber terbuka | Pustaka dan alat bangun `petugas/` |
 | `fastapi` (`0.165.2`), `starlette` (`1.10.0`), `pydantic` (`2.14.4`), `uvicorn` (`0.56.0`), `python-dotenv` (`1.2.4`), `opentelemetry-api` (`1.45.2`) | Sumber terbuka | Pustaka `server/` untuk produksi (beserta pustaka turunannya yang dikunci di `server/requirements.txt`) |
 | `firebase-admin` (`7.8.0`), `google-cloud-firestore` (`2.34.3`), `google-cloud-storage` (`3.18.2`) | Sumber terbuka (Google) | Server produksi: Firestore, Storage, pemeriksaan token petugas dan App Check |
 | `google-genai` (`3.9.0`), `httpx2` (`2.18.1`) | Sumber terbuka (Google) | Server produksi: token sementara Gemini Live, Gemini Flash, dan embedding. `httpx2` dipakai `google-genai` |
 | `pillow` (`13.0.0`) | Sumber terbuka | Server produksi: menyandi ulang foto dan membuang EXIF (KM6) |
+| `google-adk` (`2.16.1`) | Sumber terbuka (Google) | Server produksi: agen pengolah aduan dan agen ringkasan di `server/agen/` |
 | `pytest` (`9.2.0`) | Sumber terbuka | Uji `server/` di laptop (`server/requirements-dev.txt`), tidak masuk image produksi |
 | `firebase-admin` (`7.8.0`), `pip-audit` (`2.10.1`) | Sumber terbuka | Skrip data contoh, peran petugas, dan audit keamanan di `skrip/` (`skrip/requirements.txt`). `pip-audit` tidak masuk image produksi; `firebase-admin` juga dipakai server |
 | Huruf Inter | Sumber terbuka (OFL) | Tipografi antarmuka |
 | Set ikon Lucide (`lucide-static` `1.94.0`) | Sumber terbuka (ISC) | Ikon bergaris antarmuka (jalur SVG disalin ke `web/src/komponen/ikon.ts` dan `petugas/src/komponen/Ikon.tsx` tanpa dependensi tambahan) |
-| Antigravity | Google | Lingkungan pengembangan dan agen pengembang (penyusunan dokumentasi dan deklarasi README D1), atas arahan dan tinjauan tim |
-| Claude Code | Anthropic | Agen pengembang atas arahan dan tinjauan anggota tim: jalur J4 layar warga, J5 dashboard petugas, dan J7 kirim bukti (Ikrar); jalur J6 adaptor penerusan Lontara+ A9, data contoh dan skrip D2, skrip pemeriksaan keamanan dan peran petugas KM7, serta dokumen dan catatan uji (Irgi); slide pitch beranimasi di luar repositori ini (Ikrar) |
+| Antigravity | Google | Lingkungan pengembangan dan agen pengembang atas arahan dan tinjauan tim: penyusunan dokumentasi dan deklarasi README D1 (Irgi); IDE tempat Ikrar menjalankan Claude Code selama sprint 20 Des |
+| Claude Code | Anthropic | Agen pengembang atas arahan dan tinjauan anggota tim: jalur J4 layar warga, J5 dashboard petugas, dan J7 kirim bukti (Ikrar); jalur J6 adaptor penerusan Lontara+ A9, data contoh dan skrip D2, skrip pemeriksaan keamanan dan peran petugas KM7, serta dokumen dan catatan uji (Irgi); pada sprint 20 Des juga rute server J1b (kasus, bukti, lokasi, lacak, geokode, nilai foto), ekstensi Chrome penerusan, peta sekitar C3, dan instruksi sistem Tabe' (Ikrar); slide pitch beranimasi di luar repositori ini (Ikrar) |
 | Rancangan UI, token desain, maskot, ikon | Dibuat tim selama rangkaian hackathon (4 sampai 19 Des) | Tampilan |
 | Skrip pengisi form Lontara+ (`adaptor/isi-form-lontara.js`) | Dibuat dan diuji tim 13 Des | Penerusan aduan |
+| Ekstensi Chrome Tabe' Teruskan (`adaptor/ekstensi/`) | Dibuat tim 20 Des (K-32) | Menjalankan adaptor di tab Lontara+ dari tombol Teruskan di dasbor |
 | Daftar 47 kategori (`data/kategori-lontara.json`) | Dibaca dari form Lontara+ 13 Des | Kategori aduan |
 | Dokumen kebutuhan, rancangan, kontrak, dan panduan agen (`docs/`, `kontrak/`, `CONTRIBUTING.md`, `DESIGN.md`, `ARCHITECTURE.md`, `TASKS.md`) | Disiapkan tim sebelum sprint (16 sampai 19 Des) | Acuan kerja |
 | Kerangka dan kode 17 sampai 19 Des (`web/`, `petugas/`, pagar server KM1, kerangka `server/agen/`, adaptor A9, data contoh D2, skrip keamanan KM7) | Dibuat tim sesuai histori commit (ketentuan K-19) | Fondasi dan komponen MVP sebelum sprint 20 Des |
 
 Sebagian besar kode ditulis dengan bantuan agen pengembang AI atas arahan tim; setiap perubahan dibaca dan dicoba anggota tim sebelum masuk `main`. Riwayat commit hanya memuat anggota tim sebagai penulis; pemakaian alat bantu AI dinyatakan di tabel ini.
 
-<!-- Tambahkan setiap pustaka baru (misalnya @google/genai, google-adk, vite-plugin-pwa, geofire-common) dan jalur agen AI lain yang masuk ke main sampai beku kode. -->
+<!-- Tambahkan setiap pustaka baru dan jalur agen AI lain yang masuk ke main sampai beku kode. -->
 
 ## Keamanan
 
