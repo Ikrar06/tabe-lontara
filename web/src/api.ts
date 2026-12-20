@@ -4,6 +4,7 @@ import type {
   AduanDiterima,
   Bukti,
   BuktiBaru,
+  FotoLacak,
   Galat,
   HasilLokasi,
   JawabanPercakapan,
@@ -149,6 +150,13 @@ export async function kasusSekitar(titik: Titik, kategori: Kategori): Promise<Ka
   const badan = { lintang: titik.lintang, bujur: titik.bujur, kategori };
   const jawaban = await panggil<{ hasil: KasusSekitar[] }>('POST', '/kasus-sekitar', badan);
   return wajib(jawaban, (j) => Array.isArray(j.hasil)).hasil.slice(0, 3);
+}
+
+/** Alamat 17: foto sesudah (foto petugas) bertanda tangan, berlaku sekitar 15 menit. Tidak disimpan. */
+export async function fotoLacak(kode: string): Promise<FotoLacak> {
+  if (TIRUAN) return (await tiruan()).fotoLacak(kode);
+  if (!/^TL-\d{1,6}$/.test(kode)) throw new GalatApi({ kode: 'tidak_ditemukan', pesan: 'Nomor aduan tidak dikenali.' }, 404);
+  return wajib(await panggil<FotoLacak>('GET', `/lacak/${kode}/foto`), (f) => f.foto_sesudah === null || typeof f.foto_sesudah === 'string');
 }
 
 export async function acuanBukti(kode: string): Promise<AcuanBukti> {
