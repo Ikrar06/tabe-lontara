@@ -156,6 +156,12 @@ button.tl-butir { cursor: pointer; }
 .tl-aksi--utama .tl-aksi__bulat { width: 64px; height: 64px; background: var(--tl-kartu); color: var(--tl-teks-utama); box-shadow: var(--tl-bayangan-melayang); }
 .tl-aksi[aria-pressed="true"] .tl-aksi__bulat { background: var(--tl-kartu); color: var(--tl-teks-utama); }
 .tl-aksi:disabled { opacity: .5; cursor: default; }
+/* Tombol mik: ketuk dan tahan. Tanpa menu tekan lama, tanpa seleksi teks, tanpa geser halaman saat ditahan. */
+.tl-aksi--mik { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.tl-aksi--mik .tl-aksi__bulat { transition: transform .12s ease; }
+.tl-aksi--mik.tl-aksi--ditahan .tl-aksi__bulat { transform: scale(1.08); }
+.tl-aksi--mik[aria-pressed="false"] .tl-aksi__bulat { background: var(--tl-kaca-isi); color: inherit; box-shadow: inset 0 0 0 1px var(--tl-kaca-garis); }
+@media (prefers-reduced-motion: reduce) { .tl-aksi--mik.tl-aksi--ditahan .tl-aksi__bulat { transform: none; } }
 
 /* Acuan w15: selama menyambung hanya maskot dan keterangannya yang tampil. */
 .tl-bicara[data-keadaan="menyambung"] .tl-waktu-pil { visibility: hidden; }
@@ -172,6 +178,7 @@ button.tl-butir { cursor: pointer; }
 .tl-bicara[data-kamera] .tl-ucapan__tabe { background: var(--tl-kartu); color: var(--tl-teks-utama); box-shadow: var(--tl-bayangan-kartu); }
 .tl-bicara[data-kamera] :is(.tl-tombol-ikon--kaca, .tl-aksi__bulat) { background: var(--tl-kartu); color: var(--tl-teks-utama); box-shadow: var(--tl-bayangan-kartu); }
 .tl-bicara[data-kamera] .tl-aksi--utama .tl-aksi__bulat { background: var(--tl-tombol-utama); color: var(--tl-tombol-teks); }
+.tl-bicara[data-kamera] .tl-aksi--mik[aria-pressed="false"] .tl-aksi__bulat { background: var(--tl-kartu); color: var(--tl-teks-utama); }
 .tl-bicara[data-kamera] .tl-waktu-pil { background: var(--tl-hitam-hangat); color: var(--tl-putih); box-shadow: none; }
 
 /* Kartu "Aduan sedang disusun" */
