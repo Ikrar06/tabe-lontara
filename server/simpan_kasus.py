@@ -7,6 +7,7 @@ di `tautan_bukti` dengan id dokumen = hash kode; kodenya sendiri tidak pernah di
 
 import asyncio
 import functools
+import secrets
 from datetime import timedelta
 from typing import Any
 
@@ -170,25 +171,142 @@ def _kredensial() -> Any:
     return kredensial
 
 
-def _tanda_tangani(jalur: str) -> str:
+def _tanda_tangani(jalur: str, masa: timedelta = MASA_ALAMAT_FOTO) -> str:
     blob = klien.gudang().blob(jalur)
     try:
         # Berkas kunci akun layanan bisa menandatangani sendiri.
-        return blob.generate_signed_url(version="v4", expiration=MASA_ALAMAT_FOTO, method="GET")
+        return blob.generate_signed_url(version="v4", expiration=masa, method="GET")
     except AttributeError:
         # Cloud Run: kredensial bawaan tanpa kunci privat, tanda tangan lewat IAM signBlob.
         kredensial = _kredensial()
         kredensial.refresh(google.auth.transport.requests.Request())
         return blob.generate_signed_url(
             version="v4",
-            expiration=MASA_ALAMAT_FOTO,
+            expiration=masa,
             method="GET",
             service_account_email=kredensial.service_account_email,
             access_token=kredensial.token,
         )
 
 
-async def alamat_foto(jalur: list[str]) -> list[str]:
-    """Alamat bertanda tangan (60 menit) untuk tiap jalur foto, urutan sama. Melempar galat
-    bila Storage belum siap atau kredensial tidak bisa menandatangani."""
-    return [await asyncio.to_thread(_tanda_tangani, satu) for satu in jalur]
+async def alamat_foto(jalur: list[str], masa: timedelta = MASA_ALAMAT_FOTO) -> list[str]:
+    """Alamat bertanda tangan untuk tiap jalur foto, urutan sama. Melempar galat bila Storage
+    belum siap atau kredensial tidak bisa menandatangani."""
+    return [await asyncio.to_thread(_tanda_tangani, satu, masa) for satu in jalur]
+
+
+# ---------------------------------------------------------------------------
+# Bukti penanganan (alamat 12, 13, 14) dan foto lacak (alamat 17)
+# ---------------------------------------------------------------------------
+
+
+class TautanTidakAda(Exception):
+    """Hash kode tidak ada di tautan_bukti. Dijawab sama dengan kode berbentuk salah."""
+
+
+class TautanTidakAktif(Exception):
+    """Tautan sudah dipakai atau ditutup."""
+
+
+class BuktiTidakAda(Exception):
+    pass
+
+
+def id_bukti_baru() -> str:
+    return f"b_{secrets.token_hex(6)}"
+
+
+async def baca_tautan(hash_kode: str) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Dokumen tautan dan kasusnya. TautanTidakAda bila hash atau kasusnya tidak ada."""
+    db = klien.firestore()
+    snap = await db.collection(KOLEKSI_TAUTAN_BUKTI).document(hash_kode).get()
+    if not snap.exists:
+        raise TautanTidakAda()
+    tautan = snap.to_dict() or {}
+    snap_kasus = await db.collection(simpan.KOLEKSI_KASUS).document(str(tautan.get("id_kasus") or "-")).get()
+    if not snap_kasus.exists:
+        raise TautanTidakAda()
+    return tautan, snap_kasus.to_dict() or {}
+
+
+async def unggah_foto_bukti(id_bukti: str, isi: bytes) -> str:
+    """Mengunggah foto bukti yang sudah disandi ulang. Nama acak buatan server, tanpa akses publik."""
+    jalur = f"bukti/{id_bukti}/{secrets.token_hex(8)}.jpg"
+    blob = klien.gudang().blob(jalur)
+    await asyncio.to_thread(blob.upload_from_string, isi, content_type="image/jpeg")
+    return jalur
+
+
+async def hapus_foto_bukti(jalur: str) -> None:
+    """Membersihkan foto bila bukti gagal disimpan. Galat diabaikan."""
+    try:
+        await asyncio.to_thread(klien.gudang().blob(jalur).delete)
+    except Exception:
+        pass
+
+
+async def simpan_bukti(hash_kode: str, bukti: dict[str, Any], waktu: str) -> None:
+    """Menyimpan dokumen bukti dan menandai tautan terpakai dalam satu transaksi, sehingga satu
+    tautan hanya menghasilkan satu bukti walau dikirim bersamaan."""
+    db = klien.firestore()
+    ref_tautan = db.collection(KOLEKSI_TAUTAN_BUKTI).document(hash_kode)
+
+    @firestore.async_transactional
+    async def jalankan(tx: firestore.AsyncTransaction) -> None:
+        snap = await ref_tautan.get(transaction=tx)
+        if not snap.exists:
+            raise TautanTidakAda()
+        if (snap.to_dict() or {}).get("status") != "aktif":
+            raise TautanTidakAktif()
+        tx.create(db.collection(KOLEKSI_BUKTI).document(bukti["id_bukti"]), bukti)
+        tx.update(ref_tautan, {"status": "sudah_dipakai", "waktu_dipakai": waktu, "id_bukti": bukti["id_bukti"]})
+
+    await jalankan(db.transaction())
+
+
+async def putuskan_bukti(id_bukti: str, keputusan: str, waktu: str) -> str:
+    """Menyetel keputusan petugas. Disetujui juga menutup tautan kasus yang masih aktif.
+    Mengembalikan id kasus. BuktiTidakAda bila bukti tidak ada."""
+    db = klien.firestore()
+    ref = db.collection(KOLEKSI_BUKTI).document(id_bukti)
+
+    @firestore.async_transactional
+    async def jalankan(tx: firestore.AsyncTransaction) -> str:
+        snap = await ref.get(transaction=tx)
+        if not snap.exists:
+            raise BuktiTidakAda()
+        id_kasus = str((snap.to_dict() or {}).get("id_kasus") or "")
+        tautan = await _tautan_aktif(db, tx, id_kasus) if keputusan == "disetujui" and id_kasus else []
+        tx.update(ref, {"keputusan": keputusan, "waktu_keputusan": waktu})
+        for satu in tautan:
+            tx.update(satu, {"status": "ditutup", "waktu_ditutup": waktu})
+        return id_kasus
+
+    return await jalankan(db.transaction())
+
+
+async def foto_bukti_disetujui_untuk_lacak(kode_lacak: str) -> str | None:
+    """Jalur foto bukti terbaru yang disetujui untuk kasus pemilik kode lacak, bila kasus selesai.
+    LacakTidakAda bila kode tidak ada. None bila belum selesai atau tanpa bukti disetujui."""
+    db = klien.firestore()
+    snap = await db.collection(simpan.KOLEKSI_LACAK).document(kode_lacak).get()
+    if not snap.exists:
+        raise LacakTidakAda()
+    lacak = snap.to_dict() or {}
+    if lacak.get("status") != "selesai" or not (lacak.get("kabar_selesai") or {}).get("ada_foto_sesudah"):
+        return None
+    kueri = db.collection(simpan.KOLEKSI_ADUAN).where(filter=FieldFilter("kode_lacak", "==", kode_lacak)).limit(1)
+    aduan = [d.to_dict() or {} async for d in kueri.stream()]
+    id_kasus = aduan[0].get("id_kasus") if aduan else None
+    if not isinstance(id_kasus, str) or not id_kasus:
+        return None
+    kueri_bukti = db.collection(KOLEKSI_BUKTI).where(filter=FieldFilter("id_kasus", "==", id_kasus))
+    disetujui = [d.to_dict() or {} async for d in kueri_bukti.stream()]
+    disetujui = [b for b in disetujui if b.get("keputusan") == "disetujui" and isinstance(b.get("foto"), str)]
+    if not disetujui:
+        return None
+    return str(max(disetujui, key=lambda b: str(b.get("waktu", "")))["foto"])
+
+
+class LacakTidakAda(Exception):
+    pass
