@@ -1,9 +1,11 @@
 import { FunctionResponseScheduling, GoogleGenAI, Modality } from '@google/genai';
 import type { FunctionCall, FunctionResponse, LiveServerMessage, Session } from '@google/genai';
 import type { HasilLokasi, KartuAduan, KeadaanSesi, KejadianSesi, SesiTabe } from '@kontrak/tipe';
-import { mintaTokenLive } from '../api';
+import { cariLokasi, kasusSekitar, mintaTokenLive } from '../api';
 import { MIME_MIK, PemutarSuara, alirkanMikrofon, buatKonteksAudio, mintaMikrofon } from './audio';
-import { jalankanFungsi } from './fungsi';
+import { INGATAN_AWAL, jalankanFungsi } from './fungsi';
+import type { AlatFungsi, IngatanFungsi } from './fungsi';
+import { alirkanBingkai, buatKamera } from './kamera';
 
 /**
  * Sesi Tabe' untuk jalur suara (A2). Dimuat web/src/sesi.ts bila VITE_LIVE_TIRUAN bukan 1;
@@ -28,7 +30,9 @@ const DENYUT_MULUT_MS = 100;
 const PANGGILAN_PER_PESAN = 6;
 const BATAS_NAMA_TEMPAT = 120;
 const BATAS_JUDUL_KONTEKS = 80;
-const PESAN_KAMERA = 'Kamera belum tersedia.';
+const PESAN_KAMERA_MENYALA = '[Pesan aplikasi, bukan ucapan warga] Kamera warga menyala. Gambar kamera ikut dikirim sekitar sekali per detik.';
+const PESAN_KAMERA_MATI = '[Pesan aplikasi, bukan ucapan warga] Kamera warga dimatikan.';
+const ALAT: AlatFungsi = { cariLokasi, kasusSekitar };
 
 const salinKartu = (kartu: KartuAduan | undefined): KartuAduan => ({ ...(kartu ?? {}), foto: [...(kartu?.foto ?? [])] });
 
@@ -69,6 +73,24 @@ export function buatSesi(): SesiTabe {
   };
   let kartu: KartuAduan = { foto: [] };
   let lokasiAwal: HasilLokasi | undefined;
+  let ingatan: IngatanFungsi = INGATAN_AWAL;
+  const kamera = buatKamera();
+  let hentiBingkai: (() => void) | undefined;
+
+  /** Pesan aplikasi ke model; diabaikan bila sambungan belum ada atau sudah tertutup. */
+  const kabariModel = (teks: string): void => {
+    try {
+      if (tersambung) sesiLive?.sendRealtimeInput({ text: teks });
+    } catch {
+      // Sambungan tertutup; penutupan ditangani onclose.
+    }
+  };
+
+  const matikanKamera = (): void => {
+    hentiBingkai?.();
+    hentiBingkai = undefined;
+    kamera.matikan();
+  };
 
   let berjalan = false;
   let tersambung = false;
@@ -149,7 +171,13 @@ export function buatSesi(): SesiTabe {
     for (const [urutan, satu] of panggilan.entries()) {
       const hasil =
         urutan < PANGGILAN_PER_PESAN
-          ? await jalankanFungsi(satu.name, satu.args, { kartu, ...(lokasiAwal ? { lokasi_awal: lokasiAwal } : {}) }).catch(
+          ? await jalankanFungsi(satu.name, satu.args, {
+              kartu,
+              ingatan,
+              alat: ALAT,
+              ambilGambar: async () => kamera.ambilGambar(),
+              ...(lokasiAwal ? { lokasi_awal: lokasiAwal } : {}),
+            }).catch(
               () => ({ jawaban: { error: 'Fungsi gagal dijalankan.' } }),
             )
           : { jawaban: { error: 'Terlalu banyak panggilan sekaligus.' } };
@@ -159,6 +187,7 @@ export function buatSesi(): SesiTabe {
         kartu = hasil.kartu;
         pancar('kartuBerubah', salinKartu(kartu));
       }
+      if ('ingatan' in hasil && hasil.ingatan) ingatan = hasil.ingatan;
       if ('gambar' in hasil && hasil.gambar) pancar('gambarDiambil', hasil.gambar);
       jawaban.push({
         ...(satu.id ? { id: satu.id } : {}),
@@ -240,6 +269,7 @@ export function buatSesi(): SesiTabe {
   const bersihkan = (): void => {
     tersambung = false;
     berjalan = false;
+    matikanKamera();
     batalkanDiam();
     hentikanDenyut();
     lepasMik?.();
@@ -278,6 +308,7 @@ export function buatSesi(): SesiTabe {
       const masihBerlaku = (): boolean => giliran === putaran;
       kartu = salinKartu(opsi?.kartu);
       lokasiAwal = opsi?.lokasi_awal;
+      ingatan = INGATAN_AWAL;
       keadaanKini = undefined;
       setelKeadaan('menyambung');
 
@@ -335,12 +366,19 @@ export function buatSesi(): SesiTabe {
       putaran += 1;
       bersihkan();
     },
-    async nyalakanKamera() {
-      // Kamera langsung dan ambil_gambar masuk di butir B1.
-      throw new Error(PESAN_KAMERA);
+    async nyalakanKamera(elemenVideo) {
+      // Galat izin dilempar sebagai GalatKamera; layar menampilkan lapisan kamera ditolak (w21).
+      await kamera.nyalakan(elemenVideo);
+      hentiBingkai?.();
+      hentiBingkai = alirkanBingkai(kamera, (bingkai) => {
+        if (tersambung) sesiLive?.sendRealtimeInput({ video: bingkai });
+      });
+      kabariModel(PESAN_KAMERA_MENYALA);
     },
     matikanKamera() {
-      // Kamera belum pernah dinyalakan.
+      const tadiMenyala = kamera.menyala();
+      matikanKamera();
+      if (tadiMenyala) kabariModel(PESAN_KAMERA_MATI);
     },
     pada(kejadian, p) {
       penangan[kejadian].add(p);
