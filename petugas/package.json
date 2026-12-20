@@ -10,7 +10,7 @@
     "build:produksi": "vite build --mode production",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "preview": "vite preview",
-    "uji": "node --test src/utilitas/nomor.uji.ts"
+    "uji": "node --test src/utilitas/nomor.uji.ts src/teruskan/ekstensi.uji.ts"
   },
   "dependencies": {
     "@vis.gl/react-google-maps": "1.10.2",
