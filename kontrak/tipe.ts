@@ -629,6 +629,9 @@ export interface SesiTabe {
   berhenti(): void;
   nyalakanKamera(elemenVideo: HTMLVideoElement): Promise<void>;
   matikanKamera(): void;
+  /** Menyalakan atau mematikan kiriman suara mikrofon tanpa menutup sambungan. Mikrofon menyala saat mulai().
+   * Saat dimatikan, model diberi tahu aliran suara berhenti supaya giliran warga dianggap selesai. */
+  setelMikrofon(nyala: boolean): void;
   /** Mengembalikan fungsi untuk berhenti mendengarkan. */
   pada<K extends keyof KejadianSesi>(kejadian: K, penangan: (data: KejadianSesi[K]) => void): () => void;
   kartu(): KartuAduan;
