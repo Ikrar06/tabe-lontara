@@ -179,9 +179,18 @@ Status: **Tetap** (sudah diputuskan tim atau tertulis di dokumen formal), **Usul
 - Akibat: instruksi sistem bagian LOKASI (#37), web (#31), dashboard (#32), kontrak (#40: tanda luar Makassar, galat `lokasi_di_luar_makassar` dihapus), `docs/UJI.md` R6, `TASKS.md` A3.
 
 ## K-28 Nomor HP menurut kelompok kategori
-- 19 Des 2026, Ikrar (issue #33). Usulan.
-- Keputusan: belum diterapkan ke kode selama sprint.
-- Akibat: tidak ada. `kontak_pelapor` tetap seperti aturan keras nomor 10.
+- 19 Des 2026, Ikrar (issue #33). Disepakati 20 Des 2026.
+- Keputusan: kebutuhan nomor HP mengikuti kelompok kategori di `kebutuhan_kontak` pada `data/kategori-lontara.json`.
+  - Terlihat di tempat (kategori yang tidak disebut): tanpa nomor HP.
+  - `wajib` (petugas perlu datang atau menghubungi): diminta sekali dengan alasan.
+  - `opsional` (sensitif): ditawarkan, boleh ditolak, disimpan dengan `kontak_rahasia` dan disamarkan di dashboard sampai petugas membukanya.
+  - `darurat`: arahkan ke Call Center 112.
+  - Nomor hanya disimpan bila warga setuju (`izin_kontak: true`) dan berbentuk 08 atau +62. Server memeriksa ulang; nomor di luar aturan dibuang tanpa galat.
+  - GPS dan login tidak berubah: tetap tanpa login, GPS tidak pernah jadi syarat.
+  - Arahan 112 tetap mengikuti `darurat_arahkan_ke_112` (8 kategori). Ambulans dan KDRT tetap memunculkan tombol 112; bila warga memilih lanjut melapor, aturan nomor kelompoknya berlaku.
+- Belum ditinjau tim (sementara "tidak"): Bencana Alam, Kerusuhan/Tawuran, Balap Liar, Isap/Hirup Lem, Keamanan dan Ketertiban, Keamanan & ketertiban, Masalah Hewan Ternak, RSUD, Pelayanan publik, Pertanahan, Sosial, Perizinan, Pajak Daerah.
+- Batas: penyamaran hanya di tampilan dashboard. Dokumen `aduan` tetap terbaca petugas lewat Firestore; rahasia sungguhan butuh koleksi terpisah dan ditunda sesudah lomba.
+- Akibat: aturan keras nomor 10 di `CONTRIBUTING.md`, bagian NOMOR HP di `docs/INSTRUKSI-SISTEM-TABE.md`, `kontrak/tipe.ts`, `kontrak/api.md`, `server/sumber.py`, `server/rute/aduan.py`, jalur ketik, kartu web, dan rincian kasus di dashboard.
 
 ## K-29 Sambungan API resmi Lontara+ sesudah lomba
 - 19 Des 2026, Ikrar (issue #33). Tetap.

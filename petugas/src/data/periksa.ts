@@ -91,6 +91,7 @@ export function sebagaiAduan(id: string, d: unknown): Aduan | null {
     kanal: d.kanal === 'ketik' ? 'ketik' : 'suara',
     tingkat_kerusakan: tingkat(d.tingkat_kerusakan),
     kontak_pelapor: teks(d.kontak_pelapor) ? d.kontak_pelapor : undefined,
+    kontak_rahasia: d.kontak_rahasia === true ? true : undefined,
     disamarkan: daftarTeks(d.disamarkan) as Aduan['disamarkan'],
     waktu: teksAtau(d.waktu, ''),
   };

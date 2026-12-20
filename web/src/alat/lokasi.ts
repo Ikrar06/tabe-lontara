@@ -28,12 +28,19 @@ const ditolak = (galat: unknown): boolean =>
 
 /** Titik GPS menjadi nama jalan dan wilayah lewat server. */
 export async function lokasiHp(): Promise<HasilTitik> {
+  let posisi: GeolocationPosition;
   try {
-    const posisi = await titikSekarang();
-    const lokasi = await lokasiBalik({ lintang: posisi.coords.latitude, bujur: posisi.coords.longitude });
-    return { jenis: 'ada', lokasi };
+    posisi = await titikSekarang();
   } catch (galat) {
     return ditolak(galat) ? { jenis: 'ditolak' } : { jenis: 'gagal' };
+  }
+  const titik = { lintang: posisi.coords.latitude, bujur: posisi.coords.longitude };
+  try {
+    return { jenis: 'ada', lokasi: await lokasiBalik(titik) };
+  } catch {
+    // Nama jalan gagal dicari (server atau Geocoding sedang bermasalah), tetapi titik GPS tetap sah.
+    // Tanpa nama tempat; batas Makassar diperiksa server saat aduan dikirim (K-27).
+    return { jenis: 'ada', lokasi: { ...titik, nama_jalan: '', kelurahan: '', kecamatan: '', di_makassar: true } };
   }
 }
 

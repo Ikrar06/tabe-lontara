@@ -71,5 +71,27 @@
     "Ambulans Jenazah",
     "Kebakaran",
     "Bencana Alam"
-  ]
+  ],
+  "kebutuhan_kontak_catatan": "K-28. Kategori yang tidak disebut di kebutuhan_kontak tidak meminta nomor HP. wajib: diminta sekali dengan alasan, karena petugas perlu datang atau menghubungi. opsional: ditawarkan, boleh ditolak, disimpan rahasia. darurat: arahkan ke Call Center 112, tanpa nomor. Arahan 112 tetap mengikuti darurat_arahkan_ke_112.",
+  "kebutuhan_kontak": {
+    "wajib": [
+      "Ambulans Pasien",
+      "Ambulans Jenazah",
+      "Home Care",
+      "Sedot Tinja",
+      "Layanan PDAM",
+      "Evakuasi Hewan Liar",
+      "ODGJ"
+    ],
+    "opsional": [
+      "Kekerasan Perempuan/Anak/KDRT",
+      "Pungli Sekolah",
+      "Pengaduan Pengawasan"
+    ],
+    "darurat": [
+      "Kebakaran",
+      "Kriminalitas",
+      "Penemuan Mayat"
+    ]
+  }
 }

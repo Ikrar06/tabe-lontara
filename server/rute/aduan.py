@@ -120,6 +120,10 @@ async def _terima(badan: AduanBaru, sumber: Sumber) -> tuple[AduanDiterima, dict
         raise GalatApi(400, "masukan_tidak_sah")
     kontak = _teks_pilihan(badan.kontak_pelapor)
     kontak = kontak_sah(kontak) if kontak else None
+    # K-28: nomor hanya disimpan untuk kategori yang membutuhkannya dan bila warga setuju.
+    kebutuhan = sumber.kebutuhan_kontak(kategori)
+    if kebutuhan not in ("wajib", "opsional") or badan.izin_kontak is not True:
+        kontak = None
 
     # Penyamaran diulang di server; teks dari browser yang sudah disamarkan tidak berubah.
     disamarkan: list[str] = []
@@ -164,6 +168,8 @@ async def _terima(badan: AduanBaru, sumber: Sumber) -> tuple[AduanDiterima, dict
         aduan["sumber_foto"] = list(badan.sumber_foto)
     if kontak:
         aduan["kontak_pelapor"] = kontak
+        if kebutuhan == "opsional":
+            aduan["kontak_rahasia"] = True
     if disamarkan:
         aduan["disamarkan"] = disamarkan
     lacak: dict[str, Any] = {
