@@ -229,3 +229,13 @@ test('isi paket tidak dicetak ke konsol', async () => {
   await teruskanPaket(p, alat);
   assert.ok(tercetak.every((t) => t.indexOf('cerita rahasia warga') === -1));
 });
+
+test('lokasi tidak ketemu: isian lain terisi, draf tidak disimpan, petugas diminta memilih lokasi', async () => {
+  const { alat } = alatUji({ isi: async () => 'tanpa lokasi', adaKonfirmasi: () => false });
+  const hasil = await teruskanPaket(paketContoh(), alat);
+  assert.equal(hasil.berhasil, false);
+  assert.equal(hasil.langkah, 'lokasi');
+  assert.match(hasil.pesan, /sudah terisi/);
+  assert.match(hasil.pesan, /Simpan Draft/);
+  assert.match(hasil.pesan, /Jalan Sultan Alauddin/);
+});
