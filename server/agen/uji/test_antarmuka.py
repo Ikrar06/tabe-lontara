@@ -98,14 +98,29 @@ def test_balas_percakapan_tanpa_lokasi_awal(gemini):
     assert hasil["panggilan"] == []
 
 
-def test_nilai_foto_melempar_galat_selama_kerangka():
-    with pytest.raises(NotImplementedError):
-        asyncio.run(agen.nilai_foto(FOTO))
+def test_nilai_foto_berbentuk_nilai_foto(gemini, monkeypatch):
+    jawaban = '{"terbaca": true, "kategori": "Jalan Bolong", "tingkat_kerusakan": "sedang", "alasan": "Lubang di tengah lajur."}'
+
+    async def generate_content(*, model, contents, config):
+        return types.GenerateContentResponse(
+            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text=jawaban)]))]
+        )
+
+    monkeypatch.setattr(gemini, "generate_content", generate_content)
+    hasil = asyncio.run(agen.nilai_foto(FOTO))
+    assert set(hasil) == {"kategori", "tingkat_kerusakan", "alasan"}
 
 
-def test_cek_bukti_melempar_galat_selama_kerangka():
-    with pytest.raises(NotImplementedError):
-        asyncio.run(agen.cek_bukti("K-0001", FOTO, {"lintang": -5.1611, "bujur": 119.4362}))
+def test_cek_bukti_berbentuk_cek_bukti(monkeypatch):
+    import simpan_kasus
+
+    async def baca_kasus(id_kasus):
+        return {"titik": {"lintang": -5.1611, "bujur": 119.4362}, "waktu_status": {}, "foto": []}
+
+    monkeypatch.setattr(simpan_kasus, "baca_kasus", baca_kasus)
+    hasil = asyncio.run(agen.cek_bukti("K-0001", FOTO, {"lintang": -5.1611, "bujur": 119.4362}))
+    assert set(hasil) == {"lokasi", "waktu", "kemiripan"}
+    assert hasil["kemiripan"] is None
 
 
 def test_susun_ringkasan_berbentuk_ringkasan_kosong():
