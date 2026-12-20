@@ -49,6 +49,7 @@ test('memetakan nama isian kontrak ke masukan isiAduanLontara', () => {
   assert.deepEqual(petakanPaketLontara(p), {
     cariAlamat: p.cari_alamat,
     pilihSaran: p.pilih_saran,
+    titik: { lintang: -5.1611, bujur: 119.4362 },
     detailAlamat: p.detail_alamat,
     detailAduan: p.detail,
     judul: p.judul,

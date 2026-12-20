@@ -83,6 +83,7 @@ function petakanPaketLontara(paket) {
   return {
     cariAlamat: paket.cari_alamat,
     pilihSaran: paket.pilih_saran,
+    titik: paket.titik && typeof paket.titik === 'object' ? { lintang: paket.titik.lintang, bujur: paket.titik.bujur } : null,
     detailAlamat: paket.detail_alamat,
     detailAduan: paket.detail,
     judul: paket.judul,

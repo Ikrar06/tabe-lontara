@@ -9,7 +9,7 @@
 import { ALAMAT_FORM, BATAS_BYTE_FOTO, asalSah, diFormLontara, hasil, periksaPesan, tabLontara } from './pesan.js';
 
 const BATAS_SELURUH_MS = 90_000;
-const BATAS_MUAT_MS = 20_000;
+const BATAS_MUAT_MS = 30_000;
 const POLA_TAB = ['https://lontaraplus.go.id/*', 'https://www.lontaraplus.go.id/*'];
 
 let sibuk = false;
@@ -77,8 +77,14 @@ async function siapkanTab() {
   if (!tab) {
     const jendela = await chrome.windows.create({ url: ALAMAT_FORM, focused: true });
     tab = jendela.tabs[0];
-  } else if (!diFormLontara(tab.url)) {
-    tab = await chrome.tabs.update(tab.id, { url: ALAMAT_FORM });
+  } else {
+    // Tab yang dipakai ulang selalu dimuat ulang: form harus kosong dan di posisi atas.
+    // Form yang sudah tergulir menyembunyikan kolom "Cari alamat" dari lapisan aksesibilitas
+    // Flutter, dan sisa isian percobaan sebelumnya bisa ikut tersimpan (20 Des 2026).
+    if (diFormLontara(tab.url)) await chrome.tabs.reload(tab.id);
+    else tab = await chrome.tabs.update(tab.id, { url: ALAMAT_FORM });
+    // Sesaat sesudah perintah muat, status tab masih 'complete' milik halaman lama.
+    await tidur(1200);
   }
   await tungguMuat(tab.id);
   // Kerangka Flutter muncul jauh sebelum form selesai digambar. Form dianggap
