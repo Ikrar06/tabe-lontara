@@ -1,0 +1,180 @@
+/**
+ * Service worker ekstensi Teruskan ke Lontara+.
+ *
+ * Dasbor petugas mengirim { jenis: 'teruskan', paket }. Ekstensi mencari jendela Lontara+ yang sudah
+ * login, membuka form Buat Aduan, lalu menjalankan adaptor (isi-form-lontara.js + teruskan-paket.js,
+ * salinan persis dari adaptor/) di halaman itu sampai Simpan Draft. Kirim Aduan tidak pernah ditekan.
+ * Tidak memanggil API Lontara+, tidak membaca kuki atau sesi, tidak mencatat isi aduan.
+ */
+import { ALAMAT_FORM, BATAS_BYTE_FOTO, asalSah, diFormLontara, hasil, periksaPesan, tabLontara } from './pesan.js';
+
+const BATAS_SELURUH_MS = 90_000;
+const BATAS_MUAT_MS = 20_000;
+const POLA_TAB = ['https://lontaraplus.go.id/*', 'https://www.lontaraplus.go.id/*'];
+
+let sibuk = false;
+
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function denganBatas(janji, ms, pesan) {
+  let pewaktu;
+  const habis = new Promise((_, tolak) => {
+    pewaktu = setTimeout(() => tolak(new Error(pesan)), ms);
+  });
+  try {
+    return await Promise.race([janji, habis]);
+  } finally {
+    clearTimeout(pewaktu);
+  }
+}
+
+function keBase64(buffer) {
+  const bytes = new Uint8Array(buffer);
+  let biner = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) biner += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(biner);
+}
+
+/** Foto diunduh di sini: izin host ekstensi tidak terkena CORS bucket. */
+async function unduhFoto(foto) {
+  const hasilUnduh = [];
+  for (const f of foto) {
+    const jawaban = await fetch(f.url, { credentials: 'omit', cache: 'no-store', referrerPolicy: 'no-referrer' });
+    if (!jawaban.ok) throw new Error('foto: unduh gagal ' + jawaban.status);
+    const buffer = await jawaban.arrayBuffer();
+    if (buffer.byteLength > BATAS_BYTE_FOTO) throw new Error('foto: terlalu besar');
+    hasilUnduh.push({ url: f.url, base64: keBase64(buffer), jenis: jawaban.headers.get('content-type') || 'image/jpeg' });
+  }
+  return hasilUnduh;
+}
+
+function tungguMuat(tabId) {
+  return denganBatas(
+    new Promise((selesai) => {
+      const dengar = (id, ubah) => {
+        if (id === tabId && ubah.status === 'complete') {
+          chrome.tabs.onUpdated.removeListener(dengar);
+          selesai();
+        }
+      };
+      chrome.tabs.onUpdated.addListener(dengar);
+      chrome.tabs.get(tabId).then((tab) => {
+        if (tab.status === 'complete') {
+          chrome.tabs.onUpdated.removeListener(dengar);
+          selesai();
+        }
+      });
+    }),
+    BATAS_MUAT_MS,
+    'persiapan: halaman Lontara+ tidak selesai dimuat',
+  );
+}
+
+/** Tab Lontara+ di jendela mana pun; form diutamakan. Tanpa tab: jendela baru. */
+async function siapkanTab() {
+  const semua = (await chrome.tabs.query({ url: POLA_TAB })).filter((t) => tabLontara(t.url));
+  let tab = semua.find((t) => diFormLontara(t.url)) || semua[0];
+  if (!tab) {
+    const jendela = await chrome.windows.create({ url: ALAMAT_FORM, focused: true });
+    tab = jendela.tabs[0];
+  } else if (!diFormLontara(tab.url)) {
+    tab = await chrome.tabs.update(tab.id, { url: ALAMAT_FORM });
+  }
+  await tungguMuat(tab.id);
+  const mulai = Date.now();
+  while (Date.now() - mulai < BATAS_MUAT_MS) {
+    const kini = await chrome.tabs.get(tab.id);
+    const [{ result: siap } = {}] = await chrome.scripting.executeScript({
+      target: { tabId: tab.id },
+      world: 'MAIN',
+      func: () => Boolean(document.querySelector('flt-glass-pane, flutter-view, flt-semantics-placeholder, flt-semantics')),
+    });
+    if (siap && diFormLontara(kini.url)) return kini;
+    if (siap && !diFormLontara(kini.url)) throw new Error('login: form Lontara+ tidak terbuka');
+    await tidur(500);
+  }
+  throw new Error('persiapan: form Lontara+ tidak muncul');
+}
+
+/** Dijalankan di halaman (dunia MAIN): fetch alamat foto paket dijawab dari bytes yang sudah diunduh. */
+function pasangPembungkusFetch(daftar) {
+  const peta = new Map(daftar.map((f) => [f.url, f]));
+  const asli = window.fetch;
+  window.__tabeFetchAsli = asli;
+  window.fetch = function (masukan, opsi) {
+    const alamat = typeof masukan === 'string' ? masukan : masukan && masukan.url;
+    const foto = peta.get(alamat);
+    if (!foto) return asli.call(this, masukan, opsi);
+    const biner = atob(foto.base64);
+    const bytes = new Uint8Array(biner.length);
+    for (let i = 0; i < biner.length; i++) bytes[i] = biner.charCodeAt(i);
+    return Promise.resolve(new Response(new Blob([bytes], { type: foto.jenis }), { status: 200 }));
+  };
+}
+
+/** Dijalankan di halaman: adaptor asli, lalu fetch asli dikembalikan apa pun hasilnya. */
+async function jalankanAdaptor(paket) {
+  try {
+    if (typeof teruskanPaket !== 'function') return { berhasil: false, langkah: 'periksa', pesan: 'Adaptor tidak termuat di tab Lontara+.' };
+    // eslint-disable-next-line no-undef
+    return await teruskanPaket(paket, { beriTahu: () => undefined, cetak: () => undefined });
+  } finally {
+    if (window.__tabeFetchAsli) {
+      window.fetch = window.__tabeFetchAsli;
+      delete window.__tabeFetchAsli;
+    }
+  }
+}
+
+function pesanGagal(galat) {
+  const mentah = String((galat && galat.message) || galat);
+  if (mentah.startsWith('login:')) return hasil(false, 'persiapan', 'Form Lontara+ belum terbuka. Login Lontara+ dulu di jendela itu, lalu tekan Coba lagi.');
+  if (mentah.startsWith('foto:')) return hasil(false, 'foto', 'Foto aduan tidak bisa diunduh untuk Lontara+. Unggah foto sendiri di form, atau pakai Salin paket.');
+  if (mentah.startsWith('persiapan:')) return hasil(false, 'persiapan', 'Form Lontara+ tidak siap. Periksa jendela Lontara+, lalu tekan Coba lagi.');
+  if (mentah.startsWith('habis:')) return hasil(false, 'draft', 'Pengisian terlalu lama. Periksa daftar draf di Lontara+ sebelum mengulang.');
+  return hasil(false, 'persiapan', 'Ekstensi tidak bisa mengisi form Lontara+. Pakai Salin paket.');
+}
+
+async function teruskan(paket, idJendelaDasbor) {
+  const foto = await unduhFoto(paket.foto);
+  const tab = await siapkanTab();
+  await chrome.windows.update(tab.windowId, { focused: true });
+  await chrome.tabs.update(tab.id, { active: true });
+  const target = { tabId: tab.id };
+  try {
+    await chrome.scripting.executeScript({ target, world: 'MAIN', files: ['isi-form-lontara.js', 'teruskan-paket.js'] });
+    if (foto.length) await chrome.scripting.executeScript({ target, world: 'MAIN', func: pasangPembungkusFetch, args: [foto] });
+    const [{ result } = {}] = await chrome.scripting.executeScript({ target, world: 'MAIN', func: jalankanAdaptor, args: [paket] });
+    if (!result || typeof result.berhasil !== 'boolean') return hasil(false, 'draft', 'Hasil dari form Lontara+ tidak terbaca. Periksa daftar draf di Lontara+.');
+    return hasil(result.berhasil, String(result.langkah || ''), String(result.pesan || '').slice(0, 600));
+  } finally {
+    if (typeof idJendelaDasbor === 'number') await chrome.windows.update(idJendelaDasbor, { focused: true }).catch(() => undefined);
+  }
+}
+
+chrome.runtime.onMessageExternal.addListener((mentah, pengirim, jawab) => {
+  if (!asalSah(pengirim.origin)) {
+    jawab(hasil(false, 'periksa', 'Asal permintaan tidak dikenal.'));
+    return false;
+  }
+  const pesan = periksaPesan(mentah);
+  if (!pesan) {
+    jawab(hasil(false, 'periksa', 'Paket tidak sah. Salin ulang dari dasbor.'));
+    return false;
+  }
+  if (pesan.jenis === 'ping') {
+    jawab({ ada: true, versi: chrome.runtime.getManifest().version });
+    return false;
+  }
+  if (sibuk) {
+    jawab(hasil(false, 'periksa', 'Masih mengisi form Lontara+. Tunggu sampai selesai.'));
+    return false;
+  }
+  sibuk = true;
+  denganBatas(teruskan(pesan.paket, pengirim.tab && pengirim.tab.windowId), BATAS_SELURUH_MS, 'habis: lewat batas waktu')
+    .then(jawab, (galat) => jawab(pesanGagal(galat)))
+    .finally(() => {
+      sibuk = false;
+    });
+  return true;
+});

@@ -1,0 +1,28 @@
+{
+  "manifest_version": 3,
+  "name": "Tabe' Lontara: Teruskan ke Lontara+",
+  "version": "1.0.0",
+  "description": "Mengisi form Buat Aduan Lontara+ dari dasbor petugas Tabe' Lontara sampai Simpan Draft. Tidak pernah menekan Kirim Aduan.",
+  "permissions": [
+    "scripting",
+    "tabs"
+  ],
+  "host_permissions": [
+    "https://lontaraplus.go.id/*",
+    "https://www.lontaraplus.go.id/*",
+    "https://storage.googleapis.com/*",
+    "https://firebasestorage.googleapis.com/*"
+  ],
+  "externally_connectable": {
+    "matches": [
+      "http://localhost:5174/*",
+      "http://127.0.0.1:5174/*",
+      "https://tabe-lontara.web.app/*"
+    ]
+  },
+  "background": {
+    "service_worker": "latar.js",
+    "type": "module"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAvUFkRVJtsM2ILP2KeB2r8iyTJP4OhERdIsIF6mJmnFpJVqSk2AAGdTZ5JT3ElfP68KPT1d+pfQkqhUqtGz9JvNueUsiO+5baiCYMGX6BqdNSZFSkubGGSPV7S10OT6PZl+vnKcV4sVlw6w8hUDVcJwHkBw45yJJsCJ8doA3CtXmZZjSmNn4yWJ9xhSNEieGqgFKRtZkUTUx/yCDGW/ln1iaPIN5XV/lez/s3pfneY9Pphr+vr6Jy9tdLg2E8qvfoFtTgyfvS/wsPogHGajjGmQZ3zRC1Qgm3NwsRW21r+QjwXkXCOjA32Xbfm7n3NUtHVvBJhDDYCr+20JvpR4w3KwIDAQAB"
+}
