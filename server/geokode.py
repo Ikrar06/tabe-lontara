@@ -12,7 +12,7 @@ import os
 import re
 import time
 from collections import OrderedDict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 import httpx
@@ -181,9 +181,28 @@ async def cari(alamat: str, paling_banyak: int = 3) -> list[Tempat]:
     }
     hasil = baca_jawaban(await _ambil(parameter))
     tempat = [t for h in hasil if (t := tempat_satu(h)) is not None]
-    urut = sorted(tempat, key=lambda t: not t.di_makassar)[:paling_banyak]
+    urut = [await _lengkapi_wilayah(t) for t in sorted(tempat, key=lambda t: not t.di_makassar)[:paling_banyak]]
     peristiwa("geokode_cari", jumlah=len(urut), di_makassar=sum(t.di_makassar for t in urut))
     return urut
+
+
+async def _lengkapi_wilayah(tempat: Tempat) -> Tempat:
+    """Hasil cari untuk patokan (pusat belanja, kantor) sering tanpa kelurahan dan kecamatan, padahal
+    form Lontara+ dan dasbor membutuhkannya. Kekurangannya diisi dari geokode balik titik yang sama;
+    bila balik gagal, hasil cari dipakai apa adanya supaya warga tetap bisa memilih lokasinya."""
+    if tempat.kelurahan and tempat.kecamatan:
+        return tempat
+    try:
+        wilayah = await balik(tempat.lintang, tempat.bujur)
+    except GeokodeGagal as exc:
+        catat_gagal("lengkapi_wilayah", exc)
+        return tempat
+    return replace(
+        tempat,
+        nama_jalan=tempat.nama_jalan or wilayah.nama_jalan,
+        kelurahan=tempat.kelurahan or wilayah.kelurahan,
+        kecamatan=tempat.kecamatan or wilayah.kecamatan,
+    )
 
 
 def catat_gagal(langkah: str, exc: GeokodeGagal) -> None:

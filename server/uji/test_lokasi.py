@@ -255,3 +255,39 @@ def test_kunci_kosong_gagal_tanpa_jaringan(monkeypatch):
     monkeypatch.delenv("MAPS_API_KEY_SERVER", raising=False)
     with pytest.raises(geokode.GeokodeGagal, match="kunci_kosong"):
         asyncio.run(geokode._ambil({"latlng": "1,1"}))
+
+
+def _tanpa_wilayah(lintang: float, bujur: float) -> dict:
+    """Hasil cari untuk patokan (mis. pusat belanja): Google sering tanpa kelurahan dan kecamatan."""
+    return {
+        "geometry": {"location": {"lat": lintang, "lng": bujur}},
+        "address_components": [
+            {"long_name": "Jalan A. P. Pettarani", "short_name": "Jl. A. P. Pettarani", "types": ["route"]},
+            komponen("Kota Makassar", "administrative_area_level_2"),
+        ],
+    }
+
+
+def test_cari_melengkapi_wilayah_lewat_balik(geocoding, klien_uji, monkeypatch):
+    async def ambil(parameter: dict) -> object:
+        geocoding.permintaan.append(parameter)
+        if "address" in parameter:
+            return {"status": "OK", "results": [_tanpa_wilayah(-5.1553, 119.4363)]}
+        return {"status": "OK", "results": [hasil_geocoding(-5.1553, 119.4363)]}
+
+    monkeypatch.setattr(geokode, "_ambil", ambil)
+    hasil = kirim(klien_uji, "/api/lokasi/cari", {"alamat": "Ramayana Pettarani"}).json()["hasil"]
+    assert hasil[0]["nama_jalan"] == "Jl. A. P. Pettarani"
+    assert hasil[0]["kelurahan"] == "Gunung Sari" and hasil[0]["kecamatan"] == "Rappocini"
+    assert hasil[0]["lintang"] == -5.1553 and hasil[0]["bujur"] == 119.4363
+
+
+def test_cari_tetap_berhasil_bila_balik_gagal(geocoding, klien_uji, monkeypatch):
+    async def ambil(parameter: dict) -> object:
+        if "address" in parameter:
+            return {"status": "OK", "results": [_tanpa_wilayah(-5.1553, 119.4363)]}
+        raise geokode.GeokodeGagal("http_500")
+
+    monkeypatch.setattr(geokode, "_ambil", ambil)
+    hasil = kirim(klien_uji, "/api/lokasi/cari", {"alamat": "Ramayana Pettarani"}).json()["hasil"]
+    assert hasil[0]["nama_jalan"] == "Jl. A. P. Pettarani" and hasil[0]["kelurahan"] == ""

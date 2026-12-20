@@ -23,12 +23,17 @@ import { buatRingkasan } from './ketik-ringkasan';
 const RIWAYAT_PALING_BANYAK = 20;
 const PANJANG_PESAN = 500;
 const PILIHAN_LOKASI = 3;
+/** Selisih derajat yang masih dianggap titik yang sama (sekitar 10 m), untuk titik dari model. */
+const SAMA_TITIK = 1e-4;
 const SALAM = "Tabe'. Ceritakan saja masalahnya dan di mana lokasinya. Saya yang menyusun aduannya.";
 
 export function tampil(akar: HTMLElement): () => void {
   let aktif = true;
   let riwayat: PesanPercakapan[] = [];
   let menunggu = false;
+  // Hasil cari_lokasi terakhir. Titik setel_lokasi dari model hanya diterima bila salah satunya,
+  // supaya koordinat karangan model (tanpa nama jalan dan wilayah) tidak masuk aduan.
+  let calonLokasi: readonly HasilLokasi[] = [];
   const obrolan = el('div', { class: 'tl-obrolan', role: 'log', 'aria-live': 'polite' });
   const wadahPilihan = el('div', { class: 'tl-pilihan' });
   const kotak = el('textarea', { class: 'tl-masukan__teks', rows: '1', maxlength: String(PANJANG_PESAN), placeholder: 'Tulis cerita Anda', 'aria-label': 'Tulis cerita Anda' });
@@ -85,6 +90,7 @@ export function tampil(akar: HTMLElement): () => void {
     try {
       const calon = await cariLokasi(alamat.slice(0, 200));
       if (!aktif) return;
+      calonLokasi = calon;
       if (calon.length === 0) {
         tabeBilang('Saya belum menemukan tempat itu. Bisa sebutkan nama jalan atau patokan lain?');
         tawarkanLokasi([]);
@@ -100,12 +106,22 @@ export function tampil(akar: HTMLElement): () => void {
     }
   };
 
+  // Nama jalan, kelurahan, dan kecamatan selalu dari hasil server, tidak dari model.
+  const setelDariModel = (argumen: Record<string, unknown>): void => {
+    const { lintang, bujur } = argumen;
+    if (typeof lintang !== 'number' || typeof bujur !== 'number') return;
+    const cocok = calonLokasi.find((t) => Math.abs(t.lintang - lintang) < SAMA_TITIK && Math.abs(t.bujur - bujur) < SAMA_TITIK);
+    const sekarang = ambilKartu().lokasi;
+    if (!cocok || (sekarang && sekarang.lintang === cocok.lintang && sekarang.bujur === cocok.bujur)) return;
+    pakaiLokasi(cocok, 'disebut_warga');
+  };
+
   // Isian kartu diterapkan lebih dulu, apa pun urutan panggilan dari model: pencarian lokasi yang gagal
   // (sinyal lemah, Geocoding belum siap) tidak boleh membuang judul, kategori, dan cerita yang sudah ada.
   const jalankan = async (panggilan: readonly PanggilanFungsi[]): Promise<void> => {
     for (const satu of panggilan) {
       if (satu.nama === 'isi_aduan') terapkanIsianModel(satu.argumen);
-      else if (satu.nama === 'setel_lokasi') terapkanIsian({ lokasi: { ...satu.argumen, sumber: 'disebut_warga' } });
+      else if (satu.nama === 'setel_lokasi') setelDariModel(satu.argumen);
     }
     const cari = panggilan.find((satu) => satu.nama === 'cari_lokasi' && typeof satu.argumen.alamat === 'string');
     if (cari && typeof cari.argumen.alamat === 'string') await cariLalu(cari.argumen.alamat);
