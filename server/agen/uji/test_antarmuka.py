@@ -98,9 +98,17 @@ def test_balas_percakapan_tanpa_lokasi_awal(gemini):
     assert hasil["panggilan"] == []
 
 
-def test_nilai_foto_melempar_galat_selama_kerangka():
-    with pytest.raises(NotImplementedError):
-        asyncio.run(agen.nilai_foto(FOTO))
+def test_nilai_foto_berbentuk_nilai_foto(gemini, monkeypatch):
+    jawaban = '{"terbaca": true, "kategori": "Jalan Bolong", "tingkat_kerusakan": "sedang", "alasan": "Lubang di tengah lajur."}'
+
+    async def generate_content(*, model, contents, config):
+        return types.GenerateContentResponse(
+            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text=jawaban)]))]
+        )
+
+    monkeypatch.setattr(gemini, "generate_content", generate_content)
+    hasil = asyncio.run(agen.nilai_foto(FOTO))
+    assert set(hasil) == {"kategori", "tingkat_kerusakan", "alasan"}
 
 
 def test_cek_bukti_melempar_galat_selama_kerangka():
