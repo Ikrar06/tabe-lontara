@@ -370,3 +370,18 @@ def test_potong_di_batas_kata():
     assert rute_kasus.potong("satu dua tiga", 20) == "satu dua tiga"
     hasil = rute_kasus.potong("satu dua tiga empat lima enam", 16)
     assert len(hasil) <= 16 and hasil.endswith("...") and " " not in hasil[-4:-3]
+
+
+def test_paket_tanpa_nama_jalan_memakai_kelurahan():
+    # Kasus dari lokasi yang tidak punya nama jalan (misalnya gedung) tetap bisa dicari di form Lontara+.
+    kasus = {**kasus_contoh(), "nama_jalan": "", "kelurahan": "Bulo Gading"}
+    paket = rute_kasus.susun_paket(kasus, [aduan_contoh(1)], UbahanTeruskan(), "Jalan Bolong", "https://x/bukti/k", [])
+    assert paket.cari_alamat == "Bulo Gading Makassar"
+    assert paket.pilih_saran == "Bulo Gading"
+
+
+def test_paket_tanpa_jalan_dan_kelurahan_tidak_kosong():
+    kasus = {**kasus_contoh(), "nama_jalan": "", "kelurahan": ""}
+    paket = rute_kasus.susun_paket(kasus, [aduan_contoh(1)], UbahanTeruskan(), "Jalan Bolong", "https://x/bukti/k", [])
+    assert paket.cari_alamat == "Makassar"
+    assert paket.pilih_saran == "Makassar"
