@@ -27,23 +27,28 @@ Identitas Git menentukan siapa yang tampil sebagai kontributor di GitHub. Pastik
 
 | Orang | Jalur | Folder |
 | --- | --- | --- |
-| Deryl | J0, J1, J2, J3 | `kontrak/`, akar, `server/` selain berkas J1b, `web/src/live/` |
-| Ikrar | J4, J5, J7, J1b | `web/` selain `live/` dan `bukti/`, `petugas/`, `web/src/bukti/`, rute server petugas dan lokasi (J1b) |
-| Irgi | J6, penguji utama | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md`, status di `TASKS.md` |
+| Deryl | J0, J1, J2, J3 | `kontrak/`, akar, `server/` selain berkas J1b, J2b, dan J6b, `web/src/live/` selain berkas J3b |
+| Ikrar | J4, J5, J7, J1b, J2b, J3b | `web/` selain `live/` dan `bukti/`, `petugas/`, `web/src/bukti/`, rute server petugas dan lokasi (J1b), foto dan cek bukti (J2b), fungsi Live dan kamera (J3b) |
+| Irgi | J6, J6b, penguji utama | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md`, status di `TASKS.md`, ringkasan (J6b) |
 
 | Jalur | Folder yang boleh disunting |
 | --- | --- |
 | J0 Kontrak dan akar | `kontrak/`, berkas di akar, `firebase.json`, `firestore.rules`, `.githooks/` |
-| J1 Server | `server/` kecuali `server/agen/` dan berkas J1b |
+| J1 Server | `server/` kecuali `server/agen/` dan berkas J1b, J2b, dan J6b |
 | J1b Rute petugas dan lokasi | `server/rute/kasus.py`, `server/rute/bukti.py`, `server/rute/lokasi.py`, `server/rute/lacak.py`, `server/geokode.py`, `server/simpan_kasus.py`, beserta ujinya (`server/uji/test_<nama>.py`); di `server/main.py` hanya baris `include_router` rute itu, termasuk menyelesaikan bentrok di baris tersebut |
-| J2 Agen pengolah | `server/agen/` |
-| J3 Live | `web/src/live/` |
+| J2 Agen pengolah | `server/agen/` kecuali berkas J2b dan J6b |
+| J2b Foto dan cek bukti | `server/rute/foto.py` (rute 6), `server/agen/foto.py` (`nilai_foto`), `server/agen/bukti.py` (`cek_bukti`), beserta ujinya (`server/uji/test_foto.py`, `server/agen/uji/test_nilai_foto.py`, `server/agen/uji/test_cek_bukti.py`); di `server/agen/__init__.py` hanya badan `nilai_foto` dan `cek_bukti`; di `server/main.py` hanya baris `include_router` rute itu |
+| J3 Live | `web/src/live/` kecuali berkas J3b |
+| J3b Fungsi Live dan kamera | `web/src/live/fungsi.ts`, `web/src/live/kamera.ts`, beserta ujinya; mulai setelah A2 ada di `main` |
 | J4 Layar warga | `web/` kecuali `web/src/live/` dan `web/src/bukti/` |
 | J5 Dashboard | `petugas/` |
 | J6 Penerusan dan data | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md` |
+| J6b Ringkasan | `server/rute/ringkasan.py` (rute 15), `server/agen/ringkasan.py` (`susun_ringkasan`), beserta ujinya (`server/uji/test_ringkasan.py`, `server/agen/uji/test_susun_ringkasan.py`); di `server/agen/__init__.py` hanya badan `susun_ringkasan`; di `server/main.py` hanya baris `include_router` rute itu |
 | J7 Kirim bukti | `web/src/bukti/` |
 
 J1b dipisah dari J1 pada 19 Des supaya rute server dikerjakan dua orang. Berkas `server/` lainnya tetap milik J1; kebutuhan J1b di sana (model, klien, pemeriksa, setelan, pustaka) ditulis di issue. Setiap PR J1b ditinjau Deryl sebelum digabung.
+
+J2b, J3b, dan J6b dipisah pada 20 Des, dengan pola yang sama dengan J1b. Tanda tangan fungsi di `server/agen/__init__.py` dan antarmuka `jalankanFungsi` yang dipanggil `web/src/live/sesi.ts` tidak diubah tanpa Deryl. Kebutuhan di berkas Deryl ditulis di issue. Setiap PR server, agen, dan Live ditinjau Deryl sebelum digabung. Nama berkas uji di `server/agen/uji/` tidak boleh sama dengan nama di `server/uji/`, karena pytest memakai mode impor `prepend`.
 
 Satu agen bekerja di satu jalur, di satu salinan kerja, di satu cabang. Jangan menjalankan dua agen di folder yang sama. Butuh perubahan di luar jalur? Jangan disunting; minta ke pemilik jalurnya. `kontrak/` adalah sumber bentuk data dan alamat API; jangan mengarang isian atau alamat di luarnya.
 
