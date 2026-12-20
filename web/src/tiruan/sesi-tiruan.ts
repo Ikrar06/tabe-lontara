@@ -146,6 +146,9 @@ export function buatSesi(): SesiTabe {
       elemenVideo.srcObject = aliranKamera;
       await elemenVideo.play();
     },
+    setelMikrofon() {
+      // Mode tiruan tidak mendengar mikrofon.
+    },
     matikanKamera() {
       aliranKamera?.getTracks().forEach((jalur) => jalur.stop());
       aliranKamera = undefined;
