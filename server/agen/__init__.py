@@ -4,9 +4,9 @@ Rute di server/rute/ hanya memanggil lima fungsi di berkas ini dan tidak mengimp
 dalam server/agen/. Tanda tangan sama persis dengan ARCHITECTURE.md bagian Alur 3 dan tidak
 diubah tanpa persetujuan pemilik J2.
 
-olah_aduan (A6, pengolah.py dengan google-adk), balas_percakapan (A5, percakapan.py), dan
-nilai_foto (B2, baca_foto.py) sudah berisi. Dua lainnya masih kerangka (K0), tanpa panggilan model,
-Firestore, atau jaringan; isinya menyusul di B6 (cek_bukti) dan B5 (susun_ringkasan).
+olah_aduan (A6, pengolah.py dengan google-adk) dan balas_percakapan (A5, percakapan.py) sudah
+berisi. Tiga lainnya masih kerangka (K0), tanpa panggilan model, Firestore, atau jaringan; isinya
+menyusul di B2 (nilai_foto), B6 (cek_bukti), dan B5 (susun_ringkasan).
 
 Pegangan untuk pemanggil:
 - olah_aduan tidak melempar galat untuk id_aduan yang sah. Kegagalan agen ditangani di dalam:
@@ -20,7 +20,7 @@ Pegangan untuk pemanggil:
 from datetime import datetime, timedelta, timezone
 
 from . import pengolah as _pengolah
-from . import baca_foto as _baca_foto
+from . import foto as _foto
 from . import percakapan as _percakapan
 
 __all__ = ["olah_aduan", "balas_percakapan", "nilai_foto", "cek_bukti", "susun_ringkasan"]
@@ -56,9 +56,9 @@ async def nilai_foto(foto: bytes) -> dict:
     Flash membaca foto JPEG yang sudah disandi ulang rute, menjawab JSON berskema, lalu keluaran
     diperiksa ulang: kategori dari 47 nama, tingkat dari tiga, alasan disamarkan dan dipotong.
     Foto yang bukan masalah kota atau keluaran yang tidak bisa dipakai melempar galat, dan rute
-    menjawab 502 model_gagal. Lihat baca_foto.py.
+    menjawab 502 model_gagal. Lihat foto.py.
     """
-    return await _baca_foto.nilai(foto)
+    return await _foto.nilai(foto)
 
 
 async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:

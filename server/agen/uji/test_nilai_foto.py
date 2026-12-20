@@ -1,4 +1,4 @@
-"""B2: pemeriksa keluaran dan panggilan Flash di agen/baca_foto.py. Gemini diganti tiruan."""
+"""B2: pemeriksa keluaran dan panggilan Flash di agen/foto.py. Gemini diganti tiruan."""
 
 import asyncio
 import json
@@ -7,7 +7,7 @@ import pytest
 from google.genai import types
 
 import klien
-from agen import baca_foto
+from agen import foto as baca_foto
 from setelan import Setelan
 from sumber import sumber_aktif
 
