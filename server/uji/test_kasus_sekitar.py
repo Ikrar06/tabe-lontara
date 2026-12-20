@@ -75,9 +75,11 @@ def test_sesuai_contoh_kontrak_tanpa_isian_lain(pencari: Pencari, klien: TestCli
     jawaban = kirim(klien, BADAN)
     assert jawaban.status_code == 200, jawaban.text
     assert jawaban.json() == {
-        "hasil": [{"id_kasus": "K-031", "judul": "Jalan berlubang 31", "status": "diperiksa", "jumlah_pelapor": 3, "jarak_m": 42}]
+        "hasil": [{"id_kasus": "K-031", "judul": "Jalan berlubang 31", "status": "diperiksa", "jumlah_pelapor": 3, "jarak_m": 50}]
     }
-    assert pencari.diminta == [(-5.1611, 119.4362, {"Jalan Bolong"})]
+    # Titik dibulatkan ke kisi sekitar 110 m sebelum mencari, supaya jawaban tidak bisa dipakai
+    # untuk mentrilaterasi lokasi kasus.
+    assert pencari.diminta == [(-5.161, 119.436, {"Jalan Bolong"})]
 
 
 def test_paling_banyak_tiga(pencari: Pencari, klien: TestClient) -> None:
@@ -115,3 +117,21 @@ def test_batas_laju(pencari: Pencari, klien: TestClient) -> None:
 def test_firestore_gagal_503(pencari: Pencari, klien: TestClient) -> None:
     pencari.gagal = True
     assert kirim(klien, BADAN).status_code == 503
+
+
+def test_jarak_dijawab_berpita(pencari: Pencari, klien: TestClient) -> None:
+    pencari.hasil = [(kasus(1), 12.0), (kasus(2), 49.9), (kasus(3), 73.0)]
+    assert [k["jarak_m"] for k in kirim(klien, BADAN).json()["hasil"]] == [50, 50, 100]
+
+
+def test_geseran_kecil_titik_tidak_mengubah_permintaan(pencari: Pencari, klien: TestClient) -> None:
+    kirim(klien, BADAN)
+    kirim(klien, {**BADAN, "lintang": -5.16104, "bujur": 119.43618})
+    assert pencari.diminta[0] == pencari.diminta[1]
+
+
+def test_kategori_tersembunyi_tidak_dijawab(pencari: Pencari, klien: TestClient) -> None:
+    jawaban = kirim(klien, {**BADAN, "kategori": "Kekerasan Perempuan/Anak/KDRT"})
+    assert jawaban.status_code == 200
+    assert jawaban.json() == {"hasil": []}
+    assert pencari.diminta == []
