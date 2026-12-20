@@ -2,6 +2,7 @@ import type { KeadaanSesi, SesiTabe } from '@kontrak/tipe';
 import { nilaiFoto } from '../api';
 import { el, isi } from '../alat/elemen';
 import { kompresBerkas, kompresBingkai, kompresDataUrl } from '../alat/foto';
+import { mintaSelesai } from '../alat/minta-selesai';
 import { menitDetik } from '../alat/waktu';
 import { ikon } from '../komponen/ikon';
 import type { NamaIkon } from '../komponen/ikon';
@@ -9,7 +10,7 @@ import { buatKartuSusun } from '../komponen/kartu-aduan';
 import { bukaKameraDitolak } from '../komponen/lapis-kamera-ditolak';
 import { pitaGalat } from '../komponen/label';
 import { maskotLayar } from '../komponen/maskot';
-import { alamatSetelahSusun, ambilKartu, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
+import { alamatSetelahSusun, ambilKartu, keAduanBaru, kosongkanKartu, pantauKartu, perluLayarDarurat, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
 import { samarkan } from '../keadaan/samarkan';
 import { gantiAlamat, pindah } from '../router';
 
@@ -22,6 +23,8 @@ export interface PenanganSesi {
 
 const KETERANGAN: Record<KeadaanSesi, string> = { menyambung: 'Menyambung...', mendengar: "Tabe' mendengarkan", bicara: "Tabe' sedang bicara", terputus: 'Sambungan terputus' };
 const UCAPAN_WARGA_TAMPIL = 2;
+/** Jeda sebelum menutup percakapan setelah warga meminta aduannya dikirim. */
+const JEDA_SELESAI_MS = 1500;
 /** Setelah selama ini masih menyambung, warga ditawari mengetik (acuan w15). */
 const SAMBUNG_LAMBAT_MS = 8000;
 /** Setelah Tabe' selesai bicara dan warga diam 10 detik, percakapan ditutup sendiri bila warga tetap diam
@@ -154,6 +157,17 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
   }, SAMBUNG_LAMBAT_MS);
   tombolSelesai.addEventListener('click', () => keluar(alamatSetelahSusun(), false));
 
+  // "Kirim saja" dari warga sama dengan menekan Selesai, asal kartu sudah cukup untuk dikirim. Jeda singkat
+  // memberi waktu isian dari kalimat yang sama ("lubangnya di depan masjid, kirim saja") masuk ke kartu dulu.
+  let tundaSelesai: ReturnType<typeof setTimeout> | undefined;
+  const selesaiAtasPermintaan = (): void => {
+    clearTimeout(tundaSelesai);
+    tundaSelesai = setTimeout(() => {
+      if (!aktif || !keAduanBaru()) return;
+      keluar(alamatSetelahSusun(), false);
+    }, JEDA_SELESAI_MS);
+  };
+
   let mikNyala = true;
   const setelMik = (nyala: boolean): void => {
     mikNyala = nyala;
@@ -241,6 +255,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
       } else if (ucapan.akhir) {
         ucapanWarga = [...ucapanWarga, aman];
         tulisWarga();
+        if (mintaSelesai(ucapan.teks)) selesaiAtasPermintaan();
       }
     }),
     sesi.pada('kartuBerubah', (baru) => {
@@ -284,6 +299,7 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
     clearInterval(detak);
     clearTimeout(lambat);
     clearTimeout(batasSesi);
+    clearTimeout(tundaSelesai);
     batalHitungTutup();
     lepas.forEach((l) => l());
   };
