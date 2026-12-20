@@ -5,10 +5,11 @@ import { el, isi } from '../alat/elemen';
 import { kompresBerkas } from '../alat/foto';
 import { lokasiHp, ringkasTempat } from '../alat/lokasi';
 import { BISA_MEMBACA, buatPembaca } from '../alat/pembaca';
+import { mintaSelesai } from '../alat/minta-selesai';
 import { naskahBacaan } from '../alat/ucapan';
 import { ikon } from '../komponen/ikon';
 import { maskotLayar } from '../komponen/maskot';
-import { ambilKartu, kelengkapan, kosongkanKartu, pantauKartu, perluLayarDarurat, setelKanal, setelLokasi, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
+import { alamatSetelahSusun, ambilKartu, keAduanBaru, kelengkapan, kosongkanKartu, pantauKartu, perluLayarDarurat, setelKanal, setelLokasi, tambahFoto, terapkanIsian, terapkanIsianModel } from '../keadaan/kartu';
 import { samarkan } from '../keadaan/samarkan';
 import { gantiAlamat, pindah } from '../router';
 import { ambilSetelan } from '../simpan/setelan';
@@ -117,6 +118,11 @@ export function tampil(akar: HTMLElement): () => void {
     kotak.value = '';
     isi(wadahPilihan);
     gelembung('warga', teks);
+    // "Kirim saja" dengan kartu yang sudah cukup langsung ke layar periksa, sama seperti tombol Periksa aduan.
+    if (mintaSelesai(mentah) && keAduanBaru()) {
+      pindah(alamatSetelahSusun());
+      return;
+    }
     riwayat = [...riwayat, { peran: 'warga' as const, teks }].slice(-RIWAYAT_PALING_BANYAK);
     setelMenunggu(true);
     const tunggu = gelembung('tabe', "Tabe' sedang menulis...", 'tl-gelembung--tunggu');
