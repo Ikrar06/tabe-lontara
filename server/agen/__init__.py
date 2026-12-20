@@ -4,9 +4,9 @@ Rute di server/rute/ hanya memanggil lima fungsi di berkas ini dan tidak mengimp
 dalam server/agen/. Tanda tangan sama persis dengan ARCHITECTURE.md bagian Alur 3 dan tidak
 diubah tanpa persetujuan pemilik J2.
 
-olah_aduan (A6, pengolah.py dengan google-adk) dan balas_percakapan (A5, percakapan.py) sudah
-berisi. Tiga lainnya masih kerangka (K0), tanpa panggilan model, Firestore, atau jaringan; isinya
-menyusul di B2 (nilai_foto), B6 (cek_bukti), dan B5 (susun_ringkasan).
+olah_aduan (A6, pengolah.py dengan google-adk), balas_percakapan (A5, percakapan.py), dan
+cek_bukti (B6, cek_foto_bukti.py) sudah berisi. Dua lainnya masih kerangka (K0), tanpa panggilan
+model, Firestore, atau jaringan; isinya menyusul di B2 (nilai_foto) dan B5 (susun_ringkasan).
 
 Pegangan untuk pemanggil:
 - olah_aduan tidak melempar galat untuk id_aduan yang sah. Kegagalan agen ditangani di dalam:
@@ -19,6 +19,7 @@ Pegangan untuk pemanggil:
 
 from datetime import datetime, timedelta, timezone
 
+from . import cek_foto_bukti as _cek_foto_bukti
 from . import pengolah as _pengolah
 from . import percakapan as _percakapan
 
@@ -60,12 +61,14 @@ async def nilai_foto(foto: bytes) -> dict:
 
 
 async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:
-    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti, kode di kepala X-Kode-Bukti).
+    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti, kode di kepala X-Kode-Bukti), B6.
 
-    Berbentuk CekBukti. Kerangka: melempar galat. CekBukti wajib berisi lulus dan jarak_m, sedangkan titik kasus
-    baru bisa dibaca setelah ada Firestore. Cara rute menangani kegagalan cek diputuskan di B6.
+    Berbentuk CekBukti. Lokasi dan waktu dihitung tanpa model dari dokumen kasus; kemiripan dinilai
+    Flash dari foto acuan warga dan foto bukti, null bila kasus tanpa foto atau penilaian gagal.
+    Kasus tidak ada atau Firestore gagal melempar galat; rute lalu memakai cek dasar. Lihat
+    cek_foto_bukti.py.
     """
-    raise NotImplementedError("cek_bukti belum dibangun (B6)")
+    return await _cek_foto_bukti.cek(id_kasus, foto, titik)
 
 
 async def susun_ringkasan() -> dict:

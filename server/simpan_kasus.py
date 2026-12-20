@@ -18,6 +18,7 @@ from google.cloud.firestore_v1.base_query import FieldFilter
 
 import klien
 import simpan
+from geo import jarak_m
 from kode_bukti import buat_kode_bukti
 
 KOLEKSI_TAUTAN_BUKTI = "tautan_bukti"
@@ -310,3 +311,51 @@ async def foto_bukti_disetujui_untuk_lacak(kode_lacak: str) -> str | None:
 
 class LacakTidakAda(Exception):
     pass
+
+
+# ---------------------------------------------------------------------------
+# Cek bukti (dipakai rute bukti sebagai cadangan dan agen cek_bukti)
+# ---------------------------------------------------------------------------
+
+JARAK_LULUS_M = 100.0
+
+
+def cek_dasar(kasus: dict[str, Any], lintang: float, bujur: float, waktu: str) -> dict[str, Any]:
+    """Cek tanpa model: jarak foto ke titik kasus dan waktu server terhadap waktu diteruskan."""
+    titik = kasus.get("titik") or {}
+    jarak = round(jarak_m(lintang, bujur, float(titik.get("lintang", 0)), float(titik.get("bujur", 0))), 1)
+    dekat = jarak <= JARAK_LULUS_M
+    diteruskan = (kasus.get("waktu_status") or {}).get("diteruskan")
+    sesudah = isinstance(diteruskan, str) and waktu >= diteruskan
+    return {
+        "lokasi": {
+            "lulus": dekat,
+            "jarak_m": jarak,
+            "keterangan": f"{round(jarak)} m dari titik aduan" if jarak < 10_000 else "Jauh dari titik aduan",
+        },
+        "waktu": {
+            "lulus": sesudah,
+            "keterangan": "Diambil setelah aduan diteruskan" if sesudah else "Diambil sebelum aduan tercatat diteruskan",
+        },
+        "kemiripan": None,
+    }
+
+
+async def baca_kasus(id_kasus: str) -> dict[str, Any]:
+    """Dokumen kasus tanpa transaksi, untuk dibaca saja."""
+    snap = await klien.firestore().collection(simpan.KOLEKSI_KASUS).document(id_kasus).get()
+    if not snap.exists:
+        raise KasusTidakAda(id_kasus)
+    return snap.to_dict() or {}
+
+
+def _unduh(jalur: str) -> bytes:
+    return klien.gudang().blob(jalur).download_as_bytes()
+
+
+async def unduh_foto(jalur: str) -> bytes:
+    """Isi satu foto dari bucket. Hanya jalur di dalam bucket, bukan alamat web."""
+    if not jalur or "://" in jalur or jalur.startswith(("data:", "/")):
+        raise ValueError("jalur foto tidak sah")
+    return await asyncio.to_thread(_unduh, jalur)
+
