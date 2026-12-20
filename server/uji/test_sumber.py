@@ -212,3 +212,56 @@ def test_berkas_hilang_ditolak(tmp_path: Path) -> None:
         muat_sumber(tmp_path / "tidak-ada.json", BERKAS_INSTRUKSI)
     with pytest.raises(SumberTidakSah):
         muat_sumber(BERKAS_KATEGORI, tmp_path / "tidak-ada.md")
+
+
+# ---------------------------------------------------------------------------
+# Kebutuhan nomor HP per kategori (K-28)
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("kategori", "kebutuhan"),
+    [
+        ("Sedot Tinja", "wajib"),
+        ("Ambulans Pasien", "wajib"),
+        ("Pungli Sekolah", "opsional"),
+        ("Kekerasan Perempuan/Anak/KDRT", "opsional"),
+        ("Kebakaran", "darurat"),
+        ("Jalan Bolong", "tidak"),
+        ("Bencana Alam", "tidak"),
+        ("Bukan Kategori", "tidak"),
+    ],
+)
+def test_kebutuhan_kontak_dari_berkas_repo(kategori: str, kebutuhan: str) -> None:
+    assert muat_sumber().kebutuhan_kontak(kategori) == kebutuhan
+
+
+def test_arahan_112_tidak_berubah() -> None:
+    assert len(muat_sumber().darurat) == 8
+
+
+def test_instruksi_memuat_kelompok_nomor_hp() -> None:
+    baris = muat_sumber().instruksi_live.split("\n")
+    wajib = next(b for b in baris if b.startswith("Kategori yang perlu nomor HP (minta sekali"))
+    sensitif = next(b for b in baris if b.startswith("Kategori sensitif (tawarkan"))
+    assert "Sedot Tinja" in wajib and "Jalan Bolong" not in wajib
+    assert "Pungli Sekolah" in sensitif and "Sedot Tinja" not in sensitif
+
+
+@pytest.mark.parametrize(
+    "ubah",
+    [
+        lambda d: d.pop("kebutuhan_kontak"),
+        lambda d: d["kebutuhan_kontak"].__setitem__("wajib", ["Bukan Kategori"]),
+        lambda d: d["kebutuhan_kontak"].__setitem__("opsional", d["kebutuhan_kontak"]["wajib"][:1]),
+        lambda d: d["kebutuhan_kontak"].__setitem__("darurat", ["Jalan Bolong"]),
+        lambda d: d["kebutuhan_kontak"].__setitem__("lain", []),
+        lambda d: d["kebutuhan_kontak"].__setitem__("wajib", "Sedot Tinja"),
+    ],
+    ids=["tidak-ada", "nama-asing", "ganda", "darurat-bukan-112", "kunci-asing", "bukan-daftar"],
+)
+def test_kebutuhan_kontak_tidak_sah_ditolak(tmp_path: Path, ubah) -> None:
+    data = _kategori_asli()
+    ubah(data)
+    with pytest.raises(SumberTidakSah):
+        muat_sumber(kategori_dengan(tmp_path, data), BERKAS_INSTRUKSI)

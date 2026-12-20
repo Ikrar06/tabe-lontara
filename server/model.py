@@ -12,7 +12,7 @@ jadi isian pilihan yang tidak disetel tidak ikut tertulis.
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, StrictBool
 
 
 class ModelKontrak(BaseModel):
@@ -139,6 +139,8 @@ class KartuAduan(ModelKontrak):
     darurat: bool | None = None
     dukung_id_kasus: IdKasus | None = None
     kontak_pelapor: Annotated[str, Field(max_length=BATAS["kontak_pelapor"])] | None = None
+    # true bila warga setuju nomornya disimpan untuk dihubungi petugas (K-28). Hanya boolean.
+    izin_kontak: StrictBool | None = None
 
 
 class AduanBaru(ModelKontrak):
@@ -155,6 +157,8 @@ class AduanBaru(ModelKontrak):
     kanal: Kanal
     dukung_id_kasus: IdKasus | None = None
     kontak_pelapor: Annotated[str, Field(max_length=BATAS["kontak_pelapor"])] | None = None
+    # true bila warga setuju nomornya disimpan untuk dihubungi petugas (K-28). Hanya boolean.
+    izin_kontak: StrictBool | None = None
 
 
 class AduanDiterima(ModelKontrak):
@@ -184,6 +188,8 @@ class Aduan(ModelKontrak):
     tingkat_kerusakan: Tingkat | None = None
     # Hanya di dokumen ini. Tidak disalin ke kasus, lacak, kasus_publik, jejak, log, atau paket.
     kontak_pelapor: str | None = None
+    # true bila kategori sensitif (K-28): dashboard menyamarkan nomornya sampai petugas membukanya.
+    kontak_rahasia: bool | None = None
     disamarkan: list[JenisDataPribadi] | None = None
     waktu: Waktu
 

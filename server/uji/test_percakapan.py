@@ -192,6 +192,9 @@ def test_argumen_isi_aduan_diperiksa(pasang) -> None:
         (panggil("cek_kasus_sekitar", radius=9999), {}),
         (panggil("ambil_gambar", alasan="lihat lubang"), {"alasan": "lihat lubang"}),
         (panggil("isi_aduan", kontak_pelapor="+62 812-3456-7890"), {"kontak_pelapor": "+6281234567890"}),
+        (panggil("isi_aduan", izin_kontak=True), {"izin_kontak": True}),
+        (panggil("isi_aduan", izin_kontak=False), {"izin_kontak": False}),
+        (panggil("isi_aduan", izin_kontak="ya"), None),
     ],
 )
 def test_argumen_tiap_fungsi(pasang, bagian, harapan) -> None:
