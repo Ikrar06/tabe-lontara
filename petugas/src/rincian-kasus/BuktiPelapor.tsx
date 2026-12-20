@@ -7,6 +7,7 @@ import { Dialog } from '../komponen/Dialog';
 import { Foto } from '../komponen/Foto';
 import { Ikon } from '../komponen/Ikon';
 import { useAksi } from '../utilitas/kait';
+import { samarkanNomor } from '../utilitas/nomor';
 import { tanggalJamWita } from '../utilitas/waktu';
 import { useToast } from '../komponen/Toast';
 
@@ -18,6 +19,32 @@ const LABEL_KANAL = { suara: 'Lewat suara', ketik: 'Lewat ketik' } as const;
  * Tanda "Di luar Makassar" dari server (`di_luar_makassar`) diperlakukan sama: aduan tetap diterima (K-27).
  */
 const lokasiDariWarga = (aduan: Aduan): boolean => aduan.lokasi.sumber !== 'gps';
+
+/**
+ * Nomor pelapor. Untuk kategori sensitif (kontak_rahasia, K-28) nomor disamarkan sampai petugas
+ * menekan "Tampilkan". Ini hanya penyamaran tampilan; dokumen aduan tetap terbaca petugas.
+ */
+function KontakPelapor({ aduan }: { aduan: Aduan }) {
+  const [terbuka, setTerbuka] = useState(false);
+  const nomor = aduan.kontak_pelapor ?? '';
+  if (!aduan.kontak_rahasia) {
+    return <dd>{nomor} (pelapor setuju dihubungi; tidak ikut ke paket Lontara+)</dd>;
+  }
+  return (
+    <dd className="pt-kontak-rahasia">
+      <span className="tl-chip tl-chip--berikut">Rahasia</span>
+      <span>{terbuka ? nomor : samarkanNomor(nomor)}</span>
+      <button
+        type="button"
+        className="tl-tombol tl-tombol--sedang tl-tombol--kedua"
+        aria-pressed={terbuka}
+        onClick={() => setTerbuka((t) => !t)}
+      >
+        {terbuka ? 'Sembunyikan' : 'Tampilkan'}
+      </button>
+    </dd>
+  );
+}
 
 function CeritaAduan({ aduan, bolehPisah, padaPisah }: { aduan: Aduan; bolehPisah: boolean; padaPisah(): void }) {
   return (
@@ -55,7 +82,7 @@ function CeritaAduan({ aduan, bolehPisah, padaPisah }: { aduan: Aduan; bolehPisa
         {aduan.kontak_pelapor ? (
           <>
             <dt className="pt-redup">Kontak pelapor</dt>
-            <dd>{aduan.kontak_pelapor} (pelapor meminta dihubungi; tidak ikut ke paket Lontara+)</dd>
+            <KontakPelapor key={aduan.id_aduan} aduan={aduan} />
           </>
         ) : null}
         {aduan.disamarkan && aduan.disamarkan.length > 0 ? (

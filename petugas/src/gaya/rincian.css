@@ -27,6 +27,7 @@
 .pt-cerita__data dd { margin: 0; overflow-wrap: anywhere; }
 .pt-cerita__pisah { align-self: flex-start; }
 .pt-cerita__tanda { align-self: flex-start; }
+.pt-kontak-rahasia { display: flex; flex-wrap: wrap; align-items: center; gap: var(--tl-spasi-8); }
 
 /* Hasil pemeriksaan Tabe' dan isian Lontara+ */
 .pt-saran { display: flex; flex-direction: column; border: 1px solid var(--tl-garis); border-radius: var(--tl-radius-kartu); }
