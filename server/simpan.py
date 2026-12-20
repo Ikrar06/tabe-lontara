@@ -28,9 +28,14 @@ _RENTANG_CONTOH = range(9000, 10000)
 _PALING_BANYAK_ADUAN_PER_KASUS = 100
 
 
-def dokumen_publik(kasus: dict[str, Any]) -> dict[str, Any]:
+def dokumen_publik(kasus: dict[str, Any]) -> dict[str, Any] | None:
     """Salinan kasus untuk peta sekitar warga (C3): hanya isian KasusPublik di kontrak, tanpa
-    titik, foto, cerita, atau kontak."""
+    titik, foto, cerita, atau kontak. None bila kasus tidak boleh tampil di peta publik:
+    kategori di `sembunyi_di_peta_publik` (sama dengan rute kasus-sekitar) atau di luar Makassar."""
+    from rute.kasus_sekitar import kategori_tersembunyi
+
+    if kasus.get("kategori") in kategori_tersembunyi() or kasus.get("di_luar_makassar") is True:
+        return None
     return {
         "id_kasus": str(kasus.get("id_kasus") or ""),
         "kategori": str(kasus.get("kategori") or ""),
@@ -40,6 +45,16 @@ def dokumen_publik(kasus: dict[str, Any]) -> dict[str, Any]:
         "status": str(kasus.get("status") or "diterima"),
         "jumlah_pelapor": int(kasus.get("jumlah_pelapor") or 1),
     }
+
+
+def tulis_publik(tx: Any, db: Any, id_kasus: str, kasus: dict[str, Any]) -> None:
+    """Menulis kasus_publik di dalam transaksi, atau menghapusnya bila kasus tidak boleh tampil."""
+    ref = db.collection(KOLEKSI_KASUS_PUBLIK).document(id_kasus)
+    dokumen = dokumen_publik(kasus)
+    if dokumen is None:
+        tx.delete(ref)
+    else:
+        tx.set(ref, dokumen)
 
 
 def nomor_lacak_berikut(nomor_lama: int) -> int:
@@ -142,10 +157,7 @@ async def simpan_aduan_baru(aduan: dict[str, Any], lacak: dict[str, Any], dukung
             tx.update(ref_kasus, ubah)
             for kode_satu in kode_lain:
                 tx.update(db.collection(KOLEKSI_LACAK).document(kode_satu), {"jumlah_pelapor": ubah["jumlah_pelapor"]})
-            tx.set(
-                db.collection(KOLEKSI_KASUS_PUBLIK).document(ref_kasus.id),
-                dokumen_publik({**kasus_dukung, "jumlah_pelapor": ubah["jumlah_pelapor"]}),
-            )
+            tulis_publik(tx, db, ref_kasus.id, {**kasus_dukung, "jumlah_pelapor": ubah["jumlah_pelapor"]})
         return kode
 
     return await jalankan(db.transaction())
