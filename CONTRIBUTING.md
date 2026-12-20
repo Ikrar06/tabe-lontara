@@ -37,13 +37,13 @@ Identitas Git menentukan siapa yang tampil sebagai kontributor di GitHub. Pastik
 | J1 Server | `server/` kecuali `server/agen/` dan berkas J1b, J2b, dan J6b |
 | J1b Rute petugas dan lokasi | `server/rute/kasus.py`, `server/rute/bukti.py`, `server/rute/lokasi.py`, `server/rute/lacak.py`, `server/geokode.py`, `server/simpan_kasus.py`, beserta ujinya (`server/uji/test_<nama>.py`); di `server/main.py` hanya baris `include_router` rute itu, termasuk menyelesaikan bentrok di baris tersebut |
 | J2 Agen pengolah | `server/agen/` kecuali berkas J2b dan J6b |
-| J2b Foto dan cek bukti | `server/rute/foto.py` (rute 6), `server/agen/foto.py` (`nilai_foto`), `server/agen/bukti.py` (`cek_bukti`), beserta ujinya (`server/uji/test_foto.py`, `server/agen/uji/test_nilai_foto.py`, `server/agen/uji/test_cek_bukti.py`); di `server/agen/__init__.py` hanya badan `nilai_foto` dan `cek_bukti`; di `server/main.py` hanya baris `include_router` rute itu |
+| J2b Foto dan cek bukti | `server/rute/foto.py` (rute 6), `server/agen/foto.py` (`nilai_foto`), `server/agen/bukti.py` (`cek_bukti`), beserta ujinya (`server/uji/test_foto.py`, `server/agen/uji/test_nilai_foto.py`, `server/agen/uji/test_cek_bukti.py`); di `server/agen/__init__.py` hanya badan `nilai_foto` dan `cek_bukti`, dan di `server/agen/uji/test_antarmuka.py` hanya uji kedua fungsi itu; di `server/main.py` hanya baris `include_router` rute itu |
 | J3 Live | `web/src/live/` kecuali berkas J3b |
 | J3b Fungsi Live dan kamera | `web/src/live/fungsi.ts`, `web/src/live/kamera.ts`, beserta ujinya; mulai setelah A2 ada di `main` |
 | J4 Layar warga | `web/` kecuali `web/src/live/` dan `web/src/bukti/` |
 | J5 Dashboard | `petugas/` |
 | J6 Penerusan dan data | `adaptor/`, `data/`, `skrip/`, `docs/`, `README.md` |
-| J6b Ringkasan | `server/rute/ringkasan.py` (rute 15), `server/agen/ringkasan.py` (`susun_ringkasan`), beserta ujinya (`server/uji/test_ringkasan.py`, `server/agen/uji/test_susun_ringkasan.py`); di `server/agen/__init__.py` hanya badan `susun_ringkasan`; di `server/main.py` hanya baris `include_router` rute itu |
+| J6b Ringkasan | `server/rute/ringkasan.py` (rute 15), `server/agen/ringkasan.py` (`susun_ringkasan`), beserta ujinya (`server/uji/test_ringkasan.py`, `server/agen/uji/test_susun_ringkasan.py`); di `server/agen/__init__.py` hanya badan `susun_ringkasan`, dan di `server/agen/uji/test_antarmuka.py` hanya uji fungsi itu; di `server/main.py` hanya baris `include_router` rute itu |
 | J7 Kirim bukti | `web/src/bukti/` |
 
 J1b dipisah dari J1 pada 19 Des supaya rute server dikerjakan dua orang. Berkas `server/` lainnya tetap milik J1; kebutuhan J1b di sana (model, klien, pemeriksa, setelan, pustaka) ditulis di issue. Setiap PR J1b ditinjau Deryl sebelum digabung.
