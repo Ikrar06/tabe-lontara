@@ -27,7 +27,8 @@ def keluaran(**ubah) -> str:
 
 
 class GeminiTiruan:
-    def __init__(self, teks: str, tunda: float = 0.0):
+    def __init__(self, teks: str, tunda: float = 0.0, alasan_berhenti=None):
+        self.alasan_berhenti = alasan_berhenti
         self.aio = self
         self.models = self
         self.teks = teks
@@ -39,7 +40,12 @@ class GeminiTiruan:
         if self.tunda:
             await asyncio.sleep(self.tunda)
         return types.GenerateContentResponse(
-            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text=self.teks)]))]
+            candidates=[
+                types.Candidate(
+                    content=types.Content(role="model", parts=[types.Part(text=self.teks)]),
+                    finish_reason=self.alasan_berhenti,
+                )
+            ]
         )
 
 
@@ -144,3 +150,12 @@ def test_kasus_tidak_ada_melempar(monkeypatch):
 def test_unduh_foto_menolak_jalur_luar(jalur):
     with pytest.raises(ValueError):
         asyncio.run(simpan_kasus.unduh_foto(jalur))
+
+
+def test_bandingkan_terpotong_karena_batas_token_melempar(monkeypatch):
+    tiruan = GeminiTiruan('{"tempat_sama": true, "sudah_', alasan_berhenti=types.FinishReason.MAX_TOKENS)
+    klien.pasang(Setelan(lingkungan="pengembangan", versi="lokal", app_check_wajib=False, asal_web_diizinkan=(), model_flash="flash-uji"))
+    monkeypatch.setattr(klien, "gemini", lambda: tiruan)
+    with pytest.raises(cek_foto_bukti.KeluaranTerpotong):
+        asyncio.run(cek_foto_bukti.bandingkan(ACUAN, BUKTI))
+    assert tiruan.permintaan[0]["config"].max_output_tokens >= 1024

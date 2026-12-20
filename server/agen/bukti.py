@@ -1,4 +1,4 @@
-"""Cek bukti penanganan (B6, POST /api/bukti). Pemilik J2.
+"""Cek bukti penanganan (B6, POST /api/bukti). Jalur J2b.
 
 Lokasi dan waktu dihitung tanpa model, sama dengan cek dasar di rute bukti (simpan_kasus.cek_dasar).
 Kemiripan dinilai Flash dengan membandingkan foto pertama warga (acuan) dan foto bukti: tempatnya
@@ -49,6 +49,16 @@ SKEMA = {
 
 class KeluaranTidakSah(Exception):
     pass
+
+
+class KeluaranTerpotong(Exception):
+    """Model berhenti karena batas token sebelum JSON selesai. Namanya muncul di log."""
+
+
+def _cek_terpotong(jawaban: types.GenerateContentResponse) -> None:
+    kandidat = jawaban.candidates or []
+    if kandidat and kandidat[0].finish_reason == types.FinishReason.MAX_TOKENS:
+        raise KeluaranTerpotong("batas token")
 
 
 def _potong(teks: str, batas: int) -> str:
@@ -108,9 +118,11 @@ async def bandingkan(acuan: bytes, bukti: bytes) -> dict[str, Any]:
             response_schema=SKEMA,
             thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
             temperature=0.2,
-            max_output_tokens=256,
+            # Token berpikir ikut dihitung di batas ini; dua foto butuh ruang lebih.
+            max_output_tokens=1024,
         ),
     )
+    _cek_terpotong(jawaban)
     return periksa_keluaran(jawaban.text)
 
 
