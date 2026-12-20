@@ -151,7 +151,8 @@ def susun_paket(
         kategori=kategori,
         detail_alamat=detail_alamat_paket(kasus, aduan),
         cari_alamat=" ".join(b for b in (jalan, kelurahan, "Makassar") if b),
-        pilih_saran=jalan,
+        # Tanpa nama jalan (misalnya lokasi di dalam gedung) form Lontara+ dicari lewat kelurahan.
+        pilih_saran=jalan or kelurahan or "Makassar",
         titik=kasus["titik"],
         foto=[{"url": url, "nama": nama} for url, nama in foto],
     )
