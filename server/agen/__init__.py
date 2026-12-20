@@ -19,7 +19,9 @@ Pegangan untuk pemanggil:
 
 from datetime import datetime, timedelta, timezone
 
+from . import bukti as _bukti
 from . import pengolah as _pengolah
+from . import foto as _foto
 from . import percakapan as _percakapan
 from . import ringkasan as _ringkasan
 
@@ -51,22 +53,25 @@ async def balas_percakapan(riwayat: list[dict], kartu: dict, lokasi_awal: dict |
 
 
 async def nilai_foto(foto: bytes) -> dict:
-    """Usulan kategori dan tingkat kerusakan dari foto (POST /api/foto/nilai), berbentuk NilaiFoto.
+    """Usulan kategori dan tingkat kerusakan dari foto (POST /api/foto/nilai), berbentuk NilaiFoto (B2).
 
-    Kerangka: melempar galat. NilaiFoto wajib berisi kategori dan tingkat kerusakan, dan nilai
-    karangan akan tampil di layar sebagai perkiraan AI. Rute menjawab 502 model_gagal, sama
-    seperti saat model gagal.
+    Flash membaca foto JPEG yang sudah disandi ulang rute, menjawab JSON berskema, lalu keluaran
+    diperiksa ulang: kategori dari 47 nama, tingkat dari tiga, alasan disamarkan dan dipotong.
+    Foto yang bukan masalah kota atau keluaran yang tidak bisa dipakai melempar galat, dan rute
+    menjawab 502 model_gagal. Lihat foto.py.
     """
-    raise NotImplementedError("nilai_foto belum dibangun (B2)")
+    return await _foto.nilai(foto)
 
 
 async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:
-    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti, kode di kepala X-Kode-Bukti).
+    """Cek lokasi, waktu, dan kemiripan foto bukti (POST /api/bukti, kode di kepala X-Kode-Bukti), B6.
 
-    Berbentuk CekBukti. Kerangka: melempar galat. CekBukti wajib berisi lulus dan jarak_m, sedangkan titik kasus
-    baru bisa dibaca setelah ada Firestore. Cara rute menangani kegagalan cek diputuskan di B6.
+    Berbentuk CekBukti. Lokasi dan waktu dihitung tanpa model dari dokumen kasus; kemiripan dinilai
+    Flash dari foto acuan warga dan foto bukti, null bila kasus tanpa foto atau penilaian gagal.
+    Kasus tidak ada atau Firestore gagal melempar galat; rute lalu memakai cek dasar. Lihat
+    bukti.py.
     """
-    raise NotImplementedError("cek_bukti belum dibangun (B6)")
+    return await _bukti.cek(id_kasus, foto, titik)
 
 
 async def susun_ringkasan() -> dict:

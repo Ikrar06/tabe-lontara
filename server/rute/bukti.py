@@ -17,9 +17,9 @@ from fastapi import APIRouter, Depends, Path, Request
 
 import agen
 import simpan_kasus
+from simpan_kasus import JARAK_LULUS_M, cek_dasar  # noqa: F401  (dipakai juga oleh agen dan uji)
 from catat import peristiwa
 from galat import GalatApi
-from geo import jarak_m
 from kode_bukti import bentuk_sah, hash_kode, untuk_log
 from model import AcuanBukti, Bukti, BuktiBaru, CekBukti, HasilKeputusanBukti, PutuskanBukti
 from penjaga import batas_laju, wajib_app_check, wajib_petugas
@@ -32,7 +32,6 @@ BATAS_ACUAN_PER_IP = 20
 BATAS_KIRIM_PER_IP = 5
 BATAS_WAKTU_CEK_DETIK = 20.0
 # Foto bukti dianggap di tempat yang sama bila paling jauh sejauh ini dari titik kasus.
-JARAK_LULUS_M = 100.0
 POLA_ID_BUKTI = r"^b_[0-9a-f]{12}$"
 
 
@@ -43,27 +42,6 @@ def _kode(request: Request) -> str:
         peristiwa("bukti_kode_ditolak", logging.WARNING, sebab="bentuk")
         raise GalatApi(404, "tidak_ditemukan")
     return kode
-
-
-def cek_dasar(kasus: dict[str, Any], lintang: float, bujur: float, waktu: str) -> dict[str, Any]:
-    """Cek tanpa model: jarak foto ke titik kasus dan waktu server terhadap waktu diteruskan."""
-    titik = kasus.get("titik") or {}
-    jarak = round(jarak_m(lintang, bujur, float(titik.get("lintang", 0)), float(titik.get("bujur", 0))), 1)
-    dekat = jarak <= JARAK_LULUS_M
-    diteruskan = (kasus.get("waktu_status") or {}).get("diteruskan")
-    sesudah = isinstance(diteruskan, str) and waktu >= diteruskan
-    return {
-        "lokasi": {
-            "lulus": dekat,
-            "jarak_m": jarak,
-            "keterangan": f"{round(jarak)} m dari titik aduan" if jarak < 10_000 else "Jauh dari titik aduan",
-        },
-        "waktu": {
-            "lulus": sesudah,
-            "keterangan": "Diambil setelah aduan diteruskan" if sesudah else "Diambil sebelum aduan tercatat diteruskan",
-        },
-        "kemiripan": None,
-    }
 
 
 async def periksa_bukti(id_kasus: str, foto: bytes, kasus: dict[str, Any], badan: BuktiBaru, waktu: str) -> dict[str, Any]:
