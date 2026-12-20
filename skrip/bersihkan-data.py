@@ -6,7 +6,7 @@ Pakai (dari akar repositori):
     python skrip/bersihkan-data.py produksi           # minta ID project diketik ulang
 
 Yang dihapus hanya ID yang tercantum di data/contoh/kasus.json (rentang
-K-9xxx, a_9xxx, TL-9xxx) beserta jejaknya. Kasus contoh yang sudah memuat aduan
+K-9xxx, a_9xxx, TL-9xxx) beserta jejak dan salinan kasus_publik-nya. Kasus contoh yang sudah memuat aduan
 sungguhan tidak dihapus, melainkan dilaporkan, supaya aduan warga tidak
 kehilangan kasusnya. Kunci sama dengan skrip isi-data-contoh.py.
 """
@@ -21,7 +21,7 @@ def main() -> None:
     print(f"Tujuan: {arg.lingkungan} ({project}). Calon dihapus: {len(id_kasus)} kasus beserta jejaknya, {len(id_aduan)} aduan, {len(kode_lacak)} lacak.")
 
     if arg.kering:
-        for jalur in [f"kasus/{i}" for i in id_kasus] + [f"aduan/{i}" for i in id_aduan] + [f"lacak/{k}" for k in kode_lacak]:
+        for jalur in [f"kasus/{i}" for i in id_kasus] + [f"kasus_publik/{i}" for i in id_kasus] + [f"aduan/{i}" for i in id_aduan] + [f"lacak/{k}" for k in kode_lacak]:
             print("  hapus", jalur)
         print("Mode kering: tidak ada yang dihapus.")
         return
@@ -43,6 +43,11 @@ def main() -> None:
             terhapus += 1
         if ada.exists:
             ref.delete()
+            terhapus += 1
+        # Salinan peta warga (kasus_publik) ikut dihapus supaya titik contoh tidak tertinggal di #/sekitar.
+        publik = db.document(f"kasus_publik/{ik}")
+        if publik.get().exists:
+            publik.delete()
             terhapus += 1
     for jalur in [f"aduan/{i}" for i in id_aduan] + [f"lacak/{k}" for k in kode_lacak]:
         ref = db.document(jalur)

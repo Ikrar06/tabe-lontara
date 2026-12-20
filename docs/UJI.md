@@ -156,6 +156,16 @@ Belum di alamat publik. KM4 dan KM7 baru lolos bila uji yang sama lolos di alama
 
 T17 (akun tanpa klaim `petugas`) sudah dijalankan Deryl di staging 19 Des; hasilnya dicatat setelah ditulis di issue #25.
 
+### Uji keamanan, 20 Des
+
+| Uji | Tanggal | Perangkat | Hasil | Catatan |
+| --- | --- | --- | --- | --- |
+| T6: hasil build | 20 Des 13.00 | Laptop Ikrar, `python skrip/periksa-keamanan.py --bangun` di `main` 97e5bc1 | Lolos | `web/dist` dan `petugas/dist` tanpa kunci, kunci akun layanan, atau peta sumber. Build laptop tanpa setelan staging; ulang pada build staging Deryl |
+| T12: atribusi agen | 20 Des 13.00 | Sama | Lolos setelah dicek manual | Skrip menandai tiga commit, ketiganya bukan atribusi agen: `839b662` rekan penulis Ikrar06 (anggota tim), `e2d1e9d` commit deklarasi alat AI di README, `a553c46` rekan penulis `sim@local.invalid` dari squash PR #63 (bukan nama agen). Histori tidak ditulis ulang |
+| T32: pustaka, berkas, histori | 20 Des 13.00 | Sama | Lolos | `npm audit` web dan petugas 0 temuan; `pip-audit` server dan skrip tanpa celah; 351 berkas terlacak tanpa `.env` atau berkas kunci; tanpa kunci di histori |
+| T20: CSP | 20 Des 13.05 | Chromium ke staging | Lolos sebagian | Mode Report-Only tidak melaporkan pelanggaran di beranda, ketik, lacak, sekitar, dan login petugas. Peta dasbor setelah login, sesi suara, dan peta sekitar (C3) belum dilalui; CSP baru ditegakkan bila ketiganya juga bersih |
+| KM3: App Check | 20 Des 13.03 | API App Check, hanya baca | Sebagian | Server staging `APP_CHECK_WAJIB=1`. Firestore, Storage, Auth, dan Maps masih `UNENFORCED` (dipantau sejak 10.02 WITA). Aturan Firestore tetap menolak baca dan tulis tanpa hak |
+
 ## Mencatat galat saat sprint
 
 Satu baris per galat di grup tim: jalur, layar atau alamat, langkah, yang terjadi, yang diharapkan. Contoh: "J4, layar Periksa, tekan kirim dua kali, dua aduan terbuat, harusnya satu."

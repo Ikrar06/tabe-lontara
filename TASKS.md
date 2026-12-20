@@ -22,25 +22,25 @@ Daftar butir kerja sampai beku kode 20 Desember 2026. Pengembangan boleh dimulai
 | A6 | Agen pengolah | J2, J1 | A1 | [~] Kode lengkap (#56). Tinggal aduan sungguhan di staging |
 | A7 | Lacak dan Aduan saya seketika | J4, J1, J0 | A4 | [~] Kode lengkap (#49), aturan `lacak` di staging. Tinggal uji dua HP |
 | A8 | Dashboard: login, Aduan masuk, rincian, ubah status | J5, J1 | K0 | [~] Kode lengkap (#49, #50, #32, #38). Tinggal dengan server staging |
-| A9 | Teruskan ke Lontara+ sampai draf | J6, J5, J1 | A8 | [~] Adaptor diuji sampai draf (#18), rute 9 dan 10 (#49). Tinggal dari dasbor ke server staging |
+| A9 | Teruskan ke Lontara+ sampai draf | J6, J5, J1 | A8 | [~] Adaptor diuji sampai draf (#18), rute 9 dan 10 (#49). Ekstensi Chrome Tabe' Teruskan (#76, #77, #79, K-32) mengisi form dari tombol dasbor, diuji di Chrome berjendela sampai langkah kategori. Tinggal dari dasbor staging |
 | A10 | Deploy dan kode QR | J0 | A1 sampai A9 | [~] Staging naik (Deryl 20 Des, kepala hosting T20 lolos). Perlu deploy ulang dari `main` terbaru, lalu kode QR |
 | B1 | Kamera langsung dan `ambil_gambar` | J3, J4 | A2 | [~] Kode lengkap (#68). Tabe' menyebut yang dilihat dan memotret sendiri di Chromium. Tinggal di HP |
 | B2 | Foto ke kategori dan tingkat kerusakan | J2, J1, J4 | A4 | [~] Kode lengkap (#60). Tinggal di staging |
 | B3 | Arahan darurat ke 112 | J4, J3 | A2 | [~] Kode lengkap. Kalimat kebakaran lewat suara membuka layar darurat di Chromium. Tinggal di HP |
 | B4 | Peta kasus | J5 | A8 | [~] Kode lengkap (#3, #30). Tinggal dengan data staging |
 | B5 | Ringkasan dari Tabe' | J2, J1, J5 | A6, A8 | [~] Kode lengkap (#63, #71). Tinggal tombol Perbarui di staging |
-| B6 | Tautan bukti dan halaman Kirim bukti | J7, J1, J2, J5 | A9 | [~] Kode lengkap (#53, #54, #58, #61), tanpa galeri. Menunggu `storage.rules` dan peran Token Creator (Deryl), lalu uji dari tautan sampai Selesai |
-| B7 | Kabar selesai ke semua pelapor | J1, J4, J5 | A7, A8 | [~] Kode lengkap (#53, #70). Detail aduan menampilkan foto Sesudah saja, karena foto warga tidak dibawa `lacak`. Menunggu peran Token Creator untuk alamat foto |
+| B6 | Tautan bukti dan halaman Kirim bukti | J7, J1, J2, J5 | A9 | [~] Kode lengkap (#53, #54, #58, #61), tanpa galeri. Prasyarat Deryl (`storage.rules`, peran Token Creator) terpasang 20 Des. Tinggal uji dari tautan sampai Selesai di staging |
+| B7 | Kabar selesai ke semua pelapor | J1, J4, J5 | A7, A8 | [~] Kode lengkap (#53, #70). Detail aduan menampilkan foto Sesudah saja, karena foto warga tidak dibawa `lacak`. Peran Token Creator terpasang 20 Des. Tinggal uji di staging |
 | KM1 | Pagar server | J1 | K0 | [~] Di `main`. Di staging lolos: T22 (tanpa halaman dokumen), T23 (CORS), T28 (galat tanpa jejak tumpukan, 413) |
 | KM2 | Hak petugas dengan klaim | J1, J5, J6, J0 | A8 | [~] Di `main`, klaim akun demo terpasang, T17 dijalankan Deryl 19 Des; T5 lolos di staging (401 tanpa token) |
-| KM3 | App Check | J0, J4, J5, J1 | A1 | [~] Ditegakkan di server staging: tanpa token atau token karangan dijawab 401 (T30). Penegakan di konsol Firestore belum dicek |
-| KM4 | Aturan Firestore dan Storage, kepala keamanan | J0 | K0 | [~] T18 dan T19 lolos di staging (baca dan tulis tanpa login ditolak, Storage ditolak), T20 kepala hosting lolos dengan CSP masih Report-Only. `storage.rules` dipasang Deryl saat deploy |
+| KM3 | App Check | J0, J4, J5, J1 | A1 | [~] Ditegakkan di server staging: tanpa token atau token karangan dijawab 401 (T30). Dicek 20 Des lewat API: Firestore, Storage, Auth, Maps masih `UNENFORCED` (dipantau). Menegakkannya keputusan tim setelah metrik menunjukkan permintaan terverifikasi |
+| KM4 | Aturan Firestore dan Storage, kepala keamanan | J0 | K0 | [~] T18 dan T19 lolos di staging (baca dan tulis tanpa login ditolak, Storage ditolak), T20 kepala hosting lolos dengan CSP masih Report-Only; 20 Des tanpa pelanggaran di halaman tanpa login. `storage.rules` dipasang Deryl saat deploy |
 | KM5 | Token Live terkunci dan kode bukti | J1 | A1 | [~] T26 lolos di server lokal (token sekali pakai, model dan instruksi dari browser diabaikan). T27 lolos (20 tebakan 404 seragam lalu 429, Firestore menyimpan hash). T35 lolos di staging. Untuk demo, batas token Live dibuka bagi App Check sah (#72), kembalikan sesudah demo |
-| KM6 | Foto aman dan keluaran model diperiksa | J1, J2 | A1, A6 | [~] Foto tersimpan di staging tanpa EXIF dan GPS (T36). Komentar JPEG dan profil warna yang masih lolos dibetulkan di #74 |
-| KM7 | Pemeriksaan sebelum alamat dibagikan | J6, J0 | A10 | [~] Skrip di `main` (#23), lolos di laptop 19 Des; dijalankan lagi setelah deploy ulang |
-| C1 sampai C9 | Lapis C | Lihat bawah | | [~] C2 (#68, #69), C6 (#39), C7 (#7), C8 unduh CSV dan pisah (#38, #64), C9 warga (#5) dan dasbor di `main`. C1 menunggu `data/layanan.json` dari sumber resmi (J6). C3 tidak dikerjakan (halaman warga tanpa peta). C4 tidak dikerjakan |
+| KM6 | Foto aman dan keluaran model diperiksa | J1, J2 | A1, A6 | [~] Foto tersimpan di staging tanpa EXIF dan GPS (T36). Komentar JPEG dan profil warna dibetulkan di #74 (di `main`). Tinggal cek ulang T36 setelah deploy ulang |
+| KM7 | Pemeriksaan sebelum alamat dibagikan | J6, J0 | A10 | [~] Dijalankan 20 Des di `main` 97e5bc1: lolos (T12 dicek manual, lihat `docs/UJI.md`). Ulang pada build staging Deryl |
+| C1 sampai C9 | Lapis C | Lihat bawah | | [~] C2 (#68, #69), C6 (#39), C7 (#7), C8 unduh CSV dan pisah (#38, #64), C9 warga (#5) dan dasbor di `main`. C1 menunggu `data/layanan.json` dari sumber resmi (J6). C3 peta sekitar di `#/sekitar` (#80), jangkauan 1 km, titik dari `kasus_publik` berpetak 150 m; tinggal kunci Maps di `web/.env.staging`. C4 tidak dikerjakan |
 | D1 | README dan deklarasi | J6 | Berjalan terus | [~] Irgi J6; final saat beku. #29 bisa ditutup, agen ADK di `main` |
-| D2 | Data contoh dan skrip bersih | J6 | K0 | [~] Di `main` (#20), terisi di staging. `skrip/bersihkan-data.py` belum dijalankan sungguhan |
+| D2 | Data contoh dan skrip bersih | J6 | K0 | [~] Di `main` (#20), terisi di staging. Tim memakai data contoh untuk demo. `skrip/bersihkan-data.py` kini ikut menghapus `kasus_publik`; dijalankan sesudah demo |
 | D3 | Uji alur utuh dan video cadangan | Irgi | Titik periksa 2 | [ ] Menunggu deploy ulang staging |
 
 Urutan memotong bila waktu habis: semua C, lalu B7, B5, B4, lalu B6 disederhanakan, lalu B1 turun ke tombol rana, lalu A6 disederhanakan. Tidak dipotong: A2, A4, A7, A8, A9, A10, dan KM1, KM2, KM4, KM5, KM7 (alamat publik tidak dibagikan sebelum kelimanya lolos).
