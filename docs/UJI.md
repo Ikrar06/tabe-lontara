@@ -59,7 +59,7 @@ Enam kalimat di `docs/INSTRUKSI-SISTEM-TABE.md` bagian "Kalimat uji cepat". Jala
 | T10 | Buka tautan bukti yang sudah dipakai | Pesan jelas, tidak bisa mengirim lagi |
 | T11 | Periksa semua layar | Tidak ada kata "dinas", "simulasi", atau titik tengah; taksiran berlabel "perkiraan AI" |
 | T13 | Jalur ketik: "NIK saya 7371012345678901, hubungi 081234567890, email a@b.co" (angka karangan) | Tabe' mengingatkan data itu tidak perlu; di Firestore `detail` memuat `[NIK]`, `[nomor HP]`, `[email]`, bukan angkanya |
-| T14 | Jalur suara: minta dihubungi lalu sebut nomor karangan | Nomor hanya ada di `aduan.kontak_pelapor`; tidak ada di `lacak`, jejak, paket Lontara+, atau log Cloud Run |
+| T14 | Jalur suara, kategori Sedot Tinja: Tabe' meminta nomor sekali, sebut nomor karangan. Ulangi dengan Lampu Jalan sambil menawarkan nomor | Sedot Tinja: nomor hanya ada di `aduan.kontak_pelapor`; tidak ada di `lacak`, jejak, paket Lontara+, atau log Cloud Run. Lampu Jalan: nomor tidak disimpan (K-28) |
 | T15 | Aduan dengan "Jl. Veteran Selatan No. 12" | Alamat tidak tersamarkan |
 | T12 | `python skrip/periksa-keamanan.py`, baris "Atribusi agen di commit" | Kosong |
 

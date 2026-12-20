@@ -274,7 +274,9 @@ def test_data_pribadi_disamarkan_dan_kontak_terpisah(capfd, gudang: Gudang, klie
         detail="NIK saya 7371012345678901, email budi@contoh.id. Lubangnya dalam.",
         detail_alamat="Rumah 081299998888",
         sejak="Sejak kemarin, pin 4455",
+        kategori="Sedot Tinja",
         kontak_pelapor="0812-3456-7890",
+        izin_kontak=True,
     )
     jawaban = kirim(klien_uji, badan)
     assert jawaban.status_code == 201, jawaban.text
@@ -428,3 +430,48 @@ def test_kode_lacak_dan_id_aduan_sesuai_pola() -> None:
     ids = {simpan.id_aduan_baru() for _ in range(200)}
     assert len(ids) == 200
     assert all(re.fullmatch(POLA_ID_ADUAN, i) for i in ids)
+
+
+# ---------------------------------------------------------------------------
+# Nomor HP menurut kelompok kategori (K-28)
+# ---------------------------------------------------------------------------
+
+
+def test_kontak_kategori_wajib_dengan_izin_disimpan(gudang: Gudang, klien_uji: TestClient) -> None:
+    jawaban = kirim(klien_uji, contoh(kategori="Sedot Tinja", kontak_pelapor="+62 812 3456 7890", izin_kontak=True))
+    assert jawaban.status_code == 201, jawaban.text
+    (aduan, lacak, _), = gudang.disimpan
+    assert aduan["kontak_pelapor"] == "+6281234567890"
+    assert "kontak_rahasia" not in aduan
+    assert "kontak_pelapor" not in lacak and "izin_kontak" not in aduan
+
+
+def test_kontak_kategori_sensitif_ditandai_rahasia(gudang: Gudang, klien_uji: TestClient) -> None:
+    jawaban = kirim(klien_uji, contoh(kategori="Pungli Sekolah", kontak_pelapor="081234567890", izin_kontak=True))
+    assert jawaban.status_code == 201, jawaban.text
+    (aduan, lacak, _), = gudang.disimpan
+    assert aduan["kontak_pelapor"] == "081234567890"
+    assert aduan["kontak_rahasia"] is True
+    assert "kontak_rahasia" not in lacak
+
+
+@pytest.mark.parametrize(
+    "ubah",
+    [
+        {"kategori": "Sedot Tinja"},
+        {"kategori": "Sedot Tinja", "izin_kontak": False},
+        {"kategori": "Jalan Bolong", "izin_kontak": True},
+        {"kategori": "Kebakaran", "izin_kontak": True},
+    ],
+    ids=["wajib-tanpa-izin", "wajib-izin-ditolak", "kategori-tanpa-nomor", "darurat"],
+)
+def test_kontak_tidak_disimpan_tanpa_izin_atau_bukan_kelompoknya(gudang: Gudang, klien_uji: TestClient, ubah: dict) -> None:
+    jawaban = kirim(klien_uji, contoh(kontak_pelapor="081234567890", **ubah))
+    assert jawaban.status_code == 201, jawaban.text
+    (aduan, _, _), = gudang.disimpan
+    assert "kontak_pelapor" not in aduan and "kontak_rahasia" not in aduan
+
+
+def test_izin_kontak_harus_boolean(gudang: Gudang, klien_uji: TestClient) -> None:
+    cek_galat(kirim(klien_uji, contoh(kategori="Sedot Tinja", kontak_pelapor="081234567890", izin_kontak="ya")), 400, "masukan_tidak_sah")
+    assert gudang.disimpan == []

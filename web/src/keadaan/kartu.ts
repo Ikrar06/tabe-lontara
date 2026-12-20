@@ -108,7 +108,7 @@ export function setelMengirim(nilai: boolean): void {
 }
 
 /** Hanya isian yang boleh diisi model lewat isi_aduan. Foto, dukungan, dan taksiran foto tidak pernah dari model. */
-const ISIAN_MODEL = ['judul', 'detail', 'kategori', 'detail_alamat', 'kontak_pelapor'] as const;
+const ISIAN_MODEL = ['judul', 'detail', 'kategori', 'detail_alamat', 'kontak_pelapor', 'izin_kontak'] as const;
 
 export function terapkanIsianModel(masuk: Record<string, unknown>, denganLokasi = false): void {
   const kunci: readonly string[] = denganLokasi ? [...ISIAN_MODEL, 'lokasi'] : ISIAN_MODEL;
@@ -155,5 +155,6 @@ export function keAduanBaru(k: KartuAduan = kartu): AduanBaru | undefined {
     ...(k.detail_alamat ? { detail_alamat: k.detail_alamat } : {}),
     ...(k.dukung_id_kasus ? { dukung_id_kasus: k.dukung_id_kasus } : {}),
     ...(k.kontak_pelapor ? { kontak_pelapor: k.kontak_pelapor } : {}),
+    ...(k.izin_kontak !== undefined ? { izin_kontak: k.izin_kontak } : {}),
   };
 }

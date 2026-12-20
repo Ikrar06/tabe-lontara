@@ -77,6 +77,8 @@ def _ringkas_kartu(kartu: dict) -> dict[str, Any]:
         hasil["nilai_foto_perkiraan_ai"] = {k: nilai[k] for k in ("kategori", "tingkat_kerusakan", "alasan") if k in nilai}
     if kartu.get("kontak_pelapor"):
         hasil["kontak_pelapor"] = "sudah diisi"
+    if isinstance(kartu.get("izin_kontak"), bool):
+        hasil["izin_kontak"] = kartu["izin_kontak"]
     return hasil
 
 
@@ -136,6 +138,8 @@ def bersihkan_panggilan(nama: str, argumen: dict, sumber: Sumber) -> dict | None
         nomor = rapikan_nomor_hp(kontak) if isinstance(kontak, str) else None
         if nomor:
             hasil["kontak_pelapor"] = nomor
+        if isinstance(argumen.get("izin_kontak"), bool):
+            hasil["izin_kontak"] = argumen["izin_kontak"]
         return hasil or None
     if nama == "ambil_gambar":
         alasan = _teks_samar(argumen.get("alasan"), PANJANG_ALASAN_GAMBAR)

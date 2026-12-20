@@ -86,6 +86,7 @@ export function gabungIsian(lama: KartuAduan, masuk: Record<string, unknown>): K
   const kategori = cocokkanKategori(masuk.kategori);
   const lokasi = 'lokasi' in masuk ? bersihkanLokasi(masuk.lokasi) : undefined;
   const kontak = typeof masuk.kontak_pelapor === 'string' ? rapikanNomorHp(masuk.kontak_pelapor) : undefined;
+  const izin_kontak = typeof masuk.izin_kontak === 'boolean' ? masuk.izin_kontak : undefined;
   const nilai_foto = 'nilai_foto' in masuk ? bersihkanNilaiFoto(masuk.nilai_foto) : undefined;
   const dukung = typeof masuk.dukung_id_kasus === 'string' && /^K-\d{1,6}$/.test(masuk.dukung_id_kasus) ? masuk.dukung_id_kasus : undefined;
   const foto = 'foto' in masuk ? bersihkanFoto(masuk.foto) : lama.foto;
@@ -98,6 +99,7 @@ export function gabungIsian(lama: KartuAduan, masuk: Record<string, unknown>): K
     ...(kategoriAkhir ? { kategori: kategoriAkhir } : {}),
     ...(lokasi ? { lokasi } : {}),
     ...(kontak ? { kontak_pelapor: kontak } : {}),
+    ...(izin_kontak !== undefined ? { izin_kontak } : {}),
     ...(nilai_foto ? { nilai_foto } : {}),
     ...(dukung ? { dukung_id_kasus: dukung } : {}),
     foto,

@@ -81,6 +81,12 @@ export const BATAS = {
  * Jenis data pribadi yang disamarkan di judul, detail, dan detail_alamat.
  * Penanda di teks berbentuk "[<jenis>]", misalnya "[nomor HP]".
  */
+/**
+ * Kebutuhan nomor HP menurut kelompok kategori (K-28), dari `kebutuhan_kontak` di
+ * data/kategori-lontara.json. Kategori yang tidak disebut di sana berarti 'tidak'.
+ */
+export type KebutuhanKontak = 'tidak' | 'wajib' | 'opsional' | 'darurat';
+
 export type JenisDataPribadi = 'NIK' | 'nomor KK' | 'nomor HP' | 'email' | 'nomor rekening' | 'kata sandi atau kode';
 
 /** Waktu dalam ISO 8601, misalnya "2026-12-20T14:05:00+08:00". */
@@ -132,8 +138,10 @@ export interface KartuAduan {
   darurat?: boolean;
   /** Diisi bila warga memilih ikut mendukung kasus yang sudah ada. */
   dukung_id_kasus?: string;
-  /** Nomor HP, hanya bila warga sendiri meminta dihubungi. Tidak pernah ditaruh di judul atau detail. */
+  /** Nomor HP untuk kategori wajib atau opsional (K-28). Tidak pernah ditaruh di judul atau detail. */
   kontak_pelapor?: string;
+  /** true bila warga setuju nomornya disimpan, false bila menolak. Diisi Tabe' lewat isi_aduan. */
+  izin_kontak?: boolean;
 }
 
 export interface NilaiFoto {
@@ -160,8 +168,13 @@ export interface AduanBaru {
   sumber_foto?: SumberFoto[];
   kanal: Kanal;
   dukung_id_kasus?: string;
-  /** Lihat KartuAduan.kontak_pelapor. Server menyimpannya terpisah dari teks aduan. */
+  /**
+   * Lihat KartuAduan.kontak_pelapor. Server menyimpannya terpisah dari teks aduan, hanya bila
+   * kategori wajib atau opsional dan izin_kontak true (K-28).
+   */
   kontak_pelapor?: string;
+  /** Lihat KartuAduan.izin_kontak. */
+  izin_kontak?: boolean;
 }
 
 export interface AduanDiterima {
@@ -201,6 +214,8 @@ export interface Aduan {
    * kasus_publik, jejak, vektor kemiripan, log, atau paket Lontara+.
    */
   kontak_pelapor?: string;
+  /** true untuk kategori sensitif (K-28): dashboard menyamarkan nomor sampai petugas membukanya. */
+  kontak_rahasia?: boolean;
   /** Jenis data pribadi yang disamarkan dari teks, misalnya ["nomor HP"]. Untuk petugas dan uji. */
   disamarkan?: JenisDataPribadi[];
   waktu: Waktu;
