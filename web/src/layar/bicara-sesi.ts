@@ -166,7 +166,11 @@ export function tampilSesi(akar: HTMLElement, sesi: SesiTabe, penangan: Penangan
         tulisWarga();
       }
     }),
-    sesi.pada('kartuBerubah', (baru) => terapkanIsianModel({ ...baru }, true)),
+    sesi.pada('kartuBerubah', (baru) => {
+      terapkanIsianModel({ ...baru }, true);
+      // dukung_kasus hanya menerima id dari cek_kasus_sekitar (live/fungsi.ts); gabungIsian memeriksa bentuknya lagi.
+      if (baru.dukung_id_kasus) terapkanIsian({ dukung_id_kasus: baru.dukung_id_kasus });
+    }),
     sesi.pada('gambarDiambil', (dataUrl) => void kompresDataUrl(dataUrl).then(simpanFoto)),
     sesi.pada('diam', () => {
       ucapanTabe.textContent = 'Saya masih di sini. Lanjutkan, atau tekan Selesai.';
