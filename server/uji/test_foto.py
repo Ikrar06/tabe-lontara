@@ -144,3 +144,22 @@ def test_permintaan_ke_11_dalam_10_menit_429(tiruan, klien_uji):
     kode = [klien_uji.post(JALUR, json={"foto": foto}, headers=KEPALA).status_code for _ in range(11)]
     assert kode[:10] == [200] * 10
     assert kode[10] == 429
+
+
+def test_sebab_rinci_foto_tidak_terbaca_masuk_log(tiruan, klien_uji, monkeypatch):
+    from agen.foto import FotoTidakTerbaca
+
+    catatan: list[dict] = []
+    monkeypatch.setattr(rute_foto, "peristiwa", lambda nama, *a, **isi: catatan.append({"nama": nama, **isi}))
+    tiruan.gagal = FotoTidakTerbaca("tidak terbaca")
+    assert klien_uji.post(JALUR, json={"foto": data_url_jpeg()}, headers=KEPALA).status_code == 502
+    assert catatan[-1] == {"nama": "nilai_foto_gagal", "sebab": "FotoTidakTerbaca", "rincian": "tidak terbaca"}
+
+
+def test_pesan_pustaka_tidak_masuk_log(tiruan, klien_uji, monkeypatch):
+    catatan: list[dict] = []
+    monkeypatch.setattr(rute_foto, "peristiwa", lambda nama, *a, **isi: catatan.append({"nama": nama, **isi}))
+    tiruan.gagal = RuntimeError("rahasia pustaka")
+    klien_uji.post(JALUR, json={"foto": data_url_jpeg()}, headers=KEPALA)
+    assert catatan[-1]["rincian"] == "-"
+    assert "rahasia" not in str(catatan)
