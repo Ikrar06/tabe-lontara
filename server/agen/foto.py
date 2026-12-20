@@ -1,4 +1,4 @@
-"""Foto menjadi usulan kategori dan tingkat kerusakan (B2, POST /api/foto/nilai). Pemilik J2.
+"""Foto menjadi usulan kategori dan tingkat kerusakan (B2, POST /api/foto/nilai). Jalur J2b.
 
 Flash membaca foto yang sudah disandi ulang server, lalu menjawab JSON berskema. Keluaran diperiksa
 ulang sebelum dikembalikan (KM6): kategori harus salah satu dari 47 nama, tingkat salah satu dari
@@ -36,6 +36,16 @@ class FotoTidakTerbaca(Exception):
     """Foto tidak menunjukkan masalah kota, atau keluaran model tidak bisa dipakai."""
 
 
+class KeluaranTerpotong(Exception):
+    """Model berhenti karena batas token sebelum JSON selesai. Namanya muncul di log rute."""
+
+
+def _cek_terpotong(jawaban: types.GenerateContentResponse) -> None:
+    kandidat = jawaban.candidates or []
+    if kandidat and kandidat[0].finish_reason == types.FinishReason.MAX_TOKENS:
+        raise KeluaranTerpotong("batas token")
+
+
 def skema(sumber: Sumber) -> dict[str, Any]:
     return {
         "type": "object",
@@ -58,7 +68,8 @@ def _konfigurasi(sumber: Sumber) -> types.GenerateContentConfig:
         response_schema=skema(sumber),
         thinking_config=types.ThinkingConfig(thinking_level=types.ThinkingLevel.LOW),
         temperature=0.2,
-        max_output_tokens=512,
+        # Token berpikir ikut dihitung di batas ini; terlalu kecil membuat JSON terpotong.
+        max_output_tokens=1024,
     )
 
 
@@ -110,4 +121,5 @@ async def nilai(foto: bytes) -> dict:
         ],
         config=_konfigurasi(sumber),
     )
+    _cek_terpotong(jawaban)
     return periksa_keluaran(jawaban.text, sumber)

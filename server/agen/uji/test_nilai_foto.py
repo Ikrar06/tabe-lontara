@@ -60,7 +60,8 @@ def test_skema_mengunci_47_kategori_dan_tiga_tingkat():
 
 
 class GeminiTiruan:
-    def __init__(self, teks: str):
+    def __init__(self, teks: str, alasan_berhenti=None):
+        self.alasan_berhenti = alasan_berhenti
         self.aio = self
         self.models = self
         self.teks = teks
@@ -69,12 +70,17 @@ class GeminiTiruan:
     async def generate_content(self, *, model, contents, config):
         self.permintaan.append({"model": model, "contents": contents, "config": config})
         return types.GenerateContentResponse(
-            candidates=[types.Candidate(content=types.Content(role="model", parts=[types.Part(text=self.teks)]))]
+            candidates=[
+                types.Candidate(
+                    content=types.Content(role="model", parts=[types.Part(text=self.teks)]),
+                    finish_reason=self.alasan_berhenti,
+                )
+            ]
         )
 
 
-def pasang(monkeypatch, teks: str, model_flash: str = "flash-uji") -> GeminiTiruan:
-    tiruan = GeminiTiruan(teks)
+def pasang(monkeypatch, teks: str, model_flash: str = "flash-uji", alasan_berhenti=None) -> GeminiTiruan:
+    tiruan = GeminiTiruan(teks, alasan_berhenti)
     klien.pasang(Setelan(lingkungan="pengembangan", versi="lokal", app_check_wajib=False, asal_web_diizinkan=(), model_flash=model_flash))
     monkeypatch.setattr(klien, "gemini", lambda: tiruan)
     return tiruan
@@ -103,3 +109,14 @@ def test_foto_tidak_terbaca_melempar(monkeypatch):
     pasang(monkeypatch, keluaran(terbaca=False))
     with pytest.raises(baca_foto.FotoTidakTerbaca):
         asyncio.run(baca_foto.nilai(FOTO))
+
+
+def test_keluaran_terpotong_karena_batas_token_melempar(monkeypatch):
+    pasang(monkeypatch, '{"terbaca": true, "kategori": "Jalan Bol', alasan_berhenti=types.FinishReason.MAX_TOKENS)
+    with pytest.raises(baca_foto.KeluaranTerpotong):
+        asyncio.run(baca_foto.nilai(FOTO))
+
+
+def test_batas_token_cukup_untuk_berpikir():
+    from sumber import sumber_aktif as _s
+    assert baca_foto._konfigurasi(_s()).max_output_tokens >= 1024
