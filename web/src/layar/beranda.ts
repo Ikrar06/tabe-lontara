@@ -76,6 +76,14 @@ export function tampil(akar: HTMLElement): () => void {
     ikon('kanan', 20),
   );
 
-  isi(akar, hero, el('main', { class: 'tl-isi' }, ajak, el('h2', { class: 'tl-teks-judul-3' }, 'Terakhir diperbarui'), wadahDaftar, kartuTanya));
+  const kartuSekitar = el(
+    'a',
+    { class: 'tl-kartu-tanya', href: '#/sekitar' },
+    el('span', { class: 'tl-kartu-tanya__ikon' }, ikon('pin', 20)),
+    el('span', { class: 'tl-kartu-tanya__teks' }, el('span', { class: 'tl-teks-isi-besar-tebal' }, 'Masalah di sekitar'), el('span', { class: 'tl-kartu-tanya__sub' }, 'Yang sudah dilaporkan warga dalam 1 km')),
+    ikon('kanan', 20),
+  );
+
+  isi(akar, hero, el('main', { class: 'tl-isi' }, ajak, el('h2', { class: 'tl-teks-judul-3' }, 'Terakhir diperbarui'), wadahDaftar, kartuSekitar, kartuTanya));
   return () => daftar.henti();
 }

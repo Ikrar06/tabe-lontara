@@ -430,6 +430,10 @@ async def gabung_ke_kasus(proses: Proses) -> str:
             for kode in kode_lain:
                 tx.update(db.collection(simpan.KOLEKSI_LACAK).document(kode), {"jumlah_pelapor": jumlah})
             id_tujuan = str(kasus["id_kasus"])
+            tx.set(
+                db.collection(simpan.KOLEKSI_KASUS_PUBLIK).document(id_tujuan),
+                simpan.dokumen_publik({**kasus, "jumlah_pelapor": jumlah}),
+            )
             status = kasus.get("status", "diterima")
             waktu_status = kasus.get("waktu_status") or {}
             baru = False
@@ -442,6 +446,7 @@ async def gabung_ke_kasus(proses: Proses) -> str:
             dokumen = kasus_baru(proses, id_tujuan, waktu)
             tx.set(ref_pencacah, {"nilai": nomor})
             tx.create(db.collection(simpan.KOLEKSI_KASUS).document(id_tujuan), dokumen)
+            tx.set(db.collection(simpan.KOLEKSI_KASUS_PUBLIK).document(id_tujuan), simpan.dokumen_publik(dokumen))
             jumlah, status, waktu_status, baru, indeks = 1, "diterima", dokumen["waktu_status"], True, 0
 
         proses.indeks_aduan = indeks
