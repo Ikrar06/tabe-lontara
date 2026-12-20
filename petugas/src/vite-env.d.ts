@@ -16,6 +16,8 @@ interface ImportMetaEnv {
   readonly VITE_ALAMAT_API?: string;
   readonly VITE_API_TIRUAN?: string;
   readonly VITE_RECAPTCHA_KUNCI_SITUS?: string;
+  /** Token debug App Check per laptop, hanya di .env.development.local dan hanya dipakai saat npm run dev. */
+  readonly VITE_APPCHECK_TOKEN_DEBUG?: string;
 }
 
 interface ImportMeta {
