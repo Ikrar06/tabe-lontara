@@ -24,6 +24,9 @@ router = APIRouter()
 BATAS_NILAI_PER_IP = 10
 # Di bawah batas 60 detik Firebase Hosting; satu panggilan Flash dengan gambar.
 BATAS_WAKTU_DETIK = 20.0
+# Sebab rinci FotoTidakTerbaca (teks tetap di agen/foto.py). Hanya teks di daftar ini yang masuk log,
+# supaya "warga memotret hal lain" (tidak terbaca) bisa dibedakan dari jawaban model yang rusak.
+RINCIAN_TIDAK_TERBACA = frozenset({"bukan JSON", "tidak terbaca", "di luar daftar", "tanpa alasan"})
 
 
 @router.post(
@@ -41,7 +44,8 @@ async def nilai_foto(badan: PermintaanNilaiFoto, request: Request) -> NilaiFoto:
             raise ValueError("kategori di luar daftar")
     except Exception as exc:
         # Nama jenis galat saja; pesan pustaka bisa memuat isi permintaan.
-        peristiwa("nilai_foto_gagal", logging.WARNING, sebab=type(exc).__name__)
+        rincian = str(exc) if str(exc) in RINCIAN_TIDAK_TERBACA else "-"
+        peristiwa("nilai_foto_gagal", logging.WARNING, sebab=type(exc).__name__, rincian=rincian)
         raise GalatApi(502, "model_gagal") from None
     peristiwa("nilai_foto_dijawab", kategori=nilai.kategori, tingkat_kerusakan=nilai.tingkat_kerusakan)
     return nilai
