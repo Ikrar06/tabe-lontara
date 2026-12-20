@@ -123,8 +123,28 @@ def test_cek_bukti_berbentuk_cek_bukti(monkeypatch):
     assert hasil["kemiripan"] is None
 
 
-def test_susun_ringkasan_berbentuk_ringkasan_kosong():
+def test_susun_ringkasan_berbentuk_ringkasan_kosong(monkeypatch):
+    # Tanpa kasus aktif: Firestore diganti tiruan dan model tidak dipanggil.
+    from agen import ringkasan as modul_ringkasan
+
+    disimpan: list[dict] = []
+
+    async def tanpa_kasus() -> list[dict]:
+        return []
+
+    async def simpan(ringkasan: dict) -> None:
+        disimpan.append(ringkasan)
+
+    async def model_tidak_boleh_dipanggil(_daftar):
+        raise AssertionError("model tidak dipanggil bila tidak ada kasus aktif")
+
+    monkeypatch.setattr(modul_ringkasan, "baca_kasus_aktif", tanpa_kasus)
+    monkeypatch.setattr(modul_ringkasan, "simpan_ringkasan", simpan)
+    monkeypatch.setattr(modul_ringkasan, "_panggil_model", model_tidak_boleh_dipanggil)
+
     hasil = asyncio.run(agen.susun_ringkasan())
+
+    assert disimpan == [hasil]
 
     assert set(hasil) == {"diperbarui", "butir"}
     assert hasil["butir"] == []
