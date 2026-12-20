@@ -1,4 +1,4 @@
-"""B6: cek_bukti di agen/cek_foto_bukti.py. Firestore, Storage, dan Gemini diganti tiruan."""
+"""B6: cek_bukti di agen/bukti.py. Firestore, Storage, dan Gemini diganti tiruan."""
 
 import asyncio
 import json
@@ -8,7 +8,7 @@ from google.genai import types
 
 import klien
 import simpan_kasus
-from agen import cek_foto_bukti
+from agen import bukti as cek_foto_bukti
 from setelan import Setelan
 
 ACUAN = b"\xff\xd8\xff\xe0acuan"
