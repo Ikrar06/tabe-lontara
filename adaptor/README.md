@@ -7,14 +7,19 @@ Meneruskan kasus dari dashboard petugas ke form **Buat Aduan** Lontara+ yang asl
 | `isi-form-lontara.js` | Pengisi form (teruji 13 dan 18 Des 2026). Mencari kolom lewat label di lapisan aksesibilitas Flutter, mengunggah foto, menekan Simpan Draft. Jangan diubah kecuali label form terbukti berubah |
 | `teruskan-paket.js` | Pembungkus untuk dashboard: `teruskanPaket(paket)` memeriksa `PaketLontara`, memetakannya ke masukan `isiAduanLontara()`, menjalankannya, dan melapor `{ berhasil, langkah, pesan }` |
 | `teruskan-paket.uji.js` | Uji pembungkus tanpa browser: `node --test adaptor/teruskan-paket.uji.js` |
+| `ekstensi/` | Ekstensi Chrome "Tabe' Teruskan": satu klik di dashboard langsung mengisi form Lontara+ (K-32). Cara pasang di `ekstensi/README.md` |
 
 Yang tidak pernah dilakukan adaptor: menekan **Kirim Aduan**, memanggil API Lontara+, menyimpan kata sandi, kuki, atau token, dan mencetak isi aduan ke konsol.
 
 ## Cara serah paket
 
-Dipakai cara (a) di `ARCHITECTURE.md` Alur 6 (`docs/KEPUTUSAN.md` K-17): dashboard menyalin satu perintah, petugas menempelkannya di konsol tab Lontara+ yang sudah memuat adaptor. Adaptor dimuat lewat **Snippet DevTools** supaya cukup satu kali Ctrl+Enter tiap form baru.
+Cara utama sejak 20 Des 2026 adalah **ekstensi Chrome** di `ekstensi/` (`docs/KEPUTUSAN.md` K-32). Bila ekstensi terpasang, tombol **Teruskan ke Lontara+** di dashboard mengirim paket ke ekstensi; ekstensi membuka atau memakai tab form Lontara+, memuat kedua berkas di atas ke halaman itu, menjalankan `teruskanPaket`, dan mengirim hasilnya kembali ke dialog. Petugas tidak perlu membuka DevTools. Salinan berkas di `ekstensi/` diperbarui dengan `skrip/salin-adaptor-ekstensi.sh` setiap kali berkas adaptor berubah, dan ekstensinya dimuat ulang di `chrome://extensions`.
 
-Mengapa bukan bookmarklet atau ekstensi:
+Bila ekstensi tidak terpasang, dashboard kembali ke cara konsol di bawah.
+
+Cara konsol: dipakai cara (a) di `ARCHITECTURE.md` Alur 6 (`docs/KEPUTUSAN.md` K-17): dashboard menyalin satu perintah, petugas menempelkannya di konsol tab Lontara+ yang sudah memuat adaptor. Adaptor dimuat lewat **Snippet DevTools** supaya cukup satu kali Ctrl+Enter tiap form baru.
+
+Mengapa cara konsol dibuat lebih dulu (sebelum ekstensi):
 
 - Cara ini sudah cocok dengan dialog Teruskan di dashboard (`petugas/src/teruskan/perintah-adaptor.ts`), tanpa perubahan apa pun di J5.
 - Bagian bergeraknya paling sedikit. Bookmarklet bergantung pada CSP Lontara+ dan izin papan klip yang belum diuji. Ekstensi butuh manifest, ID tetap, penyuntikan di dunia `MAIN` supaya pencegat unggah foto bekerja, dan dashboard harus diubah ke `chrome.runtime.sendMessage`.
@@ -104,6 +109,10 @@ await teruskanPaket({ "judul": "UJI TABE jalan berlubang", "detail": "UJI TABE, 
 
 ## Bila saran alamat tidak ada
 
-Pencarian alamat Lontara+ tidak mengerti singkatan "Jl." dan kata yang terpotong, jadi `cari_alamat` harus memakai "Jalan" dan kata utuh. Bila saran yang diawali `pilih_saran` tidak muncul dalam 8 detik, adaptor memakai **saran pertama**, menyimpan draf, dan menulis `PERIKSA LOKASI` beserta alamat yang dipakai di `pesan`. Petugas wajib membuka draf itu dan mencocokkan pinnya. Bila tidak ada saran sama sekali, hasilnya gagal di langkah `lokasi`.
+Pencarian alamat Lontara+ memakai Nominatim (OpenStreetMap). Ia tidak mengerti singkatan "Jl." dan kata yang terpotong, jadi `cari_alamat` harus memakai "Jalan" dan kata utuh. Nominatim juga kadang lambat atau menolak dengan 429 bila terlalu sering dipanggil (teramati 20 Des 2026).
+
+- Adaptor menunggu saran sampai 12 detik, lalu mengulang pencarian sekali.
+- Bila saran yang diawali `pilih_saran` tidak ada tetapi saran lain muncul, adaptor memakai **saran pertama**, menyimpan draf, dan menulis `PERIKSA LOKASI` beserta alamat yang dipakai di `pesan`. Petugas wajib membuka draf itu dan mencocokkan pinnya.
+- Bila tidak ada saran sama sekali, judul, cerita, kategori, dan detail alamat tetap diisi, tetapi draf **tidak** disimpan. Hasilnya gagal di langkah `lokasi` dengan pesan yang meminta petugas memilih lokasi di form, menekan **Titik Koordinat Sudah Sesuai** dan **Simpan Draft**, lalu kembali ke dashboard: **Salin paket** → **Sudah saya teruskan**.
 
 Draf Lontara+ tersimpan di perangkat, jadi buka draf dari browser dan profil yang sama dengan yang mengisinya.
