@@ -420,3 +420,10 @@ button.tl-butir { cursor: pointer; }
 .tl-kartu-tanya__ikon { display: grid; place-items: center; width: var(--tl-sentuh-min); height: var(--tl-sentuh-min); border-radius: 50%; background: var(--tl-aksen-lembut); color: var(--tl-aksen-teks-kecil); }
 .tl-kartu-tanya__teks { display: grid; gap: 2px; }
 .tl-kartu-tanya__sub { color: var(--tl-teks-sekunder); font: 400 14px/20px var(--tl-huruf); }
+
+/* Peta sekitar (C3) */
+.tl-sekitar { display: grid; gap: var(--tl-spasi-12); padding: var(--tl-spasi-16); }
+.tl-sekitar__isi { display: grid; gap: var(--tl-spasi-12); }
+.tl-sekitar__peta { height: 60vh; min-height: 320px; border-radius: var(--tl-radius-kartu); overflow: hidden; background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }
+.tl-sekitar__sub { color: var(--tl-teks-sekunder); margin: 0; }
+.tl-sekitar__rincian { display: grid; gap: 2px; padding: var(--tl-spasi-16); border-radius: var(--tl-radius-kartu); background: var(--tl-kartu); box-shadow: var(--tl-bayangan-kartu); }

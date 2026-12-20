@@ -17,12 +17,44 @@ KOLEKSI_ADUAN = "aduan"
 KOLEKSI_LACAK = "lacak"
 KOLEKSI_KASUS = "kasus"
 KOLEKSI_PENCACAH = "pencacah"
+KOLEKSI_KASUS_PUBLIK = "kasus_publik"
+# Geohash presisi 7: petak sekitar 150 m. Halaman publik tidak memuat koordinat presisi.
+PRESISI_PETAK = 7
 DOKUMEN_PENCACAH_LACAK = "kode_lacak"
 
 # TL-9001 sampai TL-9999 milik data contoh D2 dan dihapus skrip/bersihkan-data.py.
 _RENTANG_CONTOH = range(9000, 10000)
 # Aduan yang mendukung kasus dibatasi supaya transaksi tetap kecil.
 _PALING_BANYAK_ADUAN_PER_KASUS = 100
+
+
+def dokumen_publik(kasus: dict[str, Any]) -> dict[str, Any] | None:
+    """Salinan kasus untuk peta sekitar warga (C3): hanya isian KasusPublik di kontrak, tanpa
+    titik, foto, cerita, atau kontak. None bila kasus tidak boleh tampil di peta publik:
+    kategori di `sembunyi_di_peta_publik` (sama dengan rute kasus-sekitar) atau di luar Makassar."""
+    from rute.kasus_sekitar import kategori_tersembunyi
+
+    if kasus.get("kategori") in kategori_tersembunyi() or kasus.get("di_luar_makassar") is True:
+        return None
+    return {
+        "id_kasus": str(kasus.get("id_kasus") or ""),
+        "kategori": str(kasus.get("kategori") or ""),
+        "petak": str(kasus.get("geohash") or "")[:PRESISI_PETAK],
+        "nama_jalan": str(kasus.get("nama_jalan") or ""),
+        "kelurahan": str(kasus.get("kelurahan") or ""),
+        "status": str(kasus.get("status") or "diterima"),
+        "jumlah_pelapor": int(kasus.get("jumlah_pelapor") or 1),
+    }
+
+
+def tulis_publik(tx: Any, db: Any, id_kasus: str, kasus: dict[str, Any]) -> None:
+    """Menulis kasus_publik di dalam transaksi, atau menghapusnya bila kasus tidak boleh tampil."""
+    ref = db.collection(KOLEKSI_KASUS_PUBLIK).document(id_kasus)
+    dokumen = dokumen_publik(kasus)
+    if dokumen is None:
+        tx.delete(ref)
+    else:
+        tx.set(ref, dokumen)
 
 
 def nomor_lacak_berikut(nomor_lama: int) -> int:
@@ -89,6 +121,7 @@ async def simpan_aduan_baru(aduan: dict[str, Any], lacak: dict[str, Any], dukung
         dokumen_aduan = {**aduan, "kode_lacak": kode}
         dokumen_lacak = {**lacak, "kode_lacak": kode}
         ubah_kasus: tuple[Any, dict[str, Any], list[str]] | None = None
+        kasus_dukung: dict[str, Any] = {}
         if dukung_id_kasus:
             ref_kasus = db.collection(KOLEKSI_KASUS).document(dukung_id_kasus)
             snap_kasus = await ref_kasus.get(transaction=tx)
@@ -114,6 +147,7 @@ async def simpan_aduan_baru(aduan: dict[str, Any], lacak: dict[str, Any], dukung
                 if aduan.get("foto"):
                     ubah["foto"] = firestore.ArrayUnion(aduan["foto"])
                 ubah_kasus = (ref_kasus, ubah, kode_lain)
+                kasus_dukung = kasus
 
         tx.set(ref_pencacah, {"nilai": nomor})
         tx.create(ref_aduan, dokumen_aduan)
@@ -123,6 +157,7 @@ async def simpan_aduan_baru(aduan: dict[str, Any], lacak: dict[str, Any], dukung
             tx.update(ref_kasus, ubah)
             for kode_satu in kode_lain:
                 tx.update(db.collection(KOLEKSI_LACAK).document(kode_satu), {"jumlah_pelapor": ubah["jumlah_pelapor"]})
+            tulis_publik(tx, db, ref_kasus.id, {**kasus_dukung, "jumlah_pelapor": ubah["jumlah_pelapor"]})
         return kode
 
     return await jalankan(db.transaction())
