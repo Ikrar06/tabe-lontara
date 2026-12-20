@@ -9,6 +9,7 @@ import { Ikon } from '../komponen/Ikon';
 import { pesanGalat } from '../utilitas/galat';
 import { useAksi } from '../utilitas/kait';
 import { AduanDiteruskan } from './AduanDiteruskan';
+import { ekstensiTerpasang, perluPeriksaLokasi, teruskanLewatEkstensi } from './ekstensi';
 import { Langkah, LangkahAdaptor } from './LangkahAdaptor';
 import { SalinPaket } from './SalinPaket';
 
@@ -17,6 +18,8 @@ export type ModeTeruskan = 'adaptor' | 'salin';
 type Tahap =
   | { nama: 'menyusun' }
   | { nama: 'adaptor'; hasil: HasilTeruskan }
+  /** Ekstensi mengisi form Lontara+. `periksa` berisi pesan bila draf tersimpan tetapi lokasinya perlu dicek. */
+  | { nama: 'ekstensi'; hasil: HasilTeruskan; periksa: string | null }
   | { nama: 'salin'; hasil: HasilTeruskan }
   | { nama: 'gagal'; hasil: HasilTeruskan | null; pesan: string }
   | { nama: 'selesai'; hasil: HasilTeruskan; cara: CaraTeruskan };
@@ -38,6 +41,8 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
   const [tahap, setTahap] = useState<Tahap>({ nama: 'menyusun' });
   const [tersalin, setTersalin] = useState(false);
   const sudahMulai = useRef(false);
+  /** Benar bila penerusan terakhir lewat ekstensi, supaya Coba lagi memakai jalan yang sama. */
+  const lewatEkstensi = useRef(false);
   const aksi = useAksi();
   const perihal = `Kasus ${kasus.id_kasus}, ${kasus.jumlah_pelapor} pelapor`;
 
@@ -48,7 +53,11 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
         judul: (ubahan.judul ?? kasus.judul_usulan).trim(),
         kategori: ubahan.kategori ?? kasus.kategori_usulan,
       });
-      setTahap({ nama: modeAwal, hasil });
+      if (modeAwal === 'adaptor' && (await ekstensiTerpasang())) {
+        void isiLewatEkstensi(hasil);
+      } else {
+        setTahap({ nama: modeAwal, hasil });
+      }
     } catch (galat) {
       setTahap({ nama: 'gagal', hasil: null, pesan: pesanGalat(galat) });
     }
@@ -67,6 +76,21 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
     });
     if (berhasil) setTahap({ nama: 'selesai', hasil, cara });
   };
+
+  async function isiLewatEkstensi(hasil: HasilTeruskan) {
+    lewatEkstensi.current = true;
+    setTahap({ nama: 'ekstensi', hasil, periksa: null });
+    const keluaran = await teruskanLewatEkstensi(hasil.paket);
+    if (!keluaran.berhasil) {
+      setTahap({ nama: 'gagal', hasil, pesan: keluaran.pesan || PESAN_DRAF_GAGAL });
+      return;
+    }
+    if (perluPeriksaLokasi(keluaran)) {
+      setTahap({ nama: 'ekstensi', hasil, periksa: keluaran.pesan });
+      return;
+    }
+    await tandai(hasil, 'adaptor');
+  }
 
   const galatTandai = aksi.galat ? <PitaGalat judul="Status belum berubah" isi={aksi.galat} /> : null;
   const tutupBilaBoleh = aksi.sibuk ? undefined : padaTutup;
@@ -105,7 +129,7 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
           <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={!hasil} onClick={() => hasil && setTahap({ nama: 'salin', hasil })}>
             Salin paket
           </button>
-          <button type="button" className="tl-tombol tl-tombol--sedang" disabled={!daring} onClick={() => (hasil ? setTahap({ nama: 'adaptor', hasil }) : void susun())}>
+          <button type="button" className="tl-tombol tl-tombol--sedang" disabled={!daring} onClick={() => (!hasil ? void susun() : lewatEkstensi.current ? void isiLewatEkstensi(hasil) : setTahap({ nama: 'adaptor', hasil }))}>
             <Ikon nama="muatUlang" />
             Coba lagi
           </button>
@@ -132,6 +156,34 @@ export function DialogTeruskan({ kasus, ubahan, modeAwal, daring, padaTutup }: P
             <LabelSibuk sibuk={aksi.sibuk} biasa="Sudah saya teruskan" proses="Menyimpan..." />
           </button>
         </div>
+      </Dialog>
+    );
+  }
+
+  if (tahap.nama === 'ekstensi') {
+    const { hasil, periksa } = tahap;
+    const mengisi = periksa === null && !aksi.galat;
+    return (
+      <Dialog judul="Teruskan ke form Lontara+" keterangan={perihal} lambang={<Maskot />} padaTutup={mengisi || aksi.sibuk ? undefined : padaTutup}>
+        <p className="tl-teks-isi pt-rapat">
+          {mengisi ? "Tabe' mengisi form di jendela Lontara+. Jangan klik apa pun sampai selesai, biasanya kurang dari satu menit." : periksa ?? 'Draf sudah tersimpan di Lontara+.'}
+        </p>
+        <ol className="pt-langkah-daftar" role="status" aria-live="polite">
+          <Langkah tanda="selesai" judul="Paket disusun" isi={`${hasil.paket.foto.length} foto, kategori ${hasil.paket.kategori}`} />
+          <Langkah tanda={mengisi ? 'sekarang' : 'selesai'} judul="Mengisi form Lontara+" isi={mengisi ? 'Jendela Lontara+ di depan' : 'Selesai'} />
+          <Langkah tanda={mengisi ? 'menunggu' : 'selesai'} judul="Draf tersimpan" isi="Berhenti sebelum Kirim Aduan" />
+        </ol>
+        {galatTandai}
+        {mengisi ? null : (
+          <div className="pt-dialog__aksi">
+            <button type="button" className="tl-tombol tl-tombol--sedang tl-tombol--kedua" disabled={aksi.sibuk} onClick={padaTutup}>
+              Tutup
+            </button>
+            <button type="button" className="tl-tombol tl-tombol--sedang" disabled={aksi.sibuk || !daring} onClick={() => void tandai(hasil, 'adaptor')}>
+              <LabelSibuk sibuk={aksi.sibuk} biasa={periksa ? 'Lokasi sudah saya periksa' : 'Tandai sudah diteruskan'} proses="Menyimpan..." />
+            </button>
+          </div>
+        )}
       </Dialog>
     );
   }
