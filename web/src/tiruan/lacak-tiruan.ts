@@ -47,7 +47,16 @@ const AWAL: readonly Lacak[] = [
     jumlah_pelapor: 5,
     waktu_status: { diterima: lalu(53 * JAM), diperiksa: lalu(50 * JAM), diteruskan: lalu(48 * JAM), selesai: lalu(30 * MENIT) },
     ringkasan_jejak: ['Memilih kategori Lampu Jalan', 'Menggabungkan 5 laporan dari titik yang sama'],
-    kabar_selesai: { pesan: 'Lampu jalan sudah diganti petugas lapangan dan menyala kembali.', waktu: lalu(30 * MENIT) },
+    kabar_selesai: {
+      pesan: 'Lampu jalan sudah diganti petugas lapangan dan menyala kembali.',
+      waktu: lalu(30 * MENIT),
+      ada_foto_sesudah: true,
+      cek_bukti: {
+        lokasi: { lulus: true, keterangan: 'Diambil 35 m dari titik aduan', jarak_m: 35 },
+        waktu: { lulus: true, keterangan: 'Diambil setelah aduan masuk' },
+        kemiripan: { lulus: true, keterangan: 'Tiang dan lampu yang sama dengan foto warga', skor: 0.82 },
+      },
+    },
   },
 ];
 

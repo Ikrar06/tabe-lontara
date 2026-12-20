@@ -10,7 +10,7 @@
     "build:produksi": "vite build --mode production",
     "pratinjau": "vite preview --port 5173",
     "typecheck": "tsc --noEmit -p tsconfig.json",
-    "uji": "node --import ./uji/alias.mjs --test src/live/fungsi.uji.ts src/live/kamera.uji.ts src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/alat/ucapan.uji.ts src/alat/pembaca.uji.ts src/simpan/setelan.uji.ts src/alat/kode-ucapan.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts src/alat/layanan.uji.ts"
+    "uji": "node --import ./uji/alias.mjs --test src/lacak.uji.ts src/live/fungsi.uji.ts src/live/kamera.uji.ts src/keadaan/samarkan.uji.ts src/alat/waktu.uji.ts src/alat/ucapan.uji.ts src/alat/pembaca.uji.ts src/simpan/setelan.uji.ts src/alat/kode-ucapan.uji.ts src/maskot/penghalus-suara.uji.ts src/maskot/gerak.uji.ts src/alat/layanan.uji.ts"
   },
   "dependencies": {
     "@google/genai": "^3.9.0",

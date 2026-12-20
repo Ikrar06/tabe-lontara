@@ -4,6 +4,7 @@ import type {
   AduanDiterima,
   Bukti,
   BuktiBaru,
+  FotoLacak,
   HasilLokasi,
   JawabanPercakapan,
   Kategori,
@@ -150,6 +151,13 @@ export async function kasusSekitar(_titik: Titik, kategori: Kategori): Promise<K
   pastikanDaring();
   if (kategori !== 'Jalan Bolong') return [];
   return [{ id_kasus: 'K-031', judul: 'Jalan berlubang di Jl. Sultan Alauddin', status: 'diperiksa', jumlah_pelapor: 3, jarak_m: 42 }];
+}
+
+/** Mode tiruan: tanpa foto sungguhan, jadi kotak Sesudah menampilkan tempat kosong. */
+export async function fotoLacak(_kode: string): Promise<FotoLacak> {
+  await jedaAcak();
+  pastikanDaring();
+  return { foto_sesudah: null, berlaku_sampai: null };
 }
 
 const buktiTerpakai = new Set<string>();

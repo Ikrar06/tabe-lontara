@@ -1,7 +1,6 @@
 import type { AduanSaya, Lacak } from '@kontrak/tipe';
 import { el } from '../alat/elemen';
 import { jarakWaktu } from '../alat/waktu';
-import { alamatFotoAman } from '../lacak';
 import { ikon } from './ikon';
 import { chipPelapor, chipStatus } from './label';
 import { buatProgres } from './progres-tahap';
@@ -25,10 +24,8 @@ export function kartuLacakTidakAda(kode: string, pesan: string): HTMLElement {
  * karena tahap sudah tampil di garis progres. Bentuk lengkap untuk Aduan saya (w08).
  */
 export function kartuLacak(lacak: Lacak, entri?: AduanSaya, ringkas = false): HTMLElement {
-  const foto = alamatFotoAman(lacak.foto_sebelum);
-  const gambar = foto
-    ? el('img', { class: 'tl-lacak__foto', src: foto, alt: 'Foto aduan', loading: 'lazy', referrerpolicy: 'no-referrer' })
-    : el('div', { class: 'tl-lacak__foto tl-lacak__foto--kosong' }, ikon('gambar', 24));
+  // Foto warga tidak dibagikan lewat kode lacak (kontrak 18 Des), jadi kartu memakai ikon.
+  const gambar = el('div', { class: 'tl-lacak__foto tl-lacak__foto--kosong' }, ikon('gambar', 24));
   return el(
     'a',
     { class: 'tl-kartu tl-lacak', href: `#/aduan/${lacak.kode_lacak}`, 'aria-label': `Lihat aduan ${lacak.kode_lacak}: ${lacak.judul}` },
