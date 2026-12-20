@@ -23,6 +23,7 @@ from . import bukti as _bukti
 from . import pengolah as _pengolah
 from . import foto as _foto
 from . import percakapan as _percakapan
+from . import ringkasan as _ringkasan
 
 __all__ = ["olah_aduan", "balas_percakapan", "nilai_foto", "cek_bukti", "susun_ringkasan"]
 
@@ -76,6 +77,7 @@ async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:
 async def susun_ringkasan() -> dict:
     """Paling banyak lima kasus yang paling perlu perhatian (POST /api/ringkasan/perbarui).
 
-    Berbentuk Ringkasan. Kerangka: daftar kosong dengan waktu sekarang.
+    Berbentuk Ringkasan. Membaca kasus aktif, memanggil Flash berskema, mencocokkan ulang
+    id_kasus dan judul ke kasus yang ada, lalu menyimpan ke ringkasan_pagi. Lihat ringkasan.py.
     """
-    return {"diperbarui": datetime.now(_WITA).isoformat(timespec="seconds"), "butir": []}
+    return await _ringkasan.susun()
