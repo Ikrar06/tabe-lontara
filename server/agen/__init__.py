@@ -20,6 +20,7 @@ Pegangan untuk pemanggil:
 from datetime import datetime, timedelta, timezone
 
 from . import pengolah as _pengolah
+from . import foto as _foto
 from . import percakapan as _percakapan
 
 __all__ = ["olah_aduan", "balas_percakapan", "nilai_foto", "cek_bukti", "susun_ringkasan"]
@@ -50,13 +51,14 @@ async def balas_percakapan(riwayat: list[dict], kartu: dict, lokasi_awal: dict |
 
 
 async def nilai_foto(foto: bytes) -> dict:
-    """Usulan kategori dan tingkat kerusakan dari foto (POST /api/foto/nilai), berbentuk NilaiFoto.
+    """Usulan kategori dan tingkat kerusakan dari foto (POST /api/foto/nilai), berbentuk NilaiFoto (B2).
 
-    Kerangka: melempar galat. NilaiFoto wajib berisi kategori dan tingkat kerusakan, dan nilai
-    karangan akan tampil di layar sebagai perkiraan AI. Rute menjawab 502 model_gagal, sama
-    seperti saat model gagal.
+    Flash membaca foto JPEG yang sudah disandi ulang rute, menjawab JSON berskema, lalu keluaran
+    diperiksa ulang: kategori dari 47 nama, tingkat dari tiga, alasan disamarkan dan dipotong.
+    Foto yang bukan masalah kota atau keluaran yang tidak bisa dipakai melempar galat, dan rute
+    menjawab 502 model_gagal. Lihat foto.py.
     """
-    raise NotImplementedError("nilai_foto belum dibangun (B2)")
+    return await _foto.nilai(foto)
 
 
 async def cek_bukti(id_kasus: str, foto: bytes, titik: dict) -> dict:
