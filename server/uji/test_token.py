@@ -228,3 +228,24 @@ def test_konfigurasi_dibuat_dari_berkas_sumber() -> None:
     assert konfigurasi.system_instruction == muat_sumber().instruksi_live
     assert konfigurasi.response_modalities == [types.Modality.AUDIO]
     assert len(konfigurasi.tools[0].function_declarations) == 6
+
+
+def test_sakelar_demo_membuka_batas_untuk_app_check_sah(gemini: GeminiTiruan) -> None:
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="staging")
+    hasil = [minta(klien_uji).status_code for _ in range(rute_token.BATAS_TOKEN_SAH_PER_IP + 10)]
+    assert hasil == [200] * (rute_token.BATAS_TOKEN_SAH_PER_IP + 10)
+
+
+def test_sakelar_demo_tidak_membuka_app_check(gemini: GeminiTiruan) -> None:
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="staging")
+    batas = rute_token.BATAS_TOKEN_GAGAL_PER_IP
+    hasil = [minta(klien_uji, kepala={}).status_code for _ in range(batas + 2)]
+    assert hasil == [401] * batas + [429] * 2
+    assert gemini.permintaan == []
+
+
+def test_sakelar_demo_tidak_berlaku_di_produksi(gemini: GeminiTiruan) -> None:
+    # Lapis kedua bila Setelan dibuat tanpa baca_setelan: produksi tetap dibatasi.
+    klien_uji = klien_app(token_live_tanpa_batas=True, lingkungan="produksi")
+    hasil = [minta(klien_uji).status_code for _ in range(rute_token.BATAS_TOKEN_SAH_PER_IP + 1)]
+    assert hasil[-1] == 429

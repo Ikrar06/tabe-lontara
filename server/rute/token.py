@@ -85,7 +85,16 @@ async def _buat_token(model: str, konfigurasi: types.LiveConnectConfig) -> tuple
 @router.post(
     "/api/token-live",
     response_model=TokenLive,
-    dependencies=[Depends(batas_laju_app_check("token_live", BATAS_TOKEN_SAH_PER_IP, BATAS_TOKEN_GAGAL_PER_IP))],
+    dependencies=[
+        Depends(
+            batas_laju_app_check(
+                "token_live",
+                BATAS_TOKEN_SAH_PER_IP,
+                BATAS_TOKEN_GAGAL_PER_IP,
+                tanpa_batas_sah=lambda setelan: setelan.token_live_tanpa_batas,
+            )
+        )
+    ],
 )
 async def token_live(badan: BadanKosong, request: Request) -> TokenLive:
     setelan: Setelan = request.app.state.setelan

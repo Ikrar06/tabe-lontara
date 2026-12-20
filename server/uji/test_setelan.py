@@ -156,3 +156,25 @@ def test_berkas_env_cloud_run_lolos_aturan_menyala(nama):
 def test_berkas_env_cloud_run_tanpa_kunci(nama):
     berkas = (Path(__file__).parent.parent / nama).read_text(encoding="utf-8")
     assert "API_KEY" not in berkas
+
+
+# --- Sakelar demo: token Live tanpa batas laju ---------------------------------------
+
+
+def test_token_live_tanpa_batas_bawaan_mati():
+    assert baca_setelan(STAGING_SAH).token_live_tanpa_batas is False
+
+
+def test_token_live_tanpa_batas_boleh_di_staging():
+    assert baca_setelan({**STAGING_SAH, "TOKEN_LIVE_TANPA_BATAS": "1"}).token_live_tanpa_batas is True
+
+
+@pytest.mark.parametrize("nilai", ["ya", "true", "2"])
+def test_token_live_tanpa_batas_nilai_aneh_ditolak(nilai):
+    with pytest.raises(SetelanTidakSah):
+        baca_setelan({**STAGING_SAH, "TOKEN_LIVE_TANPA_BATAS": nilai})
+
+
+def test_token_live_tanpa_batas_ditolak_di_produksi():
+    with pytest.raises(SetelanTidakSah, match="TOKEN_LIVE_TANPA_BATAS"):
+        baca_setelan({**PRODUKSI_SAH, "TOKEN_LIVE_TANPA_BATAS": "1"})

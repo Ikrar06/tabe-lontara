@@ -203,7 +203,9 @@ async def _app_check_sah(request: Request) -> tuple[bool, str]:
     return True, ""
 
 
-def batas_laju_app_check(nama: str, sah: int, gagal: int) -> Callable[[Request], Awaitable[None]]:
+def batas_laju_app_check(
+    nama: str, sah: int, gagal: int, tanpa_batas_sah: Callable[[Any], bool] | None = None
+) -> Callable[[Request], Awaitable[None]]:
     """Dependensi pengganti batas_laju + wajib_app_check untuk rute mahal yang dipakai berulang
     (token Live): App Check diperiksa dulu, lalu dua batas terpisah per alamat IP per 10 menit.
 
@@ -213,7 +215,8 @@ def batas_laju_app_check(nama: str, sah: int, gagal: int) -> Callable[[Request],
       penyerbu tanpa App Check di wifi yang sama tidak menghabiskan jatah HP yang sah.
 
     Gagal memeriksa tetap berarti menolak (401). Bila APP_CHECK_WAJIB=0 (hanya pengembangan),
-    semua permintaan memakai batas `sah`.
+    semua permintaan memakai batas `sah`. Bila `tanpa_batas_sah(setelan)` benar (sakelar demo,
+    tidak pernah di produksi), permintaan dengan App Check sah tidak dibatasi.
     """
 
     async def periksa_batas_laju_app_check(request: Request) -> None:
@@ -222,6 +225,9 @@ def batas_laju_app_check(nama: str, sah: int, gagal: int) -> Callable[[Request],
             return
         lolos, sebab = await _app_check_sah(request)
         if lolos:
+            setelan = request.app.state.setelan
+            if tanpa_batas_sah is not None and tanpa_batas_sah(setelan) and setelan.lingkungan != "produksi":
+                return
             _periksa_laju_ip(request, nama, sah)
             return
         _periksa_laju_ip(request, f"{nama}|gagal", gagal)
