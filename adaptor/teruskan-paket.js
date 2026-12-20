@@ -83,6 +83,7 @@ function petakanPaketLontara(paket) {
   return {
     cariAlamat: paket.cari_alamat,
     pilihSaran: paket.pilih_saran,
+    titik: paket.titik && typeof paket.titik === 'object' ? { lintang: paket.titik.lintang, bujur: paket.titik.bujur } : null,
     detailAlamat: paket.detail_alamat,
     detailAduan: paket.detail,
     judul: paket.judul,
@@ -218,6 +219,7 @@ async function teruskanPaket(paket, alat) {
   let konfirmasi = false;
   let pantau = null;
   let saranPertama = '';
+  let keluaran = '';
   try {
     if (!(await tungguFokusLontara(a.punyaFokus, a.beriTahu, a.tungguFokusMs))) {
       return selesai(false, 'persiapan', 'Halaman Lontara+ belum diklik, jadi form belum disentuh. Tempel perintah lagi, lalu klik sekali di bagian kosong halaman.');
@@ -225,7 +227,7 @@ async function teruskanPaket(paket, alat) {
     pantau = setInterval(() => {
       if (!konfirmasi) konfirmasi = a.adaKonfirmasi();
     }, 50);
-    await a.isi(petakanPaketLontara(paket), {
+    keluaran = await a.isi(petakanPaketLontara(paket), {
       akhir: 'draft',
       padaSaranPertama: (teks) => {
         saranPertama = teks;
@@ -239,6 +241,15 @@ async function teruskanPaket(paket, alat) {
   } finally {
     clearInterval(pantau);
     teruskanPaket.sedangBerjalan = false;
+  }
+
+  if (keluaran === 'tanpa lokasi') {
+    return selesai(
+      false,
+      'lokasi',
+      'Judul, cerita, kategori, dan detail alamat sudah terisi, tetapi saran alamat "' + paket.pilih_saran +
+        '" tidak muncul (pencarian alamat Lontara+ sedang lambat). Di tab Lontara+, cari dan pilih lokasinya, tekan "Titik Koordinat Sudah Sesuai", lalu tekan Simpan Draft. Setelah itu kembali ke dashboard, tekan Salin paket, lalu "Sudah saya teruskan".',
+    );
   }
 
   const mulai = Date.now();

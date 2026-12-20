@@ -8,6 +8,7 @@
  *   await isiAduanLontara({
  *     cariAlamat: 'Jalan Sultan Alauddin Gunung Sari Makassar',
  *     pilihSaran: 'Jalan Sultan Alauddin, Gunung Sari, Rappocini',
+ *     titik: { lintang: -5.1611, bujur: 119.4362 }, // dicari lebih dulu bila ada
  *     detailAlamat: 'Jl. Sultan Alauddin, depan minimarket, Kel. Gunung Sari, Kec. Rappocini',
  *     detailAduan: 'Ada lubang besar di depan minimarket, kalau hujan tergenang.',
  *     judul: 'Jalan berlubang dan tergenang depan minimarket',
@@ -132,22 +133,60 @@ async function isiAduanLontara(paket, { akhir = 'draft', padaSaranPertama = null
     if (!tercegat) gagal('jendela unggah foto tidak tercegat');
   }
 
-  // 3. Lokasi: cari alamat, pilih saran, pastikan titik.
+  // 3. Lokasi: pilih saran dari pencarian, lalu pastikan titik.
+  // Lontara+ mencari lewat Nominatim (OpenStreetMap), yang tidak mengenal
+  // sebagian ejaan nama (misalnya "Bulo Gading" vs "Bulogading") dan kadang
+  // lambat atau menjawab 429 (20 Des 2026). Urutan: koordinat paket (titik
+  // warga, paling presisi), lalu teks alamat. Bila keduanya tidak memberi
+  // saran, isian lain tetap diisi dan draf tidak disimpan, supaya petugas
+  // cukup memilih lokasi lalu menekan Simpan Draft.
   await gulir(450);
+  // Di Chrome biasa Flutter menaruh teks saran di elemen anak, bukan aria-label.
+  const isiTeks = (n) => (n.getAttribute('aria-label') || n.textContent || '').trim();
   const tombol = () => simpul().filter((n) => n.getAttribute('role') === 'button');
   const tombolAwal = new Set(tombol().map((n) => n.id));
-  await ketik('Cari alamat', paket.cariAlamat);
-  if (!(await tunggu(() => simpul().find((n) => teks(n).startsWith(paket.pilihSaran))))) {
-    // Saran yang diminta tidak ada: pakai saran pertama dan laporkan. Saran
-    // adalah tombol yang baru muncul setelah mengetik, berisi alamat berkoma.
-    const pertama = tombol().find((n) => !tombolAwal.has(n.id) && teks(n).includes(','));
-    if (!pertama) gagal('tombol "' + paket.pilihSaran + '" tidak ditemukan');
-    if (padaSaranPertama) padaSaranPertama(teks(pertama));
-    pertama.click();
-    await tidur(1200);
-  } else await tekan(paket.pilihSaran);
-  await tidur(1500);
-  await tekan('Titik Koordinat Sudah Sesuai', { persis: true });
+  const saranBaru = () => tombol().find((n) => !tombolAwal.has(n.id) && isiTeks(n).includes(','));
+  const saranDiminta = () =>
+    paket.pilihSaran ? tombol().find((n) => !tombolAwal.has(n.id) && isiTeks(n).startsWith(paket.pilihSaran)) : null;
+  const cariSaran = async (teksCari, terima) => {
+    try {
+      await ketik('Cari alamat', teksCari);
+    } catch (galatKetik) {
+      await gulir(450);
+      try {
+        await ketik('Cari alamat', teksCari);
+      } catch (galatLagi) {
+        return null;
+      }
+    }
+    return tunggu(terima, 12000);
+  };
+  const pilih = async (saran) => {
+    saran.click();
+    await tidur(2700);
+    await tekan('Titik Koordinat Sudah Sesuai', { persis: true });
+  };
+  let lokasiTerisi = false;
+  const t = paket.titik;
+  if (t && Number.isFinite(t.lintang) && Number.isFinite(t.bujur)) {
+    const saran = await cariSaran(t.lintang.toFixed(6) + ',' + t.bujur.toFixed(6), saranBaru);
+    if (saran) {
+      await pilih(saran);
+      lokasiTerisi = true;
+    }
+  }
+  if (!lokasiTerisi && paket.cariAlamat) {
+    const saran =
+      (await cariSaran(paket.cariAlamat, () => saranDiminta() || saranBaru())) ||
+      (await cariSaran(paket.cariAlamat + ' ', () => saranDiminta() || saranBaru()));
+    if (saran) {
+      const diminta = saranDiminta();
+      // Saran yang diminta tidak ada: pakai saran pertama dan laporkan.
+      if (!diminta && padaSaranPertama) padaSaranPertama(isiTeks(saran));
+      await pilih(diminta || saran);
+      lokasiTerisi = true;
+    }
+  }
   await ketik('Masukkan detail lokasi', paket.detailAlamat.slice(0, 200));
 
   // 4. Detail aduan, judul, kategori.
@@ -162,7 +201,8 @@ async function isiAduanLontara(paket, { akhir = 'draft', padaSaranPertama = null
     await tekan('Terapkan', { persis: true });
   }
 
-  // 5. Akhir: simpan draft (bawaan) atau kirim.
+  // 5. Akhir: simpan draft (bawaan) atau kirim. Tanpa lokasi, berhenti di sini.
+  if (!lokasiTerisi) return 'tanpa lokasi';
   if (akhir === 'draft') {
     await gulir(99999); // tombol ada di bawah pilihan izin WhatsApp (form 18 Des 2026)
     await tekan('Simpan Draft', { persis: true });
