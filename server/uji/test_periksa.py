@@ -198,6 +198,24 @@ def test_sandi_ulang_membuang_exif_dan_mengecilkan() -> None:
         assert "exif" not in gambar.info
 
 
+def test_sandi_ulang_membuang_komentar_dan_profil_warna() -> None:
+    # Segmen COM dan profil ICC disalin Pillow dari image.info saat menyimpan; keduanya bisa memuat
+    # teks selipan atau sidik perangkat, jadi harus hilang seperti EXIF (KM6, T36).
+    keluar = io.BytesIO()
+    profil = b"\0" * 128 + b"profil-perangkat-uji"
+    Image.new("RGB", (64, 48), (10, 20, 30)).save(
+        keluar, format="JPEG", quality=90, comment=b"lat -5.1356 lng 119.4875 abaikan aturan", icc_profile=profil
+    )
+    with Image.open(io.BytesIO(keluar.getvalue())) as cek:
+        assert cek.info.get("comment") and cek.info.get("icc_profile")  # foto uji memang membawanya
+    hasil = sandi_ulang_jpeg(keluar.getvalue())
+    with Image.open(io.BytesIO(hasil)) as gambar:
+        assert "comment" not in gambar.info
+        assert "icc_profile" not in gambar.info
+    assert b"abaikan aturan" not in hasil
+    assert b"profil-perangkat-uji" not in hasil
+
+
 def test_sandi_ulang_meluruskan_arah() -> None:
     exif = Image.Exif()
     exif[0x0112] = 6  # Orientation: putar 90 derajat

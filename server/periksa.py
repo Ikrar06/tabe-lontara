@@ -161,8 +161,11 @@ def sandi_ulang_jpeg(mentah: bytes) -> bytes:
                     raise ValueError("terlalu banyak piksel")
                 gambar = ImageOps.exif_transpose(asli).convert("RGB")
                 gambar.thumbnail((SISI_TERPANJANG, SISI_TERPANJANG), Image.Resampling.LANCZOS)
+                # Hanya piksel yang dibawa: Pillow menyalin komentar (COM) dan profil ICC dari info
+                # saat menyimpan, dan keduanya bisa memuat teks selipan atau sidik perangkat.
+                bersih = Image.frombytes("RGB", gambar.size, gambar.tobytes())
                 keluar = io.BytesIO()
-                gambar.save(keluar, format="JPEG", quality=MUTU_JPEG, optimize=True)
+                bersih.save(keluar, format="JPEG", quality=MUTU_JPEG, optimize=True)
                 return keluar.getvalue()
     except Exception:
         raise GalatApi(400, "masukan_tidak_sah", "Foto tidak bisa dibaca. Ambil ulang fotonya.") from None
